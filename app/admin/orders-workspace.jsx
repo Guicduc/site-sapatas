@@ -9,9 +9,17 @@ import { AdminTopBar } from "@/components/admin-top-bar";
 import { CopyJsonButton } from "@/components/copy-json-button";
 import { adminHref, assertAdminAccess, getAdminAccess, renewAdminSession } from "@/lib/admin-session";
 import {
+  ADMIN_OVERRIDE_INVOICE_OPTIONS,
+  ADMIN_OVERRIDE_ORDER_OPTIONS,
+  ADMIN_OVERRIDE_PAYMENT_OPTIONS,
+  ADMIN_OVERRIDE_PRODUCTION_OPTIONS,
+  ADMIN_OVERRIDE_SHIPMENT_OPTIONS,
   ADMIN_PRODUCTION_OPTIONS,
   ADMIN_SHIPMENT_OPTIONS,
   buildAdminOrderSectionPatch,
+  buildAdminStatusOverride,
+  getAdminStatusOverrideCurrent,
+  getAdminStatusOverrideVersion,
   canConfirmAdminOrderDelivery,
   canEditAdminOrderSection,
   getAdminSectionStatus,
@@ -45,12 +53,13 @@ import { deliverShipmentNotification } from "@/lib/shipment-notification";
 import { getShipmentNotificationErrorMessage } from "@/lib/shipment-notification-policy";
 import { getOrderArchive, splitArchivedOrders, wasOrderReactivated } from "@/lib/order-archive";
 import {
+  applyOrderStatusOverride,
   getOrderById,
   listOrders,
   setOrderArchived,
   updateOrderFulfillmentState
 } from "@/lib/order-store";
-import { ORDER_STATUS, PAYMENT_STATUS, getPaymentStatusLabel } from "@/lib/order-status";
+import { ORDER_STATUS, PAYMENT_STATUS, getOrderStatusLabel, getPaymentStatusLabel } from "@/lib/order-status";
 import {
   listPrintJobs,
   summarizePrintJobs,
@@ -428,6 +437,11 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
               {SECTION_LABELS[feedback.saved]} salva. Os dados abaixo já estão atualizados.
             </p>
           )}
+          {!feedback?.error && feedback?.saved === "status" && (
+            <p className="aw-alert aw-alert--success" role="status">
+              Status ajustados manualmente. Os dados abaixo já estão atualizados.
+            </p>
+          )}
           {!feedback?.error && feedback?.saved === "desarquivado" && !archived && (
             <p className="aw-alert aw-alert--success" role="status">
               Pedido desarquivado. Ele voltou às listas operacionais.
@@ -450,6 +464,8 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
             activeFilter={activeFilter}
             primarySection={primarySection}
           />
+
+          <StatusOverrideSection order={order} access={access} activeFilter={activeFilter} />
 
           <section className="aw-block" aria-labelledby={`items-${order.id}`}>
             <h3 className="aw-block__title" id={`items-${order.id}`}>
@@ -503,15 +519,18 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
               <details className="aw-disclosure" open={Boolean(order.metadata?.paymentReview) || undefined}>
                 <summary>
                   <span>Pagamento Mercado Pago</span>
-                  <small>{pt(getPaymentStatusLabel(payment?.status || order.paymentStatus))}</small>
+                  <small>{pt(getPaymentStatusLabel(order.paymentStatus || payment?.status))}</small>
                 </summary>
                 {order.metadata?.paymentReview && <p className="aw-alert aw-alert--warning">Revisão de pagamento pendente. Confira este pedido no painel do Mercado Pago antes de produzir ou expedir.</p>}
                 {order.metadata?.paymentAlerts?.length > 0 && <p className="aw-note">{order.metadata.paymentAlerts.length} alerta(s) de pagamento registrado(s). Confira duplicidade, disputa ou reembolso no painel do Mercado Pago.</p>}
                 <dl className="aw-kv aw-kv--3">
                   <div><dt>Preferência</dt><dd className="aw-mono">{payment?.providerPreferenceId || "N/A"}</dd></div>
                   <div><dt>Pagamento</dt><dd className="aw-mono">{order.metadata?.paymentReview?.providerPaymentId || payment?.providerPaymentId || "N/A"}</dd></div>
-                  <div><dt>Status</dt><dd>{pt(getPaymentStatusLabel(payment?.status || order.paymentStatus))}</dd></div>
+                  <div><dt>Status</dt><dd>{pt(getPaymentStatusLabel(order.paymentStatus || payment?.status))}</dd></div>
                 </dl>
+                {payment?.status && order.paymentStatus && payment.status !== order.paymentStatus && (
+                  <p className="aw-note">No Mercado Pago o pagamento consta como {pt(getPaymentStatusLabel(payment.status)).toLowerCase()}; o status do pedido foi ajustado manualmente.</p>
+                )}
               </details>
             )}
 
@@ -669,7 +688,7 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
   if (!canProduce && !canInvoice && !canShip && !canCancel) {
     return (
       <p className="aw-note aw-note--box">
-        Nenhuma etapa operacional pode ser alterada no estado atual deste pedido.
+        Nenhuma etapa do fluxo guiado pode ser alterada no estado atual deste pedido. Se precisar corrigir algum status, use o ajuste manual abaixo.
       </p>
     );
   }
@@ -846,6 +865,91 @@ function StatusField({ section, status, options }) {
   );
 }
 
+const OVERRIDE_FIELDS = [
+  { key: "order", name: "overrideOrderStatus", label: "Pedido", options: ADMIN_OVERRIDE_ORDER_OPTIONS, format: getOrderStatusLabel },
+  { key: "payment", name: "overridePaymentStatus", label: "Pagamento", options: ADMIN_OVERRIDE_PAYMENT_OPTIONS, format: getPaymentStatusLabel },
+  { key: "production", name: "overrideProductionStatus", label: "Produção", options: ADMIN_OVERRIDE_PRODUCTION_OPTIONS, format: getProductionStatusLabel },
+  { key: "invoice", name: "overrideInvoiceStatus", label: "Nota fiscal", options: ADMIN_OVERRIDE_INVOICE_OPTIONS, format: getInvoiceStatusLabel },
+  { key: "shipment", name: "overrideShipmentStatus", label: "Expedição", options: ADMIN_OVERRIDE_SHIPMENT_OPTIONS, format: getShipmentStatusLabel }
+];
+
+const OVERRIDE_CHANGE_LABELS = {
+  ...Object.fromEntries(OVERRIDE_FIELDS.map((field) => [field.key, field])),
+  paymentReview: { label: "Revisão de pagamento", format: (value) => (value === "resolved" ? "resolvida" : "pendente") }
+};
+
+// Ajuste livre de qualquer status, fora do fluxo guiado. Fica sempre disponivel,
+// inclusive quando o fluxo normal nao permite editar nenhuma etapa.
+function StatusOverrideSection({ order, access, activeFilter }) {
+  const current = getAdminStatusOverrideCurrent(order);
+  const history = Array.isArray(order.metadata?.statusOverrides) ? order.metadata.statusOverrides.slice(-5).reverse() : [];
+
+  return (
+    <OperationSection title="Ajuste manual de status" status="Todos os status" primary={false} open={false}>
+      <p className="aw-note">
+        Corrige qualquer status deste pedido diretamente, sem as travas do fluxo guiado. O ajuste só grava o estado:
+        não envia e-mail ao cliente, não emite nem cancela NF-e e não altera nada no Mercado Pago. Altere só os campos necessários; os demais permanecem como estão.
+      </p>
+      <form className="aw-form" action={updateStatusOverride}>
+        <input type="hidden" name="orderId" value={order.id} />
+        <input type="hidden" name="token" value={access.token} />
+        <input type="hidden" name="filter" value={activeFilter} />
+        <input type="hidden" name="expectedUpdatedAt" value={getAdminStatusOverrideVersion(order)} />
+        <div className="aw-fields">
+          {OVERRIDE_FIELDS.map((field) => (
+            <label className="field" key={field.key}>
+              <span>{field.label}</span>
+              <select name={field.name} defaultValue={current[field.key]}>
+                {!field.options.some((option) => option.value === current[field.key]) && (
+                  <option value={current[field.key]}>Atual: {pt(field.format(current[field.key]))}</option>
+                )}
+                {field.options.map((option) => <option key={option.value} value={option.value}>{pt(option.label)}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+        {order.metadata?.paymentReview && (
+          <label className="aw-check">
+            <input type="checkbox" name="overrideResolvePaymentReview" value="1" />
+            <span>Marcar a revisão de pagamento como resolvida (libera produção e NF deste pedido)</span>
+          </label>
+        )}
+        <label className="field field-wide">
+          <span>Motivo do ajuste (obrigatório)</span>
+          <textarea name="overrideReason" rows={2} maxLength={500} required placeholder="Ex.: Pagamento recebido por Pix fora do Mercado Pago." />
+        </label>
+        <FormActions>Salvar ajuste de status</FormActions>
+      </form>
+      {history.length > 0 && (
+        <div className="aw-override-log">
+          <p className="aw-override-log__title">Últimos ajustes manuais</p>
+          <ul>
+            {history.map((entry, index) => (
+              <li key={`${entry.at}-${index}`}>
+                <strong>{formatDateTime(entry.at)}</strong>
+                {" · "}
+                {formatOverrideChanges(entry.changes)}
+                {entry.reason && <small>{entry.reason}</small>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </OperationSection>
+  );
+}
+
+function formatOverrideChanges(changes = {}) {
+  return Object.entries(changes)
+    .map(([key, change]) => {
+      const meta = OVERRIDE_CHANGE_LABELS[key];
+      if (!meta) return "";
+      return `${meta.label}: ${pt(meta.format(change.from))} → ${pt(meta.format(change.to))}`;
+    })
+    .filter(Boolean)
+    .join("; ");
+}
+
 function ManualInvoiceSheet({ order, invoiceConfig }) {
   const sheet = buildManualInvoiceSheet(order, invoiceConfig);
 
@@ -1004,6 +1108,31 @@ async function updateOperation(formData) {
   redirect(adminHref(`/admin/pedidos?fila=${filter}&pedido=${selected}${outcome}#order-${selected}`));
 }
 
+async function updateStatusOverride(formData) {
+  "use server";
+
+  await assertAdminAccess(cleanFormValue(formData.get("token")));
+  await renewAdminSession();
+  const orderId = cleanFormValue(formData.get("orderId"));
+  const filter = normalizeFilter(formData.get("filter"));
+  const values = Object.fromEntries(formData);
+  let failure = "";
+  try {
+    const updatedOrder = orderId
+      ? await applyOrderStatusOverride(orderId, (order) => buildAdminStatusOverride(order, values))
+      : null;
+    if (!updatedOrder) failure = "admin_operation_unavailable";
+  } catch (error) {
+    if (!String(error.code || "").startsWith("admin_operation_")) throw error;
+    failure = error.code;
+  }
+  revalidateAdminOrderPaths();
+  const selected = encodeURIComponent(orderId);
+  const outcome = failure ? `&erro=${encodeURIComponent(failure)}` : "&salvo=status";
+  // "todos" garante que o pedido continue visivel mesmo se sair da fila atual.
+  redirect(adminHref(`/admin/pedidos?fila=${failure ? filter : "todos"}&pedido=${selected}${outcome}#order-${selected}`));
+}
+
 async function updateOrderArchive(formData) {
   "use server";
 
@@ -1028,6 +1157,8 @@ function getOperationErrorMessage(code) {
   if (code === "admin_operation_stale") return "Este pedido mudou desde que a ficha foi aberta. Confira os dados atualizados e salve novamente.";
   if (code === "admin_operation_invalid_status") return "Selecione um status operacional válido.";
   if (code === "admin_operation_invalid_invoice") return "Para registrar a NF emitida, informe número, série e chave de acesso com 44 dígitos.";
+  if (code === "admin_operation_reason_required") return "Informe o motivo do ajuste manual de status.";
+  if (code === "admin_operation_no_changes") return "Nenhum status foi alterado. Escolha ao menos um novo status antes de salvar.";
   if (code === "admin_operation_external_production") return "A produção deste pedido é controlada pelo sistema de produção. Confira o andamento nele.";
   return "Esta etapa não pode ser alterada no estado atual do pedido. Confira o pagamento e eventuais bloqueios.";
 }
