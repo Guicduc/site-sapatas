@@ -1601,3 +1601,50 @@ body:has(.admin-ws) .site-main {
     transition: none !important;
   }
 }
+
+/* ---------- Ajuste manual de status ---------- */
+
+.aw-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--aw-ink);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.aw-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--aw-teal-dark);
+}
+
+.aw-override-log {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--aw-line);
+}
+
+.aw-override-log__title {
+  color: var(--aw-soft);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.aw-override-log ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.aw-override-log small {
+  display: block;
+  color: var(--aw-soft);
+}
