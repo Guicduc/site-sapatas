@@ -1,4 +1,5 @@
 import { productCategories } from "../lib/configurator-data.js";
+import { measurePages } from "../lib/measure-pages.js";
 import { families, siteUrl } from "../lib/site-data.js";
 
 // Sem lastModified: nao ha fonte confiavel de data de alteracao por pagina
@@ -9,6 +10,7 @@ export default function sitemap() {
     "/catalogo",
     "/como-funciona",
     "/processo",
+    "/medidas",
     "/projeto-especial",
     "/faq",
     "/termos",
@@ -38,7 +40,14 @@ export default function sitemap() {
     )
   }));
 
-  return [...staticPages, ...familyPages, ...configuratorPages];
+  const measureUrls = measurePages.map((page) => ({
+    url: `${siteUrl}${page.url}`,
+    changeFrequency: "weekly",
+    priority: 0.8,
+    images: toAbsoluteImageUrls(page.images)
+  }));
+
+  return [...staticPages, ...familyPages, ...measureUrls, ...configuratorPages];
 }
 
 function toAbsoluteImageUrls(images = []) {

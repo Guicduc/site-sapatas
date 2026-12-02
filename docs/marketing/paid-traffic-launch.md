@@ -181,7 +181,10 @@ os nomes vão literalmente para a URL.
 
 URLs conferidas no código (`families` em `lib/site-data.js`, categorias em
 `catalog/categories.json`, ambas no `app/sitemap.js`). A página de família explica medida e
-parede e leva ao configurador, por isso é o destino padrão. O configurador só aceita `formato`.
+parede e leva ao configurador, por isso é o destino padrão. Palavras-chave de medida exata
+(entre colchetes) vão para a página da medida em `/medidas/[slug]` (`lib/measure-pages.js`), que
+mostra o preço daquela medida e abre o configurador já preenchido. O configurador aceita
+`formato` e as medidas na URL (`lib/configurator-prefill.js`).
 
 **Campanha `search-ponteira-tubo-<aaaamm>`** (núcleo; recebe a maior parte do orçamento)
 
@@ -268,7 +271,9 @@ motor de preço e pode mudar). Não prometa frete grátis sem a condição do cu
 ### 3.5 Shopping e Performance Max: não agora
 
 - Produto paramétrico: o preço depende da medida e da parede, e o feed do Merchant Center exige
-  item com preço fixo e página com aquele preço. Hoje isso não existe.
+  item com preço fixo e página com aquele preço. O feed das medidas populares existe em
+  `/feeds/google-merchant.xml` (ver `docs/ops/merchant-center.md`); comece pelas listagens
+  gratuitas antes de pagar Shopping.
 - Sem feed, a Performance Max gasta em Display, YouTube e Discover com pouco controle de termos e
   precisa de um volume de conversões que a conta não tem (ainda menor com a medição parcial).
 - Reavaliar com feed de SKUs representativos (seção 7) e 30+ conversões por mês na Pesquisa.
@@ -406,8 +411,7 @@ Recomendação:
 | Medição só com consentimento (modo básico) | Plataformas veem ~40% a 60% das visitas; aprendizado mais lento | Aceitar como piso; usar o admin como verdade |
 | Pix/boleto aprovados depois do retorno | Tag não vê | Importação offline (seção 6.2); depois, upload automático via API |
 | Sem Conversões otimizadas (Google) e sem API de Conversões (Meta) | Menos correspondência e atribuição | Avaliar Enhanced Conversions e CAPI server-side, com revisão de privacidade (hash de e-mail e base legal) e `event_id` igual ao do Pixel para deduplicação |
-| Sem feed do Merchant Center | Sem Shopping/PMax | Feed com SKUs representativos (medidas populares como metalon 20x20, tubo 7/8, oblongo 16x30) e preço fixo por item, se a página puder refletir aquele preço |
-| Configurador só aceita `formato` | Anúncio de medida exata não abre com a medida preenchida | Parâmetros de medida na URL do configurador; landing pages por medida com conteúdo único (fase 2 da pesquisa) |
+| Feed do Merchant Center só com medidas populares | Shopping cobre 16 medidas, não toda a faixa | Ampliar `lib/measure-pages.js` com as medidas que gerarem impressões no Search Console |
 | Estornos/cancelamentos não são abatidos nas plataformas | Conversões infladas | Ajustes de conversão (retração) no Google Ads |
 | GA4 sem servidor | `purchase` tardio fica fora do GA4 | Measurement Protocol (já previsto em `docs/ops/analytics.md`) |
 | Sem canal de contato rápido nos anúncios | Dúvidas de medida viram abandono | Botão/extensão de WhatsApp: número, horário e quem responde são **Decisão do responsável** |
