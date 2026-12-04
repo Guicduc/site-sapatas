@@ -36,6 +36,21 @@ export function SiteHeader() {
         </span>
       </Link>
 
+      {/* Mobile: carrinho sempre visivel ao lado do Menu (no desktop ele ja esta na navegacao). */}
+      <Link
+        className={`header-cart${isActive(pathname, "/carrinho") ? " is-active" : ""}`}
+        href="/carrinho"
+        aria-label={`Carrinho, ${count} ${count === 1 ? "item" : "itens"}`}
+        onClick={() => setOpen(false)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.7a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2" />
+          <circle cx="9.5" cy="19.5" r="1.4" />
+          <circle cx="16.5" cy="19.5" r="1.4" />
+        </svg>
+        {count > 0 && <span className="header-cart__count" aria-hidden="true">{count}</span>}
+      </Link>
+
       <button
         type="button"
         className="nav-toggle"

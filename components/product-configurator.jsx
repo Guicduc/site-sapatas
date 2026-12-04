@@ -49,6 +49,9 @@ export function ProductConfigurator({ category, initialFormatSlug }) {
   const [invalidMeasurementKeys, setInvalidMeasurementKeys] = useState({});
   const [previewMode, setPreviewMode] = useState("drawing");
   const [activeVisualIndex, setActiveVisualIndex] = useState(0);
+  // No mobile, enquanto um campo de texto esta em edicao (teclado aberto), o desenho deixa de
+  // ficar fixo e a barra de compra se recolhe para nao cobrir o campo.
+  const [isTyping, setIsTyping] = useState(false);
   const [measurementSystem, setMeasurementSystem] = useReducer(
     measurementSystemReducer,
     MEASUREMENT_SYSTEMS.METRIC
@@ -207,12 +210,42 @@ export function ProductConfigurator({ category, initialFormatSlug }) {
     router.push("/carrinho");
   }
 
+  function handleFocusCapture(event) {
+    if (isTextEntry(event.target)) {
+      setIsTyping(true);
+    }
+  }
+
+  function handleBlurCapture(event) {
+    if (isTextEntry(event.target) && !isTextEntry(event.relatedTarget)) {
+      setIsTyping(false);
+    }
+  }
+
   return (
-    <section className="configurator-shell">
+    <section
+      className={`configurator-shell${isTyping ? " is-typing" : ""}`}
+      onFocusCapture={handleFocusCapture}
+      onBlurCapture={handleBlurCapture}
+    >
       <div className="configurator-heading">
         <div>
           <h1>{category.heading || category.publicName || category.name}</h1>
           <p className="lead">{headingDescription}</p>
+          {/* Mobile: preco logo abaixo do titulo, atualizado a cada medida (padrao de pagina de produto). */}
+          <p className="configurator-price-line">
+            {pricingAvailable ? (
+              <>
+                <strong>{formatCurrency(unitPrice)}</strong>
+                <span className="configurator-price-line__unit"> por unidade</span>
+                <span className="configurator-price-line__note">
+                  Produção em até {formatBusinessDays(leadTime)} · frete calculado no carrinho
+                </span>
+              </>
+            ) : (
+              <span className="configurator-price-line__note">Preço sob avaliação para esta configuração</span>
+            )}
+          </p>
           {format.familySlug && (
             <Link className="configurator-family-link" href={`/familias/${format.familySlug}`}>
               Ver detalhes, medidas e perguntas frequentes
@@ -220,7 +253,7 @@ export function ProductConfigurator({ category, initialFormatSlug }) {
             </Link>
           )}
         </div>
-        <Link className="button button-secondary" href="/">
+        <Link className="button button-secondary configurator-back-link" href="/catalogo">
           Voltar ao catálogo
         </Link>
       </div>
@@ -330,10 +363,61 @@ export function ProductConfigurator({ category, initialFormatSlug }) {
         </div>
       </div>
 
+      <MobileBuyBar
+        quantity={quantity}
+        unitPrice={unitPrice}
+        totalPrice={totalPrice}
+        pricingAvailable={pricingAvailable}
+        validForCart={validForCart}
+        hasIssues={issues.length > 0 || hasInvalidMeasurementInput}
+        onAddToCart={handleAddToCart}
+      />
+
       {relatedCategories.length > 0 && (
         <RelatedProducts categories={relatedCategories} />
       )}
     </section>
+  );
+}
+
+function isTextEntry(element) {
+  return Boolean(element?.matches?.("input:not([type='checkbox']):not([type='radio']), select, textarea"));
+}
+
+// Barra fixa de compra no mobile: total, quantidade e CTA sempre ao alcance enquanto a pessoa
+// edita medidas. Fica oculta acima de 760px, onde o resumo ja aparece junto da configuracao.
+function MobileBuyBar({
+  quantity,
+  unitPrice,
+  totalPrice,
+  pricingAvailable,
+  validForCart,
+  hasIssues,
+  onAddToCart
+}) {
+  let detail = `${quantity} un. × ${formatCurrency(unitPrice)}`;
+
+  if (!pricingAvailable) {
+    detail = "Configuração sob avaliação";
+  } else if (hasIssues) {
+    detail = "Revise as medidas";
+  }
+
+  return (
+    <div className="mobile-buy-bar" role="region" aria-label="Resumo da compra">
+      <div className="mobile-buy-bar__price">
+        <strong>{pricingAvailable ? formatCurrency(totalPrice) : "Sob avaliação"}</strong>
+        <span className={hasIssues ? "has-issues" : undefined}>{detail}</span>
+      </div>
+      <button
+        className="button button-primary"
+        type="button"
+        disabled={!validForCart}
+        onClick={onAddToCart}
+      >
+        Adicionar ao carrinho
+      </button>
+    </div>
   );
 }
 
@@ -391,6 +475,23 @@ function ColorSelector({ colors, value, onChange }) {
   return (
     <div className="field color-field">
       <span>Cor</span>
+      {/* Mobile: amostras sempre visiveis (um toque). Desktop mantem o seletor recolhido. */}
+      <div className="color-swatch-list color-field__inline" role="group" aria-label="Cores disponíveis">
+        {colors.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={`color-swatch${item === value ? " is-selected" : ""}`}
+            style={{ "--swatch": colorMap[item] || "#808784" }}
+            aria-label={item}
+            aria-pressed={item === value}
+            title={item}
+            onClick={() => onChange(item)}
+          >
+            <span className="visually-hidden">{item}</span>
+          </button>
+        ))}
+      </div>
       <div className={`color-picker${open ? " is-open" : ""}`}>
         {open && (
           <div className="color-picker__options" role="group" aria-label="Cores disponíveis">
@@ -455,7 +556,7 @@ function ParametricPreview({
           <p className="eyebrow">{shouldShowImage ? "Produto final" : "Desenho técnico"}</p>
           <strong>{format.name}</strong>
         </div>
-        <div className="preview-toggle" role="tablist" aria-label="Visualização do produto">
+        <div className="preview-toggle" role="group" aria-label="Visualização do produto">
           <button
             type="button"
             className={previewMode === "drawing" ? "is-selected" : ""}
@@ -549,7 +650,7 @@ function ProductVisualPreview({ images, activeImage, activeIndex, onChange }) {
 
 function FormatSelector({ category, selectedSlug, onChange }) {
   return (
-    <div className="format-selector" role="tablist" aria-label="Perfis disponiveis">
+    <div className="format-selector" role="group" aria-label="Formatos disponíveis">
       {category.formats.map((format) => (
         <button
           key={format.slug}
@@ -1046,7 +1147,7 @@ function ConfigurationSummary({
           </span>
         </div>
       )}
-      <button className="button button-primary button-block" type="button" disabled={!validForCart} onClick={onAddToCart}>
+      <button className="button button-primary button-block summary-panel__cta" type="button" disabled={!validForCart} onClick={onAddToCart}>
         Adicionar ao carrinho
       </button>
       {added && (

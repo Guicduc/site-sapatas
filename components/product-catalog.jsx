@@ -171,7 +171,7 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
                     </p>
                   ) : (
                     <p>
-                      <strong>{term.emphasis}</strong> {term.text}
+                      <strong>{term.emphasis}</strong> <span className="brand-mood__detail">{term.text}</span>
                     </p>
                   )}
                 </div>
@@ -223,13 +223,16 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
                   </div>
                   {priceFromByCategory?.[category.slug] > 0 && (
                     <p className="category-card__price">
-                      A partir de <strong>{formatCurrency(priceFromByCategory[category.slug])}</strong> por unidade
+                      <span className="category-card__price-label">A partir de</span>{" "}
+                      <strong>{formatCurrency(priceFromByCategory[category.slug])}</strong> por unidade
                     </p>
                   )}
                   <CategoryFamilyLinks category={category} />
                 </div>
-                <Link className="button button-primary" href={`/configurar/${category.slug}`}>
+                {/* No mobile este link cobre o card inteiro (card clicavel, padrao de vitrine). */}
+                <Link className="button button-primary category-card__cta" href={`/configurar/${category.slug}`}>
                   Configurar
+                  <span className="visually-hidden"> {category.publicName || category.name}</span>
                 </Link>
               </article>
             );
