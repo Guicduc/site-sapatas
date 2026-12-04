@@ -3,8 +3,9 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-// Largura real dos cards do catalogo (grid auto-fill de colunas >= 340px, conteudo ate 1500px).
-export const PRODUCT_CARD_IMAGE_SIZES = "(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 400px";
+// Largura real dos cards do catalogo: 2 colunas no mobile (<= 760px), grid auto-fill de colunas
+// >= 340px acima disso (conteudo ate 1500px).
+export const PRODUCT_CARD_IMAGE_SIZES = "(max-width: 760px) 50vw, (max-width: 1100px) 50vw, 400px";
 
 function getImageLabel(image) {
   return image?.label || image?.title || "Foto do produto";
