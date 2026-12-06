@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ProductConfigurator } from "@/components/product-configurator";
 import { buildCatalogTrail } from "@/lib/breadcrumbs";
-import { getCategoryBySlug, productCategories } from "@/lib/configurator-data";
+import { getCategoryBySlug, getFormat, productCategories } from "@/lib/configurator-data";
+import { parsePrefillValues } from "@/lib/configurator-prefill";
 import { buildPageMetadata, getConfiguratorOgImage } from "@/lib/page-metadata";
 
 export function generateStaticParams() {
@@ -35,10 +36,23 @@ export default async function ConfigurePage({ params, searchParams }) {
     notFound();
   }
 
+  const initialFormatSlug = firstParam(resolvedSearchParams?.formato);
+  const initialFormat = getFormat(category, initialFormatSlug) || category.formats[0];
+  // Medidas na URL (paginas /medidas, feed do Merchant Center, anuncios de medida exata).
+  const initialValues = parsePrefillValues(initialFormat, resolvedSearchParams);
+
   return (
     <>
       <Breadcrumbs items={buildCatalogTrail(category.publicName || category.name, `/configurar/${category.slug}`)} />
-      <ProductConfigurator category={category} initialFormatSlug={resolvedSearchParams?.formato} />
+      <ProductConfigurator
+        category={category}
+        initialFormatSlug={initialFormat.slug}
+        initialValues={initialValues}
+      />
     </>
   );
+}
+
+function firstParam(value) {
+  return Array.isArray(value) ? value[0] : value;
 }

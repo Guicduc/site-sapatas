@@ -18,11 +18,13 @@ As pastas `site/` e `pricing-lab/` foram removidas do versionamento nesta reorga
 ## Rotas publicas
 
 - `/` e `/catalogo`: renderizam o catalogo configuravel com `ProductCatalog`. O `/catalogo` acrescenta o guia `CatalogChooser` (`components/catalog-chooser.jsx`, dados em `lib/catalog-guide.js`): links visiveis, tambem no mobile, para as familias agrupadas por onde a peca encaixa. Novas familias precisam entrar em `catalogGuideGroups` (o teste de `seo-internal-links` cobra). FAQ e `/como-funciona` usam `getFamilyLink`/`getCatalogGuideHref` para links contextuais.
-- `/configurar/[categoria]`: abre o configurador de uma categoria de produto.
+- `/configurar/[categoria]`: abre o configurador de uma categoria de produto. Aceita `?formato=` e as medidas do formato na URL (`?formato=quadrado&tamanhoBaseX=20&tamanhoBaseY=20`), validadas por `parsePrefillValues` em `lib/configurator-prefill.js`; medida invalida e ignorada. O canonical continua sem query.
 - `/carrinho`: exibe itens salvos no carrinho local do navegador.
 - `/pedido-confirmado`: mostra o resultado do pedido/pagamento.
 - `/demonstracao/[token]`: ativa por cookie o ambiente de testes isolado, sem persistencia operacional.
 - `/conta`: area autenticada do cliente com historico, detalhes, pagamento, cadastro, entrega e suporte. O primeiro acesso usa codigo enviado ao e-mail vinculado ao pedido; depois o cliente pode criar uma senha opcional, sem perder o acesso por codigo.
+- `/medidas` e `/medidas/[slug]`: paginas de medida popular (metalon 20x20, tubo 7/8, oblongo 16x30...). Dados e precos em `lib/measure-pages.js`, calculados pelo motor do servidor; cada pagina leva ao configurador ja preenchido. Para adicionar uma medida, acrescente uma entrada em `definitions` e rode `node --test test/measure-pages.test.js`.
+- `/feeds/google-merchant.xml`: feed do Google Merchant Center gerado de `lib/measure-pages.js` por `lib/merchant-feed.js` (preco fixo por item igual ao da pagina). Imagem principal = foto `product` do formato, sem `g:mpn` (`identifier_exists=no`). O `view_item` do configurador pre-preenchido sai de `lib/configurator-view-item.js` com o mesmo preco e SKU. Ver `docs/ops/merchant-center.md`.
 - `/familias/[slug]`: paginas SEO de familias de produto. Exibem a galeria da propria familia no topo e no maximo 3 familias relacionadas (mesma categoria primeiro, via `getRelatedFamilies`).
 - `/como-funciona`, `/processo`, `/projeto-especial`, `/faq`: paginas institucionais.
 - `/privacidade`: inventario publico de cookies, armazenamento local e scripts, com acesso ao centro de preferencias.
@@ -104,6 +106,7 @@ O preco "A partir de" das familias (`priceFromBrl`) e o teto (`priceToBrl`) nao 
 ## SEO: dados estruturados e imagens sociais
 
 - `lib/structured-data.js`: builders puros de JSON-LD. `buildOrganizationJsonLd` (OnlineStore com endereco, contato, CNPJ e politica de devolucao de `/trocas`) e `buildWebSiteJsonLd` sao emitidos em `app/page.js`; `buildFamilyProductJsonLd` (Product + AggregateOffer) em `/familias/[slug]`. `components/structured-data.jsx` faz a serializacao segura. O FAQPage fica em `app/faq/page.js`.
+- `buildMeasureProductJsonLd` emite Product com Offer de preco unico em `/medidas/[slug]` (elegivel a merchant listings).
 - O configurador `/configurar/[categoria]` nao emite Product: a pagina de familia e a landing canonica de cada formato, e a categoria agrupa varios formatos.
 - Frete e cotado por CEP, por isso nao ha `shippingDetails`. Ao mudar a politica de `/trocas`, atualize `buildMerchantReturnPolicy`.
 - `lib/page-metadata.js`: `buildPageMetadata` aceita `image`; familias usam `getFamilyOgImage` e configuradores `getConfiguratorOgImage`. As imagens (1200 x 630, JPEG leve) ficam em `public/og/` e sao geradas por `node scripts/build-og-images.mjs`, que tambem reescreve `lib/og-image-manifest.js`. Rode o script ao trocar a imagem principal de uma familia/categoria ou ao criar uma; `test/structured-data.test.js` falha se faltar imagem.
@@ -172,8 +175,8 @@ commit.
 - `lib/focus-nfe.js`: payload fiscal validado, referencia alfanumerica, rateio de desconto e URLs oficiais por ambiente.
 - `lib/invoice-provider.js`: registra NF `manual_pending` apos pagamento aprovado enquanto `INVOICE_AUTOMATION_ENABLED` estiver desligado. Emissao, consulta e cancelamento via Focus NFe permanecem implementados para religamento; o adaptador `mercado_pago` segue dormente.
 - `scripts/audit-focus-nfe.mjs`: auditoria segura de provider, credenciais e gancho, com verificacao de empresa/certificado quando o token expoe esse endpoint, sem imprimir segredos.
-- `lib/order-analytics.js`: agregacoes usadas por `/admin/relatorios`.
-- `lib/campaign-report.js`: "Origem das vendas" em `/admin/relatorios` e CSV de conversoes offline do Google Ads em `GET /api/admin/google-ads-conversions` (sessao admin). Rotina em `docs/marketing/paid-traffic-launch.md`.
+- `lib/order-analytics.js`: agregacoes usadas por `/admin/relatorios`, com dois escopos nomeados: `current` (pedidos criados na janela) e `history` (todos os pedidos carregados, ate 500). `lib/report-window.js` define a janela unica (30 dias-calendario de Brasilia) usada por cartoes, status, movimento diario, "Origem das vendas" e cobertura de atribuicao. Ticket medio = receita paga / pedidos pagos (`averageApprovedTicketBrl`); `averageCreatedOrderBrl` e o valor medio de todos os pedidos criados.
+- `lib/campaign-report.js`: "Origem das vendas" (e `buildAttributionCoverage`, so contagens de pedidos pagos com origem, ID GA4 e clique consentido; o ID GA4 mostra elegibilidade, nao evento enviado) em `/admin/relatorios` e CSV de conversoes offline do Google Ads em `GET /api/admin/google-ads-conversions` (sessao admin). Rotina em `docs/marketing/paid-traffic-launch.md`.
 - `docs/ops/ecommerce-roadmap.md`: fonte de verdade para prontidao operacional e backlog futuro.
 - `docs/ops/print-queue.md`: regra operacional simplificada da fila de impressao.
 - `docs/ops/production-system-transition.md`: limite de responsabilidade, fluxo alvo e criterios de corte para o sistema externo de producao.

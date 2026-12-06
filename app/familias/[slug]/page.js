@@ -8,6 +8,7 @@ import { ProductImageCarousel } from "@/components/product-image-carousel";
 import { StructuredData } from "@/components/structured-data";
 import { buildCatalogTrail } from "@/lib/breadcrumbs";
 import { buildMailtoUrl, formatCurrency } from "@/lib/format";
+import { getMeasurePagesForFamily } from "@/lib/measure-pages";
 import { buildPageMetadata, getFamilyOgImage } from "@/lib/page-metadata";
 import {
   brand,
@@ -48,6 +49,7 @@ export default async function FamilyPage({ params }) {
   }
 
   const relatedFamilies = getRelatedFamilies(family.slug);
+  const measurePages = getMeasurePagesForFamily(family.slug);
   const contactSubject = `Família ${family.name}: confirmar variante`;
   const contactBody = `Olá, quero comprar a família ${family.name} e confirmar a melhor variante para o meu projeto.`;
 
@@ -212,6 +214,25 @@ export default async function FamilyPage({ params }) {
           </div>
         </aside>
       </section>
+
+      {measurePages.length > 0 ? (
+        <section className="page-panel legal-section" aria-labelledby="medidas-populares">
+          <div>
+            <h2 id="medidas-populares">Medidas mais procuradas</h2>
+          </div>
+          <div className="legal-copy">
+            <p>Preço por unidade e configurador já preenchido com a medida comercial:</p>
+            <ul>
+              {measurePages.map((page) => (
+                <li key={page.slug}>
+                  <Link href={page.url}>{page.heading}</Link>{" "}
+                  <span>{formatCurrency(page.priceBrl)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       <FamilyGuide family={family} />
 

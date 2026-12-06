@@ -49,6 +49,7 @@ export function SiteFooter() {
       </nav>
       <div className="footer-links">
         <Link href="/catalogo">Catálogo</Link>
+        <Link href="/medidas">Medidas populares</Link>
         <Link href="/como-funciona">Como funciona</Link>
         <Link href="/processo">Processo</Link>
         <Link href="/carrinho">Carrinho</Link>
