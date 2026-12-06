@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { getCatalogGuideHref, getFamilyLink } from "@/lib/catalog-guide";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { pageSeo } from "@/lib/seo-copy";
 
@@ -8,7 +9,15 @@ const steps = [
     number: "1",
     title: "Escolha o modelo",
     description:
-      "Pelo tipo de encaixe: ponteira interna para tubo redondo, metalon ou tubo oblongo; ponteira bola; sapata lisa ou com parafuso para pé plano; ou sapata U para o tubo da base trenó."
+      "Pelo tipo de encaixe: ponteira interna para tubo redondo, metalon ou tubo oblongo; ponteira bola; sapata lisa ou com parafuso para pé plano; ou sapata U para o tubo da base trenó.",
+    links: [
+      getFamilyLink("sapata-tubo-redondo", "Tubo redondo"),
+      getFamilyLink("sapata-tubo-quadrado", "Metalon"),
+      getFamilyLink("sapata-tubo-oblongo", "Tubo oblongo"),
+      getFamilyLink("sapata-esferica", "Ponteira bola"),
+      { href: getCatalogGuideHref("pe-plano"), label: "Pé plano" },
+      getFamilyLink("sapata-u")
+    ]
   },
   {
     number: "2",
@@ -63,6 +72,15 @@ export default function ComoFuncionaPage() {
             <span className="count-pill">{step.number}</span>
             <h3>{step.title}</h3>
             <p>{step.description}</p>
+            {step.links ? (
+              <ul className="step-links" aria-label="Modelos citados">
+                {step.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href}>{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </article>
         ))}
       </section>

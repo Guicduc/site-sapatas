@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { StructuredData } from "@/components/structured-data";
+import { getCatalogGuideHref, getFamilyLink } from "@/lib/catalog-guide";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { pageSeo } from "@/lib/seo-copy";
 
@@ -13,27 +14,51 @@ const faqSections = [
       {
         question: "Ponteira e sapata são a mesma coisa?",
         answer:
-          "No comércio os nomes se misturam. Aqui, ponteira é a peça que encaixa dentro do tubo (redondo, metalon, oblongo ou a ponteira bola) e sapata é o apoio que fica sob um pé plano, colado, com pino ou com parafuso. A sapata U abraça por fora o tubo da base trenó."
+          "No comércio os nomes se misturam. Aqui, ponteira é a peça que encaixa dentro do tubo (redondo, metalon, oblongo ou a ponteira bola) e sapata é o apoio que fica sob um pé plano, colado, com pino ou com parafuso. A sapata U abraça por fora o tubo da base trenó.",
+        links: [
+          getFamilyLink("sapata-esferica", "Ponteira bola"),
+          { href: getCatalogGuideHref("pe-plano"), label: "Sapatas para pé plano" },
+          getFamilyLink("sapata-u")
+        ]
       },
       {
         question: "Como escolho o produto certo?",
         answer:
-          "Comece pelo ponto de instalação: dentro de um tubo de ponta aberta (redondo, quadrado ou oblongo), sob um pé plano ou por fora do tubo que apoia no piso. Depois escolha o formato e informe as medidas reais da peça."
+          "Comece pelo ponto de instalação: dentro de um tubo de ponta aberta (redondo, quadrado ou oblongo), sob um pé plano ou por fora do tubo que apoia no piso. Depois escolha o formato e informe as medidas reais da peça.",
+        links: [
+          { href: getCatalogGuideHref(), label: "Escolher por tipo de pé, tubo ou encaixe" }
+        ]
       },
       {
         question: "Como devo medir antes de configurar?",
         answer:
-          "Meça a peça real com paquímetro, não a medida nominal do móvel. Em tubos, informe a medida externa e a espessura da parede: o configurador calcula o vão interno. Em pés planos, meça a face que toca o piso."
+          "Meça a peça real com paquímetro, não a medida nominal do móvel. Em tubos, informe a medida externa e a espessura da parede: o configurador calcula o vão interno. Em pés planos, meça a face que toca o piso.",
+        links: [
+          getFamilyLink("sapata-tubo-redondo"),
+          getFamilyLink("sapata-tubo-quadrado"),
+          getFamilyLink("sapata-tubo-oblongo"),
+          { href: getCatalogGuideHref("pe-plano"), label: "Sapatas para pé plano" }
+        ]
       },
       {
         question: "Qual a diferença entre ponteira interna e externa?",
         answer:
-          "A ponteira interna entra no tubo e a externa veste o tubo por fora. A Baseforma fabrica ponteiras internas, feitas para a medida externa e a parede do seu tubo."
+          "A ponteira interna entra no tubo e a externa veste o tubo por fora. A Baseforma fabrica ponteiras internas, feitas para a medida externa e a parede do seu tubo.",
+        links: [
+          getFamilyLink("sapata-tubo-redondo", "Tubo redondo"),
+          getFamilyLink("sapata-tubo-quadrado", "Metalon"),
+          getFamilyLink("sapata-tubo-oblongo", "Tubo oblongo")
+        ]
       },
       {
         question: "Qual é o limite de medida?",
         answer:
-          "Até 150 mm na maioria dos produtos. A sapata esférica atende tubos de 20 a 75 mm e a sapata U, tubos de 5 a 60 mm. Pedidos fora dessas faixas entram como projeto especial."
+          "Até 150 mm na maioria dos produtos. A sapata esférica atende tubos de 20 a 75 mm e a sapata U, tubos de 5 a 60 mm. Pedidos fora dessas faixas entram como projeto especial.",
+        links: [
+          getFamilyLink("sapata-esferica"),
+          getFamilyLink("sapata-u"),
+          { href: "/projeto-especial", label: "Projeto especial" }
+        ]
       },
       {
         question: "Preciso enviar desenho técnico?",
@@ -220,6 +245,15 @@ export default function FaqPage() {
                       <Link className="faq-routing__link" href={item.link.href}>
                         {item.link.label}
                       </Link>
+                    ) : null}
+                    {item.links ? (
+                      <ul className="faq-related-links" aria-label="Modelos citados">
+                        {item.links.map((link) => (
+                          <li key={link.href}>
+                            <Link href={link.href}>{link.label}</Link>
+                          </li>
+                        ))}
+                      </ul>
                     ) : null}
                   </details>
                 ))}
