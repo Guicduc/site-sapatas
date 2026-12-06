@@ -35,12 +35,15 @@ import {
   validateConfiguration
 } from "@/lib/client-configurator-data";
 
-export function ProductConfigurator({ category, initialFormatSlug }) {
+export function ProductConfigurator({ category, initialFormatSlug, initialValues }) {
   const router = useRouter();
   const firstFormat = getFormat(category, initialFormatSlug) || category.formats[0];
   const [formatSlug, setFormatSlug] = useState(firstFormat.slug);
   const format = getFormat(category, formatSlug) || category.formats[0];
-  const [values, setValues] = useState(() => getInitialValues(format));
+  // Medidas vindas da URL (validadas no servidor por parsePrefillValues). Valem so para o
+  // formato inicial e sao descartadas quando o cliente troca de formato.
+  const prefillRef = useRef({ formatSlug: firstFormat.slug, values: initialValues || {} });
+  const [values, setValues] = useState(() => withPrefill(format, prefillRef.current));
   const [activeKey, setActiveKey] = useState(format.parameters[0]?.key || "");
   const [color, setColor] = useState(category.colors[0]);
   const [finish, setFinish] = useState(category.finishes[0] || "não se aplica");
@@ -61,7 +64,7 @@ export function ProductConfigurator({ category, initialFormatSlug }) {
 
   useEffect(() => {
     const nextFormat = getFormat(category, formatSlug) || category.formats[0];
-    setValues(getInitialValues(nextFormat));
+    setValues(withPrefill(nextFormat, prefillRef.current));
     setActiveKey(nextFormat.parameters[0]?.key || "");
     setColor(category.colors[0]);
     setFinish(category.finishes[0] || "não se aplica");
@@ -123,11 +126,16 @@ export function ProductConfigurator({ category, initialFormatSlug }) {
   }, [previewMode, visualImages.length]);
 
   function handleFormatChange(nextSlug) {
+    prefillRef.current = null;
     setFormatSlug(nextSlug);
     // Mantem utm_* e cliques de anuncio na URL: trocar o formato nao pode apagar a origem
     // da visita antes do aceite de cookies.
     const params = new URLSearchParams(window.location.search);
     params.set("formato", nextSlug);
+    // As medidas pre-preenchidas eram do formato anterior.
+    for (const parameter of format.parameters) {
+      params.delete(parameter.key);
+    }
     router.replace(`/configurar/${category.slug}?${params.toString()}`, { scroll: false });
   }
 
@@ -1157,4 +1165,10 @@ function ConfigurationSummary({
       )}
     </div>
   );
+}
+
+function withPrefill(format, prefill) {
+  const defaults = getInitialValues(format);
+
+  return prefill?.formatSlug === format.slug ? { ...defaults, ...prefill.values } : defaults;
 }

@@ -1,0 +1,117 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import sitemap from "../app/sitemap.js";
+import {
+  calculatePriceBreakdown,
+  getCategoryBySlug,
+  getFormat,
+  getInitialValues
+} from "../lib/configurator-data.js";
+import { buildConfiguratorHref, parsePrefillValues } from "../lib/configurator-prefill.js";
+import { getMeasurePagesForFamily, measurePages } from "../lib/measure-pages.js";
+import { buildMerchantFeed } from "../lib/merchant-feed.js";
+import { withBrandSuffix } from "../lib/page-metadata.js";
+import { brand, getFamilyBySlug, siteUrl } from "../lib/site-data.js";
+import { buildMeasureProductJsonLd } from "../lib/structured-data.js";
+
+function searchParamsFromHref(href) {
+  return Object.fromEntries(new URL(href, siteUrl).searchParams.entries());
+}
+
+test("paginas de medida tem slug, SKU e title unicos dentro dos limites", () => {
+  const slugs = measurePages.map((page) => page.slug);
+  const skus = measurePages.map((page) => page.sku);
+  const titles = measurePages.map((page) => page.title.toLowerCase());
+
+  assert.equal(new Set(slugs).size, slugs.length);
+  assert.equal(new Set(skus).size, skus.length);
+  assert.equal(new Set(titles).size, titles.length);
+
+  for (const page of measurePages) {
+    assert.match(page.slug, /^[a-z0-9-]+$/);
+    assert.ok(withBrandSuffix(page.title).length <= 60, `${page.slug}: title longo`);
+    assert.ok(page.description.length >= 70 && page.description.length <= 155, `${page.slug}: description fora do limite`);
+    assert.ok(page.uses, `${page.slug}: sem texto de uso`);
+    assert.ok(getFamilyBySlug(page.familySlug), `${page.slug}: familia inexistente`);
+  }
+});
+
+test("preco da pagina de medida e o mesmo que o motor do servidor cobra", () => {
+  for (const page of measurePages) {
+    const format = getFormat(getCategoryBySlug(page.categorySlug), page.formatSlug);
+    const values = { ...getInitialValues(format), ...page.measures };
+    const breakdown = calculatePriceBreakdown(format, values, 1);
+
+    assert.ok(breakdown.pricingAvailable, `${page.slug}: sem preco`);
+    assert.equal(page.priceBrl, breakdown.unitPriceBrl, `${page.slug}: preco divergente`);
+    assert.ok(page.priceBrl > 0);
+    assert.ok(page.wallRows.length >= 3, `${page.slug}: poucas paredes na tabela`);
+  }
+});
+
+test("o link do configurador reabre exatamente a medida da pagina", () => {
+  for (const page of measurePages) {
+    const format = getFormat(getCategoryBySlug(page.categorySlug), page.formatSlug);
+    const params = searchParamsFromHref(page.configuratorHref);
+
+    assert.equal(params.formato, page.formatSlug);
+    assert.deepEqual(parsePrefillValues(format, params), page.measures, page.slug);
+
+    for (const row of page.wallRows) {
+      assert.equal(parsePrefillValues(format, searchParamsFromHref(row.href)).paredeTubo, row.wallMm);
+    }
+  }
+});
+
+test("parsePrefillValues ignora valores invalidos e combinacoes impossiveis", () => {
+  const format = getFormat(getCategoryBySlug("ponteira-interna-tubo"), "quadrado");
+
+  assert.deepEqual(parsePrefillValues(format, {}), {});
+  assert.deepEqual(parsePrefillValues(format, { tamanhoBaseX: "abc" }), {});
+  assert.deepEqual(parsePrefillValues(format, { tamanhoBaseX: "999" }), {});
+  assert.deepEqual(parsePrefillValues(format, { tamanhoBaseX: "20", outro: "5" }), { tamanhoBaseX: 20 });
+  assert.deepEqual(parsePrefillValues(format, { tamanhoBaseX: "22,5" }), { tamanhoBaseX: 22.5 });
+  assert.deepEqual(parsePrefillValues(format, { tamanhoBaseX: ["30", "40"] }), { tamanhoBaseX: 30 });
+  // Vao interno abaixo do minimo de 5 mm: nada e aplicado.
+  assert.deepEqual(parsePrefillValues(format, { tamanhoBaseX: "8", tamanhoBaseY: "8", paredeTubo: "3" }), {});
+  assert.equal(
+    buildConfiguratorHref("ponteira-interna-tubo", "quadrado", { tamanhoBaseX: 20 }),
+    "/configurar/ponteira-interna-tubo?formato=quadrado&tamanhoBaseX=20"
+  );
+});
+
+test("sitemap e paginas de familia cobrem todas as medidas", () => {
+  const urls = new Set(sitemap().map((entry) => entry.url));
+
+  assert.ok(urls.has(`${siteUrl}/medidas`));
+
+  for (const page of measurePages) {
+    assert.ok(urls.has(`${siteUrl}${page.url}`), `sitemap sem ${page.url}`);
+    assert.ok(getMeasurePagesForFamily(page.familySlug).includes(page));
+  }
+});
+
+test("JSON-LD e feed do Merchant Center usam o preco e o SKU da pagina", () => {
+  const feed = buildMerchantFeed(measurePages, { siteUrl, brand });
+
+  assert.match(feed, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
+  assert.equal((feed.match(/<item>/g) || []).length, measurePages.length);
+
+  for (const page of measurePages) {
+    const jsonLd = buildMeasureProductJsonLd(page, { siteUrl, brand });
+
+    assert.equal(jsonLd.offers["@type"], "Offer");
+    assert.equal(jsonLd.offers.price, page.priceBrl);
+    assert.equal(jsonLd.offers.priceCurrency, "BRL");
+    assert.equal(jsonLd.sku, page.sku);
+    assert.equal(jsonLd.url, `${siteUrl}${page.url}`);
+
+    assert.ok(feed.includes(`<g:id>${page.sku}</g:id>`), `feed sem ${page.sku}`);
+    assert.ok(feed.includes(`<g:link>${siteUrl}${page.url}</g:link>`), `feed sem link de ${page.slug}`);
+  }
+
+  assert.ok(feed.includes(`<g:price>${measurePages[0].priceBrl.toFixed(2)} BRL</g:price>`));
+  // Aspas da polegada (7/8") precisam estar escapadas no XML.
+  assert.doesNotMatch(feed, /7\/8"/);
+});
