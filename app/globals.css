@@ -8123,3 +8123,146 @@ summary {
     font-size: 1rem;
   }
 }
+
+/* ==========================================================================
+   Guia do /catalogo e links de modelo na FAQ e em Como funciona
+   Links HTML sempre visiveis (inclusive no mobile, onde os cards escondem os
+   links de familia) e alvos de toque de pelo menos 44px.
+   ========================================================================== */
+
+.catalog-chooser {
+  gap: clamp(16px, 2vw, 24px);
+  padding-block: clamp(24px, 3.5vw, 48px) clamp(24px, 3vw, 40px);
+  border-top: 1px solid var(--line);
+}
+
+.catalog-chooser__heading {
+  display: grid;
+  gap: 6px;
+}
+
+.catalog-chooser__heading h2 {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.12;
+}
+
+.catalog-chooser__heading p,
+.catalog-chooser__hint,
+.catalog-chooser__note {
+  max-width: 62ch;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.catalog-chooser__groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.catalog-chooser__group {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding-top: 14px;
+  border-top: 2px solid var(--ink);
+}
+
+.catalog-chooser__group h3 {
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.catalog-chooser__hint {
+  font-size: 0.92rem;
+}
+
+.catalog-chooser__list,
+.faq-related-links,
+.step-links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-chooser__list li {
+  display: grid;
+  gap: 2px;
+  padding-block: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.catalog-chooser__list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.catalog-chooser__list a:hover {
+  text-decoration-color: currentColor;
+}
+
+.catalog-chooser__list span {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.catalog-chooser__note a {
+  color: var(--primary-dark);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.faq-related-links,
+.step-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 18px;
+}
+
+.faq-related-links {
+  padding-bottom: 12px;
+}
+
+.faq-related-links a,
+.step-links a,
+.faq-routing__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.faq-related-links a:hover,
+.step-links a:hover,
+.faq-routing__link:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 980px) {
+  .catalog-chooser__groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .catalog-chooser {
+    gap: 12px;
+    padding-block: 20px 16px;
+  }
+
+  .catalog-chooser__heading h2 {
+    font-size: clamp(1.25rem, 5.6vw, 1.5rem);
+  }
+}

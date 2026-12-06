@@ -4,6 +4,7 @@ import test from "node:test";
 import robots from "../app/robots.js";
 import sitemap from "../app/sitemap.js";
 import { buildBreadcrumbJsonLd, buildCatalogTrail } from "../lib/breadcrumbs.js";
+import { catalogGuideGroups, getGuideGroupFamilies } from "../lib/catalog-guide.js";
 import { productCategories } from "../lib/client-configurator-data.js";
 import { families, getFamilyBySlug, getRelatedFamilies, siteUrl } from "../lib/site-data.js";
 
@@ -83,4 +84,15 @@ test("breadcrumb JSON-LD usa URLs absolutas e posicoes em ordem", () => {
       [3, "Sapata U", `${siteUrl}/familias/sapata-u`]
     ]
   );
+});
+
+test("guia do /catalogo lista cada familia ativa uma unica vez", () => {
+  const listed = catalogGuideGroups.flatMap((group) => group.familySlugs);
+
+  assert.equal(new Set(listed).size, listed.length, "familia repetida no guia");
+  assert.deepEqual([...listed].sort(), families.map((family) => family.slug).sort());
+
+  for (const group of catalogGuideGroups) {
+    assert.equal(getGuideGroupFamilies(group).length, group.familySlugs.length, `${group.id}: familia ausente`);
+  }
 });
