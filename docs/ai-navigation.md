@@ -175,8 +175,8 @@ commit.
 - `lib/focus-nfe.js`: payload fiscal validado, referencia alfanumerica, rateio de desconto e URLs oficiais por ambiente.
 - `lib/invoice-provider.js`: registra NF `manual_pending` apos pagamento aprovado enquanto `INVOICE_AUTOMATION_ENABLED` estiver desligado. Emissao, consulta e cancelamento via Focus NFe permanecem implementados para religamento; o adaptador `mercado_pago` segue dormente.
 - `scripts/audit-focus-nfe.mjs`: auditoria segura de provider, credenciais e gancho, com verificacao de empresa/certificado quando o token expoe esse endpoint, sem imprimir segredos.
-- `lib/order-analytics.js`: agregacoes usadas por `/admin/relatorios`.
-- `lib/campaign-report.js`: "Origem das vendas" em `/admin/relatorios` e CSV de conversoes offline do Google Ads em `GET /api/admin/google-ads-conversions` (sessao admin). Rotina em `docs/marketing/paid-traffic-launch.md`.
+- `lib/order-analytics.js`: agregacoes usadas por `/admin/relatorios`, com dois escopos nomeados: `current` (pedidos criados na janela) e `history` (todos os pedidos carregados, ate 500). `lib/report-window.js` define a janela unica (30 dias-calendario de Brasilia) usada por cartoes, status, movimento diario, "Origem das vendas" e cobertura de atribuicao. Ticket medio = receita paga / pedidos pagos (`averageApprovedTicketBrl`); `averageCreatedOrderBrl` e o valor medio de todos os pedidos criados.
+- `lib/campaign-report.js`: "Origem das vendas" (e `buildAttributionCoverage`, so contagens de pedidos pagos com origem, ID GA4 e clique consentido; o ID GA4 mostra elegibilidade, nao evento enviado) em `/admin/relatorios` e CSV de conversoes offline do Google Ads em `GET /api/admin/google-ads-conversions` (sessao admin). Rotina em `docs/marketing/paid-traffic-launch.md`.
 - `docs/ops/ecommerce-roadmap.md`: fonte de verdade para prontidao operacional e backlog futuro.
 - `docs/ops/print-queue.md`: regra operacional simplificada da fila de impressao.
 - `docs/ops/production-system-transition.md`: limite de responsabilidade, fluxo alvo e criterios de corte para o sistema externo de producao.

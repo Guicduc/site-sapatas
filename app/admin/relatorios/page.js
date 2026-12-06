@@ -3,16 +3,20 @@ import Link from "next/link";
 import { AdminAccessRequired } from "@/components/admin-access-required";
 import { AdminTopBar } from "@/components/admin-top-bar";
 import { adminHref, getAdminAccess } from "@/lib/admin-session";
-import { buildCampaignReport } from "@/lib/campaign-report";
+import { buildAttributionCoverage, buildCampaignReport } from "@/lib/campaign-report";
 import { formatCurrency } from "@/lib/format";
 import { buildOrderAnalytics } from "@/lib/order-analytics";
 import { getStoreMode, listOrders } from "@/lib/order-store";
 import { getOrderStatusLabel, getPaymentStatusLabel } from "@/lib/order-status";
+import { buildReportWindow, REPORT_TIME_ZONE } from "@/lib/report-window";
 
 import "../admin.css";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+
+// Quantidade de pedidos mais recentes carregados; o historico do fim da pagina e limitado a ela.
+const ORDERS_LOAD_LIMIT = 500;
 
 export const metadata = {
   title: "Admin relatorios",
@@ -26,9 +30,16 @@ export default async function AdminReportsPage() {
     return <AdminAccessRequired nextPath="/admin/relatorios" scope="os relatorios" />;
   }
 
-  const orders = await listOrders({ limit: 500 });
-  const analytics = buildOrderAnalytics(orders);
-  const campaigns = buildCampaignReport(orders);
+  const orders = await listOrders({ limit: ORDERS_LOAD_LIMIT });
+  // Uma unica janela (pedidos CRIADOS nos ultimos 30 dias-calendario de Brasilia) para
+  // cartoes, status, movimento diario, origem das vendas e cobertura de atribuicao.
+  const reportWindow = buildReportWindow({ now: new Date() });
+  const analytics = buildOrderAnalytics(orders, { now: reportWindow.endsAt, window: reportWindow });
+  const campaigns = buildCampaignReport(orders, { now: reportWindow.endsAt, window: reportWindow });
+  const coverage = buildAttributionCoverage(orders, { now: reportWindow.endsAt, window: reportWindow });
+  const current = analytics.current;
+  const history = analytics.history;
+  const windowLabel = `${formatDateKey(reportWindow.startDateKey)} a ${formatDateKey(reportWindow.endDateKey, true)}`;
   const maxDailyRevenue = Math.max(...analytics.daily.map((day) => day.totalBrl), 1);
 
   return (
@@ -39,7 +50,7 @@ export default async function AdminReportsPage() {
         <div className="aw-head__title">
           <h1>Relatórios comerciais</h1>
           <p>
-            <span>{String(analytics.period.label || "").replace(/^Ultimos/, "Últimos")}</span> · {getStoreMode()} · pedidos, receita, pagamentos, descontos e frete dos últimos pedidos registrados.
+            <span>Últimos {analytics.period.days} dias: pedidos criados de {windowLabel}</span> · {getStoreMode()} · horário de Brasília. Cartões, cobrança, operação, tipo de pedido, movimento diário e origem das vendas usam esta mesma janela; o histórico dos pedidos carregados fica no fim da página.
           </p>
         </div>
       </div>
@@ -52,40 +63,40 @@ export default async function AdminReportsPage() {
       ) : (
         <>
           <section className="report-metric-grid" aria-label="Resumo comercial">
-            <MetricCard label="Receita aprovada" value={formatCurrency(analytics.summary.approvedRevenueBrl)} detail={`${analytics.summary.approvedOrdersCount} pedidos pagos`} />
-            <MetricCard label="Total cobrado" value={formatCurrency(analytics.summary.totalBrl)} detail={`${analytics.summary.ordersCount} pedidos capturados`} />
-            <MetricCard label="Ticket médio" value={formatCurrency(analytics.summary.averageTicketBrl)} detail={`${analytics.summary.itemsCount} unidades vendidas`} />
-            <MetricCard label="Ajustes comerciais" value={formatCurrency(analytics.summary.shippingBrl - analytics.summary.discountBrl)} detail={`${formatCurrency(analytics.summary.shippingBrl)} frete, ${formatCurrency(analytics.summary.discountBrl)} desconto`} />
+            <MetricCard label="Receita dos pedidos pagos" value={formatCurrency(current.summary.approvedRevenueBrl)} detail={`${current.summary.approvedOrdersCount} pagos de ${current.summary.ordersCount} criados · total com frete`} />
+            <MetricCard label="Valor dos pedidos criados" value={formatCurrency(current.summary.totalBrl)} detail={`${current.summary.ordersCount} pedidos, incluindo pendentes e recusados`} />
+            <MetricCard label="Ticket médio dos pedidos pagos" value={formatCurrency(current.summary.averageApprovedTicketBrl)} detail={`receita paga ÷ ${current.summary.approvedOrdersCount} pagos · ${current.summary.approvedItemsCount} unidades pagas`} />
+            <MetricCard label="Frete menos desconto" value={formatCurrency(current.summary.shippingBrl - current.summary.discountBrl)} detail={`${formatCurrency(current.summary.shippingBrl)} frete, ${formatCurrency(current.summary.discountBrl)} desconto · pedidos criados`} />
           </section>
 
           <section className="report-split">
             <article className="surface-card report-panel">
               <div className="report-panel__heading">
                 <div>
-                  <p className="eyebrow">Pagamentos</p>
+                  <p className="eyebrow">Pagamentos · pedidos criados na janela</p>
                   <h2>Status de cobrança</h2>
                 </div>
-                <span className="chip">{analytics.summary.pendingPaymentCount} pendentes</span>
+                <span className="chip">{current.summary.pendingPaymentCount} pendentes</span>
               </div>
               <CountList
-                items={analytics.paymentCounts}
+                items={current.paymentCounts}
                 labelForKey={getPaymentStatusLabel}
-                total={analytics.summary.ordersCount}
+                total={current.summary.ordersCount}
               />
             </article>
 
             <article className="surface-card report-panel">
               <div className="report-panel__heading">
                 <div>
-                  <p className="eyebrow">Operação</p>
+                  <p className="eyebrow">Operação · pedidos criados na janela</p>
                   <h2>Status de pedidos</h2>
                 </div>
-                <span className="chip">{analytics.summary.failedPaymentCount} falhas</span>
+                <span className="chip">{current.summary.failedPaymentCount} falhas</span>
               </div>
               <CountList
-                items={analytics.statusCounts}
+                items={current.statusCounts}
                 labelForKey={getOrderStatusLabel}
-                total={analytics.summary.ordersCount}
+                total={current.summary.ordersCount}
               />
             </article>
           </section>
@@ -94,16 +105,16 @@ export default async function AdminReportsPage() {
             <article className="surface-card report-panel">
               <div className="report-panel__heading">
                 <div>
-                  <p className="eyebrow">Últimos 30 dias</p>
+                  <p className="eyebrow">Últimos {analytics.period.days} dias · valor dos pedidos criados por dia</p>
                   <h2>Movimento diário</h2>
                 </div>
-                <strong>{formatCurrency(analytics.last30Days.totalBrl)}</strong>
+                <strong>{formatCurrency(current.summary.totalBrl)}</strong>
               </div>
               <div className="daily-report-list">
                 {analytics.daily.length > 0 ? (
                   analytics.daily.map((day) => (
                     <div className="daily-report-row" key={day.date}>
-                      <span>{formatShortDate(day.date)}</span>
+                      <span>{formatDateKey(day.date)}</span>
                       <div aria-hidden="true">
                         <span style={{ "--bar-size": `${Math.max(4, (day.totalBrl / maxDailyRevenue) * 100)}%` }} />
                       </div>
@@ -112,7 +123,7 @@ export default async function AdminReportsPage() {
                     </div>
                   ))
                 ) : (
-                  <p className="admin-note">Sem pedidos no periodo.</p>
+                  <p className="admin-note">Sem pedidos criados na janela.</p>
                 )}
               </div>
             </article>
@@ -120,14 +131,14 @@ export default async function AdminReportsPage() {
             <article className="surface-card report-panel">
               <div className="report-panel__heading">
                 <div>
-                  <p className="eyebrow">Origem</p>
-                  <h2>Canais registrados</h2>
+                  <p className="eyebrow">Pedidos criados na janela</p>
+                  <h2>Tipo de pedido</h2>
                 </div>
               </div>
               <CountList
-                items={analytics.sourceCounts}
+                items={current.sourceCounts}
                 labelForKey={formatSource}
-                total={analytics.summary.ordersCount}
+                total={current.summary.ordersCount}
               />
             </article>
           </section>
@@ -135,7 +146,7 @@ export default async function AdminReportsPage() {
           <article className="surface-card report-panel">
             <div className="report-panel__heading">
               <div>
-                <p className="eyebrow">Últimos {campaigns.days} dias</p>
+                <p className="eyebrow">Últimos {campaigns.days} dias · {windowLabel}</p>
                 <h2>Origem das vendas</h2>
               </div>
               <a className="chip" href="/api/admin/google-ads-conversions" download>
@@ -143,11 +154,25 @@ export default async function AdminReportsPage() {
               </a>
             </div>
             <p className="admin-note">
-              Última origem externa antes do pedido (utm ou site de referência). Valor aprovado =
-              produtos menos desconto, sem frete, o mesmo enviado às plataformas. Pedidos com
-              origem: {campaigns.attributedOrders}; com clique de anúncio guardado (aceite de
-              publicidade): {campaigns.ordersWithClick}. O CSV traz os pedidos pagos com gclid dos
-              últimos 90 dias para Google Ads &gt; Metas &gt; Conversões &gt; Uploads.
+              Mesma janela dos cartões, por data de criação do pedido. A tabela inclui só pedidos
+              do configurador e deixa de fora cancelados, recusados e expirados, por isso pode ter
+              menos pedidos que os cartões acima. Última origem externa antes do pedido (utm ou
+              site de referência). Valor aprovado = produtos menos desconto, sem frete, o mesmo
+              enviado às plataformas. Pedidos da tabela com origem: {campaigns.attributedOrders};
+              com clique de anúncio guardado (aceite de publicidade): {campaigns.ordersWithClick}.
+              O CSV é outra janela: traz os pedidos pagos com gclid dos últimos 90 dias para
+              Google Ads &gt; Metas &gt; Conversões &gt; Uploads.
+            </p>
+            <p className="eyebrow">Cobertura de atribuição · pedidos pagos criados de {windowLabel}</p>
+            <section className="report-metric-grid" aria-label="Cobertura de atribuição dos pedidos pagos">
+              <MetricCard label="Pedidos pagos" value={String(coverage.paidOrdersCount)} detail="configurador, sem briefing especial" />
+              <MetricCard label="Com origem registrada" value={formatCoverage(coverage.withAttribution, coverage.paidOrdersCount)} detail="última origem externa gravada no pedido" />
+              <MetricCard label="Com ID GA4 no pedido" value={formatCoverage(coverage.withGaClientId, coverage.paidOrdersCount)} detail="elegível para medição pelo servidor; não indica evento enviado ao GA4" />
+              <MetricCard label="Com clique consentido" value={formatCoverage(coverage.withAdClick, coverage.paidOrdersCount)} detail="clique de anúncio guardado com aceite de publicidade" />
+            </section>
+            <p className="admin-note">
+              Pedidos antigos, anteriores à gravação da origem, contam como pagos e sem origem. Só
+              contagens: nenhum identificador é exibido.
             </p>
             {campaigns.rows.length > 0 ? (
               <div className="table-wrap">
@@ -179,14 +204,14 @@ export default async function AdminReportsPage() {
                 </table>
               </div>
             ) : (
-              <p className="admin-note">Sem pedidos do configurador no período.</p>
+              <p className="admin-note">Sem pedidos do configurador na janela.</p>
             )}
           </article>
 
           <article className="surface-card report-panel">
             <div className="report-panel__heading">
               <div>
-                <p className="eyebrow">Lista compacta</p>
+                <p className="eyebrow">Lista compacta · independe da janela</p>
                 <h2>Pedidos recentes</h2>
               </div>
               <span className="chip">Top {analytics.recentOrders.length}</span>
@@ -215,7 +240,10 @@ export default async function AdminReportsPage() {
                         </Link>
                       </td>
                       <td>{order.customerName}</td>
-                      <td>{formatShortDate(order.createdAt)}</td>
+                      <td>
+                        {formatShortDate(order.createdAt)}
+                        {order.inWindow ? null : <small> · fora da janela</small>}
+                      </td>
                       <td>{getOrderStatusLabel(order.status)}</td>
                       <td>{getPaymentStatusLabel(order.paymentStatus)}</td>
                       <td>{formatCurrency(order.productsBrl)}</td>
@@ -227,6 +255,47 @@ export default async function AdminReportsPage() {
                 </tbody>
               </table>
             </div>
+          </article>
+
+          <article className="surface-card report-panel">
+            <div className="report-panel__heading">
+              <div>
+                <p className="eyebrow">Histórico · independe da janela</p>
+                <h2>Pedidos carregados</h2>
+              </div>
+              <span className="chip">{history.loadedOrdersCount} pedidos</span>
+            </div>
+            <p className="admin-note">
+              Os {history.loadedOrdersCount} pedidos mais recentes carregados
+              {history.oldestOrderAt ? `, criados de ${formatFullDate(history.oldestOrderAt)} a ${formatFullDate(history.newestOrderAt)}` : ""}.
+              {history.loadedOrdersCount >= ORDERS_LOAD_LIMIT
+                ? ` A página carrega no máximo ${ORDERS_LOAD_LIMIT} pedidos, então pedidos mais antigos podem ficar de fora.`
+                : " Inclui todos os pedidos registrados."}
+            </p>
+            <section className="report-metric-grid" aria-label="Resumo do histórico carregado">
+              <MetricCard label="Receita dos pedidos pagos" value={formatCurrency(history.summary.approvedRevenueBrl)} detail={`${history.summary.approvedOrdersCount} pagos de ${history.summary.ordersCount} carregados · total com frete`} />
+              <MetricCard label="Valor dos pedidos criados" value={formatCurrency(history.summary.totalBrl)} detail={`${history.summary.ordersCount} pedidos, incluindo pendentes e recusados`} />
+              <MetricCard label="Ticket médio dos pedidos pagos" value={formatCurrency(history.summary.averageApprovedTicketBrl)} detail={`receita paga ÷ ${history.summary.approvedOrdersCount} pagos · ${history.summary.approvedItemsCount} unidades pagas`} />
+              <MetricCard label="Frete menos desconto" value={formatCurrency(history.summary.shippingBrl - history.summary.discountBrl)} detail={`${formatCurrency(history.summary.shippingBrl)} frete, ${formatCurrency(history.summary.discountBrl)} desconto · pedidos criados`} />
+            </section>
+            <section className="report-split">
+              <div>
+                <p className="eyebrow">Status de cobrança</p>
+                <CountList
+                  items={history.paymentCounts}
+                  labelForKey={getPaymentStatusLabel}
+                  total={history.summary.ordersCount}
+                />
+              </div>
+              <div>
+                <p className="eyebrow">Status de pedidos</p>
+                <CountList
+                  items={history.statusCounts}
+                  labelForKey={getOrderStatusLabel}
+                  total={history.summary.ordersCount}
+                />
+              </div>
+            </section>
           </article>
         </>
       )}
@@ -272,8 +341,32 @@ function formatShortDate(value) {
 
   return new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
-    month: "2-digit"
+    month: "2-digit",
+    timeZone: REPORT_TIME_ZONE
   }).format(new Date(value));
+}
+
+function formatFullDate(value) {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: REPORT_TIME_ZONE
+  }).format(new Date(value));
+}
+
+// "AAAA-MM-DD" (dia de Brasilia) -> "DD/MM" ou "DD/MM/AAAA".
+function formatDateKey(key, withYear = false) {
+  const [year, month, day] = String(key || "").split("-");
+  return withYear ? `${day}/${month}/${year}` : `${day}/${month}`;
+}
+
+function formatCoverage(count, total) {
+  if (!total) {
+    return "-";
+  }
+
+  return `${count} de ${total} (${Math.round((count / total) * 100)}%)`;
 }
 
 function formatSource(source) {
