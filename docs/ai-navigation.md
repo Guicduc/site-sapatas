@@ -18,11 +18,13 @@ As pastas `site/` e `pricing-lab/` foram removidas do versionamento nesta reorga
 ## Rotas publicas
 
 - `/` e `/catalogo`: renderizam o catalogo configuravel com `ProductCatalog`.
-- `/configurar/[categoria]`: abre o configurador de uma categoria de produto.
+- `/configurar/[categoria]`: abre o configurador de uma categoria de produto. Aceita `?formato=` e as medidas do formato na URL (`?formato=quadrado&tamanhoBaseX=20&tamanhoBaseY=20`), validadas por `parsePrefillValues` em `lib/configurator-prefill.js`; medida invalida e ignorada. O canonical continua sem query.
 - `/carrinho`: exibe itens salvos no carrinho local do navegador.
 - `/pedido-confirmado`: mostra o resultado do pedido/pagamento.
 - `/demonstracao/[token]`: ativa por cookie o ambiente de testes isolado, sem persistencia operacional.
 - `/conta`: area autenticada do cliente com historico, detalhes, pagamento, cadastro, entrega e suporte. O primeiro acesso usa codigo enviado ao e-mail vinculado ao pedido; depois o cliente pode criar uma senha opcional, sem perder o acesso por codigo.
+- `/medidas` e `/medidas/[slug]`: paginas de medida popular (metalon 20x20, tubo 7/8, oblongo 16x30...). Dados e precos em `lib/measure-pages.js`, calculados pelo motor do servidor; cada pagina leva ao configurador ja preenchido. Para adicionar uma medida, acrescente uma entrada em `definitions` e rode `node --test test/measure-pages.test.js`.
+- `/feeds/google-merchant.xml`: feed do Google Merchant Center gerado de `lib/measure-pages.js` por `lib/merchant-feed.js` (preco fixo por item igual ao da pagina). Imagem principal = foto `product` do formato, sem `g:mpn` (`identifier_exists=no`). O `view_item` do configurador pre-preenchido sai de `lib/configurator-view-item.js` com o mesmo preco e SKU. Ver `docs/ops/merchant-center.md`.
 - `/familias/[slug]`: paginas SEO de familias de produto. Exibem a galeria da propria familia no topo e no maximo 3 familias relacionadas (mesma categoria primeiro, via `getRelatedFamilies`).
 - `/como-funciona`, `/processo`, `/projeto-especial`, `/faq`: paginas institucionais.
 - `/privacidade`: inventario publico de cookies, armazenamento local e scripts, com acesso ao centro de preferencias.
@@ -104,6 +106,7 @@ O preco "A partir de" das familias (`priceFromBrl`) e o teto (`priceToBrl`) nao 
 ## SEO: dados estruturados e imagens sociais
 
 - `lib/structured-data.js`: builders puros de JSON-LD. `buildOrganizationJsonLd` (OnlineStore com endereco, contato, CNPJ e politica de devolucao de `/trocas`) e `buildWebSiteJsonLd` sao emitidos em `app/page.js`; `buildFamilyProductJsonLd` (Product + AggregateOffer) em `/familias/[slug]`. `components/structured-data.jsx` faz a serializacao segura. O FAQPage fica em `app/faq/page.js`.
+- `buildMeasureProductJsonLd` emite Product com Offer de preco unico em `/medidas/[slug]` (elegivel a merchant listings).
 - O configurador `/configurar/[categoria]` nao emite Product: a pagina de familia e a landing canonica de cada formato, e a categoria agrupa varios formatos.
 - Frete e cotado por CEP, por isso nao ha `shippingDetails`. Ao mudar a politica de `/trocas`, atualize `buildMerchantReturnPolicy`.
 - `lib/page-metadata.js`: `buildPageMetadata` aceita `image`; familias usam `getFamilyOgImage` e configuradores `getConfiguratorOgImage`. As imagens (1200 x 630, JPEG leve) ficam em `public/og/` e sao geradas por `node scripts/build-og-images.mjs`, que tambem reescreve `lib/og-image-manifest.js`. Rode o script ao trocar a imagem principal de uma familia/categoria ou ao criar uma; `test/structured-data.test.js` falha se faltar imagem.
