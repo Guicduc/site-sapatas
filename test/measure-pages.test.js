@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import sitemap from "../app/sitemap.js";
+import { buildViewItemEvent } from "../lib/analytics.js";
+import {
+  getCategoryBySlug as getClientCategoryBySlug,
+  getFormat as getClientFormat
+} from "../lib/client-configurator-data.js";
+import { calculateClientPricePreview } from "../lib/client-pricing-preview.js";
 import {
   calculatePriceBreakdown,
   getCategoryBySlug,
@@ -9,6 +15,7 @@ import {
   getInitialValues
 } from "../lib/configurator-data.js";
 import { buildConfiguratorHref, parsePrefillValues } from "../lib/configurator-prefill.js";
+import { buildConfiguratorViewItem, withPrefill } from "../lib/configurator-view-item.js";
 import { getMeasurePagesForFamily, measurePages } from "../lib/measure-pages.js";
 import { buildMerchantFeed } from "../lib/merchant-feed.js";
 import { withBrandSuffix } from "../lib/page-metadata.js";
@@ -114,4 +121,91 @@ test("JSON-LD e feed do Merchant Center usam o preco e o SKU da pagina", () => {
   assert.ok(feed.includes(`<g:price>${measurePages[0].priceBrl.toFixed(2)} BRL</g:price>`));
   // Aspas da polegada (7/8") precisam estar escapadas no XML.
   assert.doesNotMatch(feed, /7\/8"/);
+});
+
+test("feed do Merchant: imagem principal e a foto do produto da oferta e sem MPN", () => {
+  const feed = buildMerchantFeed(measurePages, { siteUrl, brand });
+  const items = feed.split("<item>").slice(1);
+
+  assert.equal(items.length, measurePages.length);
+  assert.doesNotMatch(feed, /<g:mpn>/);
+
+  measurePages.forEach((page, index) => {
+    const item = items[index];
+    const format = getFormat(getCategoryBySlug(page.categorySlug), page.formatSlug);
+    const productVisual = format.visuals.find((visual) => visual.role === "product");
+
+    assert.ok(productVisual, `${page.slug}: formato sem foto product`);
+    assert.equal(page.images[0].src, productVisual.src, `${page.slug}: foto principal nao e a do produto`);
+    assert.ok(
+      item.includes(`<g:image_link>${siteUrl}${productVisual.src}</g:image_link>`),
+      `${page.slug}: g:image_link diferente da foto do produto`
+    );
+    assert.ok(item.includes("<g:identifier_exists>no</g:identifier_exists>"));
+    assert.ok(item.includes(`<g:brand>${brand.name}</g:brand>`));
+    assert.ok(item.includes(`<g:max_handling_time>${page.leadTimeDays}</g:max_handling_time>`));
+    assert.ok(Number.isInteger(page.leadTimeDays) && page.leadTimeDays >= 7);
+    assert.ok(item.includes(`<g:item_group_id>${page.familySlug}</g:item_group_id>`));
+
+    const jsonLd = buildMeasureProductJsonLd(page, { siteUrl, brand });
+    assert.equal(jsonLd.mpn, undefined);
+    assert.equal(jsonLd.image[0], `${siteUrl}${productVisual.src}`);
+  });
+});
+
+test("feed do Merchant: variantes do mesmo grupo diferem pelo tamanho", () => {
+  const groups = new Map();
+
+  for (const page of measurePages) {
+    const group = groups.get(page.familySlug) || [];
+    group.push(page);
+    groups.set(page.familySlug, group);
+  }
+
+  for (const [familySlug, pages] of groups) {
+    const sizes = pages.map((page) => page.label);
+    assert.equal(new Set(sizes).size, sizes.length, `${familySlug}: tamanho repetido no grupo`);
+    assert.equal(new Set(pages.map((page) => page.color)).size, 1);
+    assert.equal(new Set(pages.map((page) => page.material)).size, 1);
+  }
+
+  const duplicated = [measurePages[0], { ...measurePages[0], slug: "copia" }];
+  assert.throws(() => buildMerchantFeed(duplicated, { siteUrl, brand }), /repetem cor, material e tamanho/);
+});
+
+test("view_item do configurador usa o preco e o SKU do prefill da pagina de medida", () => {
+  for (const page of measurePages) {
+    const category = getClientCategoryBySlug(page.categorySlug);
+    const format = getClientFormat(category, page.formatSlug);
+    const prefill = {
+      formatSlug: page.formatSlug,
+      values: parsePrefillValues(format, searchParamsFromHref(page.configuratorHref))
+    };
+    const viewItem = buildConfiguratorViewItem(category, format, prefill);
+
+    assert.equal(viewItem.unitPriceBrl, page.priceBrl, `${page.slug}: preco do view_item diverge`);
+    assert.equal(viewItem.sku, page.sku, `${page.slug}: SKU do view_item diverge`);
+
+    const event = buildViewItemEvent(viewItem);
+    assert.equal(event.value, page.priceBrl);
+    assert.equal(event.items[0].price, page.priceBrl);
+    assert.equal(event.items[0].item_variant, page.sku);
+    assert.equal(event.items[0].quantity, 1);
+  }
+});
+
+test("view_item volta aos valores padrao quando o formato nao e o do prefill", () => {
+  const page = measurePages.find((item) => item.formatSlug === "quadrado");
+  const category = getClientCategoryBySlug(page.categorySlug);
+  const square = getClientFormat(category, "quadrado");
+  const round = getClientFormat(category, "redondo");
+  const prefill = { formatSlug: "quadrado", values: page.measures };
+
+  assert.deepEqual(withPrefill(round, prefill), getInitialValues(round));
+  assert.deepEqual(withPrefill(square, null), getInitialValues(square));
+
+  const defaults = buildConfiguratorViewItem(category, round, prefill);
+  const preview = calculateClientPricePreview(round, getInitialValues(round), 1);
+  assert.equal(defaults.unitPriceBrl, preview.unitPriceBrl);
+  assert.deepEqual(defaults.values, getInitialValues(round));
 });

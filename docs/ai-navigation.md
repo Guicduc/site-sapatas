@@ -24,7 +24,7 @@ As pastas `site/` e `pricing-lab/` foram removidas do versionamento nesta reorga
 - `/demonstracao/[token]`: ativa por cookie o ambiente de testes isolado, sem persistencia operacional.
 - `/conta`: area autenticada do cliente com historico, detalhes, pagamento, cadastro, entrega e suporte. O primeiro acesso usa codigo enviado ao e-mail vinculado ao pedido; depois o cliente pode criar uma senha opcional, sem perder o acesso por codigo.
 - `/medidas` e `/medidas/[slug]`: paginas de medida popular (metalon 20x20, tubo 7/8, oblongo 16x30...). Dados e precos em `lib/measure-pages.js`, calculados pelo motor do servidor; cada pagina leva ao configurador ja preenchido. Para adicionar uma medida, acrescente uma entrada em `definitions` e rode `node --test test/measure-pages.test.js`.
-- `/feeds/google-merchant.xml`: feed do Google Merchant Center gerado de `lib/measure-pages.js` por `lib/merchant-feed.js` (preco fixo por item igual ao da pagina). Ver `docs/ops/merchant-center.md`.
+- `/feeds/google-merchant.xml`: feed do Google Merchant Center gerado de `lib/measure-pages.js` por `lib/merchant-feed.js` (preco fixo por item igual ao da pagina). Imagem principal = foto `product` do formato, sem `g:mpn` (`identifier_exists=no`). O `view_item` do configurador pre-preenchido sai de `lib/configurator-view-item.js` com o mesmo preco e SKU. Ver `docs/ops/merchant-center.md`.
 - `/familias/[slug]`: paginas SEO de familias de produto. Exibem a galeria da propria familia no topo e no maximo 3 familias relacionadas (mesma categoria primeiro, via `getRelatedFamilies`).
 - `/como-funciona`, `/processo`, `/projeto-especial`, `/faq`: paginas institucionais.
 - `/privacidade`: inventario publico de cookies, armazenamento local e scripts, com acesso ao centro de preferencias.

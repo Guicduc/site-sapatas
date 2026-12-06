@@ -26,11 +26,11 @@ import { getConfiguratorVisuals } from "@/lib/product-visuals";
 import { clampCartQuantity, MAX_CART_ITEM_QUANTITY } from "@/lib/client-cart";
 import { calculateClientPricePreview } from "@/lib/client-pricing-preview";
 import { trackAddToCart, trackViewItem } from "@/lib/analytics";
+import { buildConfiguratorViewItem, withPrefill } from "@/lib/configurator-view-item";
 import {
   buildConfigurationSku,
   calculateLeadTime,
   getFormat,
-  getInitialValues,
   productCategories,
   validateConfiguration
 } from "@/lib/client-configurator-data";
@@ -74,12 +74,10 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
 
   useEffect(() => {
     const viewedFormat = getFormat(category, formatSlug) || category.formats[0];
-    const preview = calculateClientPricePreview(viewedFormat, getInitialValues(viewedFormat), 1);
-    trackViewItem({
-      category,
-      format: viewedFormat,
-      unitPriceBrl: preview.pricingAvailable === false ? null : preview.unitPriceBrl
-    });
+    // Mesmas medidas que o configurador abre (o prefill da URL so vale no formato inicial;
+    // ao trocar de formato prefillRef ja foi zerado): preco e SKU do evento sao os que a
+    // pessoa ve, iguais aos da pagina de medida e do feed do Merchant Center.
+    trackViewItem(buildConfiguratorViewItem(category, viewedFormat, prefillRef.current));
     // category.slug (e nao o objeto): o refresh do RSC apos router.replace recria o objeto.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category.slug, formatSlug]);
@@ -1165,10 +1163,4 @@ function ConfigurationSummary({
       )}
     </div>
   );
-}
-
-function withPrefill(format, prefill) {
-  const defaults = getInitialValues(format);
-
-  return prefill?.formatSlug === format.slug ? { ...defaults, ...prefill.values } : defaults;
 }
