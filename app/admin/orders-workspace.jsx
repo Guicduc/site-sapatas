@@ -325,14 +325,12 @@ function PrintFileJobsPanel({ jobs, summary, access }) {
   );
 }
 
+// O botao "Copiar JSON do pedido" fica no cabecalho de Itens e medidas.
 function GrasshopperSection({ order }) {
-  const payloadText = JSON.stringify(getGrasshopperPayload(order), null, 2);
-
   return (
     <div className="aw-cad">
       <div className="aw-section-head">
-        <p>Parâmetros em mm por item, prontos para o modelo paramétrico.</p>
-        <CopyJsonButton text={payloadText} label="Copiar JSON do pedido" />
+        <p>Parâmetros completos em mm por item, inclusive os ocultos na ficha. Copie o JSON em Itens e medidas.</p>
       </div>
       <div className="aw-cad__items">
         {order.items.map((item) => (
@@ -372,6 +370,17 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
     && canEditAdminOrderSection(order, "invoice");
   const primarySection = invoiceFocus ? "invoice" : getPrimarySection(row);
   const nextAction = getCardNextAction();
+  const quickAction = archived ? null : getQuickProductionAction(order, fulfillment, primarySection);
+  // Producao precisa ver o que fabricar antes de agir; NF e expedicao precisam
+  // do formulario da etapa primeiro.
+  const formsFirst = primarySection === "invoice" || primarySection === "shipment";
+  const shippingContext = {
+    recipient: [order.customer.name, order.customer.contact].filter(Boolean).join(" · "),
+    address: shippingAddress,
+    service: order.metadata?.commerce?.shipping ? formatShippingDetail(order.metadata.commerce.shipping) : ""
+  };
+  const customerDocument = order.customer.document ? formatBrTaxDocument(order.customer.document) : "";
+  const invoiceHasDetails = Boolean(fulfillment.invoice.number || fulfillment.invoice.providerId || fulfillment.invoice.statusDetail);
 
   function getCardNextAction() {
     if (archived) {
@@ -420,13 +429,21 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
 
       <div className="aw-detail">
         <div className="aw-detail__main">
-          <section className={`aw-next aw-next--${nextAction.tone}`} aria-label="Próxima ação">
+          <section className={`aw-next aw-next--${nextAction.tone}${quickAction ? " aw-next--with-action" : ""}`} aria-label="Próxima ação">
             <ToneIcon tone={nextAction.tone} />
             <div>
               <p>Próxima ação</p>
               <strong>{nextAction.title}</strong>
               <small>{nextAction.detail}</small>
             </div>
+            {quickAction && (
+              <SectionForm order={order} fulfillment={fulfillment} access={access} section="production" activeFilter={activeFilter}>
+                <input type="hidden" name="status" value={quickAction.status} />
+                <div className="aw-next__action">
+                  <AdminSubmitButton>{quickAction.label}</AdminSubmitButton>
+                </div>
+              </SectionForm>
+            )}
           </section>
 
           {feedback?.error && (
@@ -456,6 +473,8 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
             <ArchiveForm order={order} access={access} activeFilter={activeFilter} archive={false} />
           )}
 
+          {!formsFirst && <OrderItemsBlock order={order} />}
+
           <OperationForms
             order={order}
             fulfillment={fulfillment}
@@ -463,42 +482,11 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
             invoiceConfig={invoiceConfig}
             activeFilter={activeFilter}
             primarySection={primarySection}
+            quickAction={quickAction}
+            shippingContext={shippingContext}
           />
 
-          <StatusOverrideSection order={order} access={access} activeFilter={activeFilter} />
-
-          <section className="aw-block" aria-labelledby={`items-${order.id}`}>
-            <h3 className="aw-block__title" id={`items-${order.id}`}>
-              Itens e medidas <span>{order.items.length} {order.items.length === 1 ? "item" : "itens"}</span>
-            </h3>
-            {order.items.length > 0 ? (
-              <ul className="aw-items">
-                {order.items.map((item) => (
-                  <li className="aw-item" key={item.id}>
-                    <div className="aw-item__head">
-                      <div>
-                        <strong>{formatProductName(item)}</strong>
-                        <small className="aw-mono">{item.sku}</small>
-                      </div>
-                      <ColorChip color={item.color} />
-                      <div className="aw-item__qty">
-                        <span>{item.quantity} un.</span>
-                        <strong>{formatCurrency(item.totalPriceBrl)}</strong>
-                      </div>
-                    </div>
-                    <ul className="aw-measures" aria-label="Medidas">
-                      {getVisibleMeasures(item).map(([key, value]) => (
-                        <li key={key}><span>{formatParameterLabel(key)}</span> {formatParameterValue(value)}</li>
-                      ))}
-                      {item.finish && <li><span>Acabamento</span> {item.finish}</li>}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="aw-note">Pedido especial sem item precificado.</p>
-            )}
-          </section>
+          {formsFirst && <OrderItemsBlock order={order} />}
 
           <div className="aw-disclosures">
             {order.items.length > 0 && (
@@ -534,6 +522,8 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
               </details>
             )}
 
+            <StatusOverrideSection order={order} access={access} activeFilter={activeFilter} />
+
             {!archived && (
               <details className="aw-disclosure">
                 <summary><span>Arquivar pedido</span></summary>
@@ -561,6 +551,7 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
             <h3 className="aw-side-block__title" id={`customer-${order.id}`}>Cliente</h3>
             <dl className="aw-facts">
               <div><dt>Nome</dt><dd>{order.customer.name || "Sem nome"}</dd></div>
+              {customerDocument && <div><dt>CPF/CNPJ</dt><dd className="aw-mono">{customerDocument}</dd></div>}
               <div><dt>E-mail</dt><dd>{order.customer.email || "Sem e-mail"}</dd></div>
               <div><dt>Telefone</dt><dd>{order.customer.contact || "Sem telefone"}</dd></div>
               <div><dt>Entrega</dt><dd>{shippingAddress || "Sem endereço cadastrado"}</dd></div>
@@ -586,14 +577,74 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
             </section>
           )}
 
-          <section className="aw-side-block" aria-labelledby={`invoice-${order.id}`}>
-            <h3 className="aw-side-block__title" id={`invoice-${order.id}`}>Nota fiscal</h3>
-            <p className="aw-side-block__text">{formatInvoiceSummary(fulfillment.invoice)}</p>
-          </section>
+          {/* So quando ha numero/ID/detalhe: o status sozinho ja aparece em Andamento. */}
+          {invoiceHasDetails && (
+            <section className="aw-side-block" aria-labelledby={`invoice-${order.id}`}>
+              <h3 className="aw-side-block__title" id={`invoice-${order.id}`}>Nota fiscal</h3>
+              <p className="aw-side-block__text">{formatInvoiceSummary(fulfillment.invoice)}</p>
+            </section>
+          )}
         </aside>
       </div>
     </details>
   );
+}
+
+function OrderItemsBlock({ order }) {
+  const hasItems = order.items.length > 0;
+  return (
+    <section className="aw-block" aria-labelledby={`items-${order.id}`}>
+      <div className="aw-block__head">
+        <h3 className="aw-block__title" id={`items-${order.id}`}>
+          Itens e medidas <span>{order.items.length} {order.items.length === 1 ? "item" : "itens"}</span>
+        </h3>
+        {hasItems && (
+          <CopyJsonButton text={JSON.stringify(getGrasshopperPayload(order), null, 2)} label="Copiar JSON do pedido" />
+        )}
+      </div>
+      {hasItems ? (
+        <ul className="aw-items">
+          {order.items.map((item) => (
+            <li className="aw-item" key={item.id}>
+              <div className="aw-item__head">
+                <div>
+                  <strong>{formatProductName(item)}</strong>
+                  <small className="aw-mono">{item.sku}</small>
+                </div>
+                <ColorChip color={item.color} />
+                <div className="aw-item__qty">
+                  <span>{item.quantity} un.</span>
+                  <strong>{formatCurrency(item.totalPriceBrl)}</strong>
+                </div>
+              </div>
+              <ul className="aw-measures" aria-label="Medidas">
+                {getVisibleMeasures(item).map(([key, value]) => (
+                  <li key={key}><span>{formatParameterLabel(key)}</span> {formatParameterValue(value)}</li>
+                ))}
+                {hasRelevantFinish(item.finish) && <li><span>Acabamento</span> {item.finish}</li>}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="aw-note">Pedido especial sem item precificado.</p>
+      )}
+    </section>
+  );
+}
+
+function hasRelevantFinish(finish) {
+  return Boolean(finish) && !/^n(ã|a)o se aplica$/i.test(String(finish).trim());
+}
+
+// Transicao de producao em um clique, direto no card "Proxima acao". So cobre
+// os passos sem dados extras; bloqueio, prioridade e data seguem no formulario.
+function getQuickProductionAction(order, fulfillment, primarySection) {
+  if (primarySection !== "production" || !canEditAdminOrderSection(order, "production")) return null;
+  const current = getAdminSectionStatus("production", fulfillment.production.status);
+  if (current === PRODUCTION_STATUS.QUEUED) return { status: PRODUCTION_STATUS.IN_PRODUCTION, label: "Iniciar produção" };
+  if (current === PRODUCTION_STATUS.IN_PRODUCTION) return { status: PRODUCTION_STATUS.READY_TO_SHIP, label: "Marcar como produzido" };
+  return null;
 }
 
 const TONE_TEXT = {
@@ -677,7 +728,7 @@ function StepChecklist({ steps }) {
   );
 }
 
-function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilter, primarySection }) {
+function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilter, primarySection, quickAction, shippingContext }) {
   const canProduce = canEditAdminOrderSection(order, "production");
   const canInvoice = canEditAdminOrderSection(order, "invoice");
   const canShip = canEditAdminOrderSection(order, "shipment");
@@ -688,19 +739,23 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
   if (!canProduce && !canInvoice && !canShip && !canCancel) {
     return (
       <p className="aw-note aw-note--box">
-        Nenhuma etapa do fluxo guiado pode ser alterada no estado atual deste pedido. Se precisar corrigir algum status, use o ajuste manual abaixo.
+        Nenhuma etapa do fluxo guiado pode ser alterada no estado atual deste pedido. Se precisar corrigir algum status, use o ajuste manual no fim da ficha.
       </p>
     );
   }
 
-  return (
-    <div className="aw-ops">
-      {canProduce && (
+  // Com o botao rapido no card "Proxima acao", o formulario de producao vira
+  // secundario (prioridade, data, bloqueio) e fica recolhido.
+  const productionPrimary = primarySection === "production" && !quickAction;
+  const sections = [];
+
+  if (canProduce) sections.push({ key: "production", element: (
         <OperationSection
+          key="production"
           title="Produção"
           status={formatProductionStage(fulfillment.production.status)}
-          primary={primarySection === "production"}
-          open={activeFilter === "impressao" || primarySection === "production"}
+          primary={productionPrimary}
+          open={activeFilter === "impressao" || productionPrimary}
         >
           <SectionForm order={order} fulfillment={fulfillment} access={access} section="production" activeFilter={activeFilter}>
             <div className="aw-fields">
@@ -729,10 +784,11 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
             <FormActions>Salvar produção</FormActions>
           </SectionForm>
         </OperationSection>
-      )}
+  ) });
 
-      {canInvoice && (
+  if (canInvoice) sections.push({ key: "invoice", element: (
         <OperationSection
+          key="invoice"
           title="Nota fiscal"
           status={formatInvoiceShort(fulfillment.invoice)}
           primary={primarySection === "invoice"}
@@ -764,16 +820,17 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
             <InvoiceRefreshForm order={order} access={access} />
           )}
         </OperationSection>
-      )}
+  ) });
 
-      {canCancel && (
-        <OperationSection title="Cancelar NF-e na SEFAZ" status="Cancelamento fiscal" primary={false} open={false}>
+  if (canCancel) sections.push({ key: "invoice-cancel", element: (
+        <OperationSection key="invoice-cancel" title="Cancelar NF-e na SEFAZ" status="Cancelamento fiscal" primary={false} open={false}>
           <InvoiceCancelForm order={order} access={access} />
         </OperationSection>
-      )}
+  ) });
 
-      {canShip && (
+  if (canShip) sections.push({ key: "shipment", element: (
         <OperationSection
+          key="shipment"
           title="Expedição"
           status={shipmentStatus === SHIPMENT_STATUS.SHIPPED
             ? (fulfillment.shipment.status === SHIPMENT_STATUS.DELIVERED ? "Entregue" : "Expedido")
@@ -781,6 +838,11 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
           primary={primarySection === "shipment"}
           open={activeFilter === "expedicao" || primarySection === "shipment"}
         >
+          <dl className="aw-kv aw-ship-to">
+            <div><dt>Destinatário</dt><dd>{shippingContext?.recipient || "Sem nome"}</dd></div>
+            <div className="aw-ship-to__wide"><dt>Endereço</dt><dd>{shippingContext?.address || "Sem endereço cadastrado"}</dd></div>
+            {shippingContext?.service && <div className="aw-ship-to__wide"><dt>Frete contratado</dt><dd>{shippingContext.service}</dd></div>}
+          </dl>
           <p className={`aw-note${isNotificationProblem(fulfillment.shipment.notification) ? " aw-note--warning" : ""}`}>
             {formatShipmentNotificationStatus(fulfillment.shipment.notification)}
           </p>
@@ -809,9 +871,15 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
             </p>
           )}
         </OperationSection>
-      )}
-    </div>
-  );
+  ) });
+
+  // A etapa da vez vem primeiro; as demais mantem a ordem do fluxo.
+  const ordered = [
+    ...sections.filter((section) => section.key === primarySection),
+    ...sections.filter((section) => section.key !== primarySection)
+  ];
+
+  return <div className="aw-ops">{ordered.map((section) => section.element)}</div>;
 }
 
 function OperationSection({ title, status, primary, open, children }) {
@@ -820,7 +888,6 @@ function OperationSection({ title, status, primary, open, children }) {
       <summary>
         <span className="aw-op__title">
           <span>{title}</span>
-          {primary && <em>Próxima etapa</em>}
         </span>
         <span className="aw-op__status">{status}</span>
       </summary>
@@ -885,7 +952,11 @@ function StatusOverrideSection({ order, access, activeFilter }) {
   const history = Array.isArray(order.metadata?.statusOverrides) ? order.metadata.statusOverrides.slice(-5).reverse() : [];
 
   return (
-    <OperationSection title="Ajuste manual de status" status="Todos os status" primary={false} open={false}>
+    <details className="aw-disclosure">
+      <summary>
+        <span>Ajuste manual de status</span>
+        <small>Exceções</small>
+      </summary>
       <p className="aw-note">
         Corrige qualquer status deste pedido diretamente, sem as travas do fluxo guiado. O ajuste só grava o estado:
         não envia e-mail ao cliente, não emite nem cancela NF-e e não altera nada no Mercado Pago. Altere só os campos necessários; os demais permanecem como estão.
@@ -935,7 +1006,7 @@ function StatusOverrideSection({ order, access, activeFilter }) {
           </ul>
         </div>
       )}
-    </OperationSection>
+    </details>
   );
 }
 
@@ -1417,7 +1488,7 @@ function getNextOrderAction({ order, fulfillment, queuePosition }) {
   return {
     tone: "info",
     title: queuePosition ? `Iniciar produção · posição ${queuePosition} na fila` : "Iniciar produção",
-    detail: "Pagamento aprovado. Marque Em produção ao começar."
+    detail: "Pagamento aprovado. Inicie a produção quando for começar."
   };
 }
 
@@ -1855,12 +1926,19 @@ function formatParameterValue(value) {
   return String(value);
 }
 
+// Origem da cotacao em linguagem de operador; "manual" nao acrescenta nada.
+const SHIPPING_SOURCE_LABELS = {
+  melhor_envio: "cotado no Melhor Envio",
+  manual: "",
+  manual_fallback: "estimativa por UF (Melhor Envio indisponível)"
+};
+
 function formatShippingDetail(shipping = {}) {
   const service = [shipping.companyName, shipping.serviceName].filter(Boolean).join(" · ");
   const delivery = Number(shipping.deliveryTimeDays || 0) > 0
     ? `${shipping.deliveryTimeDays} dia(s) estimado(s)`
     : "";
-  const source = shipping.source ? `origem ${shipping.source}` : "";
+  const source = SHIPPING_SOURCE_LABELS[shipping.source] ?? (shipping.source ? `origem ${shipping.source}` : "");
   const fulfillment = shipping.fulfillmentLabel || (shipping.fulfillmentMode === "manual_posting" ? "Postagem manual" : "");
   return [service, delivery, fulfillment, source].filter(Boolean).join(" · ") || "Frete sem detalhe operacional";
 }
