@@ -31,7 +31,7 @@
   },
   "drawingType": "tube-round-spherical",
   "ui": {
-    "fixation": "press-fit interno",
+    "fixation": "encaixe interno por pressão",
     "summaryName": "Sapata esférica (ponteira bola)",
     "applications": ["cadeiras tubulares", "mesas", "estruturas metálicas", "reposição"]
   },
@@ -43,9 +43,9 @@
   ],
   "notes": ["Informe o diâmetro externo e a parede real do tubo; a esfera acompanha o diâmetro externo."],
   "parameters": [
-    { "key": "diametroBase", "label": "Diâmetro externo do tubo (Ø)", "type": "dimension", "unit": "mm", "min": 20, "max": 75, "step": 0.1, "default": 28.9, "role": "primary-width" },
-    { "key": "paredeTubo", "label": "Parede do tubo", "type": "dimension", "unit": "mm", "min": 0.8, "max": 6, "step": 0.1, "default": 2, "role": "wall-thickness" },
-    { "key": "alturaPescoco", "label": "Altura de encaixe", "type": "dimension", "unit": "mm", "min": 17, "max": 35, "step": 1, "default": 17, "role": "neck-height" }
+    { "key": "diametroBase", "label": "Diâmetro externo do tubo (Ø)", "type": "dimension", "unit": "mm", "min": 20, "max": 75, "step": 0.1, "default": 29, "role": "primary-width" },
+    { "key": "paredeTubo", "label": "Espessura da parede do tubo", "type": "dimension", "unit": "mm", "min": 0.8, "max": 6, "step": 0.1, "default": 2, "role": "wall-thickness" },
+    { "key": "alturaPescoco", "label": "Profundidade do encaixe (dentro do tubo)", "type": "dimension", "unit": "mm", "min": 17, "max": 35, "step": 1, "default": 17, "role": "neck-height" }
   ],
   "variants": [
     {

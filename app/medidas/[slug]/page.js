@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ColorSwatches } from "@/components/family-card";
 import { ProductImageCarousel } from "@/components/product-image-carousel";
 import { StructuredData } from "@/components/structured-data";
 import { formatCurrency } from "@/lib/format";
@@ -11,6 +12,14 @@ import { brand, colorMap, siteUrl } from "@/lib/site-data";
 import { buildMeasureProductJsonLd } from "@/lib/structured-data";
 
 export const dynamicParams = false;
+
+// Cor no feminino para concordar com "na cor ..." (as cores do catalogo sao nomes masculinos).
+const colorInPhrase = {
+  Preto: "preta",
+  Branco: "branca",
+  Cinza: "cinza",
+  Marrom: "marrom"
+};
 
 export function generateStaticParams() {
   return measurePages.map((page) => ({ slug: page.slug }));
@@ -45,6 +54,8 @@ export default async function MeasurePage({ params }) {
   }
 
   const siblings = getMeasurePagesForFamily(page.familySlug).filter((item) => item.slug !== page.slug);
+  const gallery = page.galleryImages || page.images;
+  const colorText = colorInPhrase[page.color] || page.color.toLowerCase();
 
   return (
     <>
@@ -59,138 +70,146 @@ export default async function MeasurePage({ params }) {
         ]}
       />
 
-      <section className={`page-panel narrow-panel${page.images.length ? " family-hero" : ""}`}>
-        <div className="family-hero__copy">
+      <section className={`page-panel narrow-panel family-hero${gallery.length ? " family-hero--gallery" : ""}`}>
+        <div className="family-hero__head">
           <p className="eyebrow">Medida pronta para configurar</p>
           <h1>{page.heading}</h1>
+        </div>
+        {gallery.length ? (
+          <ProductImageCarousel
+            className="family-hero__gallery"
+            images={gallery}
+            label={`Fotos de ${page.familyName}`}
+            aspectRatio="4 / 3"
+            sizes="(max-width: 980px) 100vw, (max-width: 1540px) 45vw, 660px"
+            priority
+          />
+        ) : null}
+        <div className="family-hero__body">
           <p className="lead">
-            Para tubo de {page.externalMeasure}. A parte que entra no tubo é feita pelo vão interno
-            real, descontando a parede que você informar. Material {page.material}, sem pedido mínimo.
+            Para tubo de {page.externalMeasure}. A parte que entra no tubo é feita descontando a parede
+            que você informar, para encaixar firme. Em {page.material} flexível, sem pedido mínimo.
           </p>
           <div className="family-hero__actions">
-            <p className="family-hero__price">
-              <strong>{formatCurrency(page.priceBrl)}</strong> por unidade, com parede de{" "}
-              {formatMm(page.defaultWallMm)} mm e cor {page.color.toLowerCase()}
+            <p className="price-from family-hero__price">
+              <strong className="price-from__value">{formatCurrency(page.priceBrl)}</strong>{" "}
+              <span className="price-from__unit">por unidade</span>
+              <span className="price-from__reference">
+                {" "}
+                com parede de {formatMm(page.defaultWallMm)} mm, na cor {colorText}
+              </span>
             </p>
             <Link className="button button-primary" href={page.configuratorHref}>
               Configurar esta medida
             </Link>
           </div>
         </div>
-        {page.images.length ? (
-          <ProductImageCarousel
-            className="family-hero__gallery"
-            images={page.images}
-            label={`Fotos de ${page.familyName}`}
-            aspectRatio="1.35 / 1"
-            sizes="(max-width: 980px) 100vw, (max-width: 1540px) 45vw, 660px"
-            priority
-          />
-        ) : null}
       </section>
 
       <section className="family-layout">
         <div className="family-content">
-          <article className="surface-card table-card">
-            <div className="table-wrap">
-              <table>
-                <caption>Especificação da peça nesta medida</caption>
-                <tbody>
-                  <tr>
-                    <th scope="row">Medida externa do tubo</th>
-                    <td>{page.externalMeasure}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Parede considerada no preço</th>
-                    <td>{formatMm(page.defaultWallMm)} mm (você muda no configurador)</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Vão interno resultante</th>
-                    <td>{page.innerSpan}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Base (fica para fora do tubo)</th>
-                    <td>{formatMm(page.baseHeightMm)} mm de altura</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Encaixe (entra no tubo)</th>
-                    <td>{formatMm(page.neckHeightMm)} mm</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Material</th>
-                    <td>{page.material}, elastômero com elasticidade parecida com a da borracha</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Prazo de produção</th>
-                    <td>Até {page.leadTimeDays} dias úteis após o pagamento; lotes grandes podem levar mais.</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">SKU</th>
-                    <td>{page.sku}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </article>
+          <section className="family-facts" aria-labelledby="especificacao">
+            <h2 id="especificacao">A peça nesta medida</h2>
+            <dl className="family-facts__list">
+              <div>
+                <dt>Medida externa do tubo</dt>
+                <dd>{page.externalMeasure}</dd>
+              </div>
+              <div>
+                <dt>Parede considerada no preço</dt>
+                <dd>{formatMm(page.defaultWallMm)} mm (você muda no configurador)</dd>
+              </div>
+              <div>
+                <dt>Espaço dentro do tubo</dt>
+                <dd>{page.innerSpan}</dd>
+              </div>
+              <div>
+                <dt>Base (fica para fora do tubo)</dt>
+                <dd>{formatMm(page.baseHeightMm)} mm de altura</dd>
+              </div>
+              <div>
+                <dt>Encaixe (entra no tubo)</dt>
+                <dd>{formatMm(page.neckHeightMm)} mm</dd>
+              </div>
+              <div>
+                <dt>Material</dt>
+                <dd>{page.material}, flexível tipo borracha: firma no tubo e protege o piso</dd>
+              </div>
+              <div>
+                <dt>Cores</dt>
+                <dd>
+                  <ColorSwatches colors={page.colors} colorMap={colorMap} />
+                </dd>
+              </div>
+              <div>
+                <dt>Prazo</dt>
+                <dd>Produção em até {page.leadTimeDays} dias úteis após o pagamento</dd>
+              </div>
+            </dl>
+          </section>
 
-          <article className="surface-card panel-copy">
-            <strong>Onde se usa</strong>
+          <section className="family-facts family-facts--use" aria-labelledby="onde-se-usa">
+            <h2 id="onde-se-usa">Onde se usa</h2>
             <p>{page.uses}</p>
             {page.note ? <p>{page.note}</p> : null}
-          </article>
+          </section>
 
-          <article className="surface-card panel-copy">
-            <strong>Cores</strong>
-            <div className="chip-row">
-              {page.colors.map((color) => (
-                <span
-                  key={color}
-                  className="chip chip-swatch"
-                  style={{ "--swatch": colorMap[color] || "#b76447" }}
-                >
-                  {color}
-                </span>
-              ))}
-            </div>
-          </article>
+          <section className="family-facts wall-prices" aria-labelledby="preco-por-parede">
+            <h2 id="preco-por-parede">Preço pela parede do tubo</h2>
+            <p className="wall-prices__hint">
+              A mesma medida externa com paredes diferentes. Toque em Configurar para abrir já
+              preenchido.
+            </p>
+            <table className="wall-prices__table">
+              <caption className="visually-hidden">Preço por espessura da parede do tubo ({page.label})</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Parede</th>
+                  <th scope="col">Espaço interno</th>
+                  <th scope="col">Preço por unidade</th>
+                  <th scope="col">
+                    <span className="visually-hidden">Ação</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {page.wallRows.map((row) => {
+                  const isDefault = row.wallMm === page.defaultWallMm;
 
-          <article className="surface-card table-card">
-            <div className="table-wrap">
-              <table>
-                <caption>Preço por espessura da parede do tubo ({page.label})</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Parede</th>
-                    <th scope="col">Vão interno</th>
-                    <th scope="col">Preço por unidade</th>
-                    <th scope="col">
-                      <span className="visually-hidden">Ação</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {page.wallRows.map((row) => (
-                    <tr key={row.wallMm}>
-                      <th scope="row">{formatMm(row.wallMm)} mm</th>
-                      <td>{row.innerSpan}</td>
-                      <td>{formatCurrency(row.priceBrl)}</td>
-                      <td>
-                        <Link href={row.href}>Configurar</Link>
+                  return (
+                    <tr key={row.wallMm} className={isDefault ? "is-default" : undefined}>
+                      <th scope="row">
+                        <span className="wall-prices__label" aria-hidden="true">
+                          Parede{" "}
+                        </span>
+                        {formatMm(row.wallMm)} mm
+                        {isDefault ? <span className="wall-prices__tag">padrão</span> : null}
+                      </th>
+                      <td className="wall-prices__span">
+                        <span className="wall-prices__label">Espaço interno: </span>
+                        {row.innerSpan}
+                      </td>
+                      <td className="wall-prices__price">{formatCurrency(row.priceBrl)}</td>
+                      <td className="wall-prices__action">
+                        <Link className="button button-secondary" href={row.href}>
+                          Configurar
+                          <span className="visually-hidden"> com parede de {formatMm(row.wallMm)} mm</span>
+                        </Link>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </article>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
         </div>
 
         <aside className="family-sidebar">
-          <div className="hero-panel sticky-panel">
+          <div className="hero-panel sticky-panel family-cta">
             <strong>Confira o seu tubo antes de comprar</strong>
             <p>
-              A medida comercial é um ponto de partida. Meça o lado de fora e a parede do tubo com
-              paquímetro e ajuste no configurador: o preço e o prazo mudam na hora.
+              A medida comercial é um ponto de partida. Meça o lado de fora e a parede do seu tubo
+              (régua, trena ou paquímetro) e ajuste no configurador: o preço e o prazo mudam na hora.
             </p>
             <div className="action-column">
               <Link className="button button-primary button-block" href={page.configuratorHref}>
@@ -204,24 +223,28 @@ export default async function MeasurePage({ params }) {
         </aside>
       </section>
 
-      <section className="page-panel legal-section" aria-labelledby="outras-medidas">
-        <div>
+      <section className="page-panel family-block" aria-labelledby="outras-medidas">
+        <div className="family-block__heading">
           <h2 id="outras-medidas">Outras medidas de {page.familyName.toLowerCase()}</h2>
         </div>
-        <div className="legal-copy">
-          <ul>
-            {siblings.map((item) => (
-              <li key={item.slug}>
-                <Link href={item.url}>{item.heading}</Link>
-              </li>
-            ))}
-          </ul>
-          <p>
-            Não achou a sua medida? O configurador aceita até 150 mm por lado, inclusive medidas fora do padrão comercial. Veja a{" "}
-            <Link href={page.familyUrl}>página da {page.familyName.toLowerCase()}</Link> ou{" "}
-            <Link href="/medidas">todas as medidas populares</Link>.
-          </p>
-        </div>
+        <ul className="measure-links">
+          {siblings.map((item) => (
+            <li key={item.slug}>
+              <Link className="measure-links__item" href={item.url}>
+                <span className="measure-links__name">
+                  <span className="visually-hidden">Ponteira para </span>
+                  {item.label}
+                </span>
+                <span className="measure-links__price">{formatCurrency(item.priceBrl)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="family-block__note">
+          Não achou a sua medida? O configurador aceita {page.sizeLimitText}, inclusive medidas fora do
+          padrão comercial. Veja a <Link href={page.familyUrl}>página da {page.familyName.toLowerCase()}</Link>{" "}
+          ou <Link href="/medidas">todas as medidas populares</Link>.
+        </p>
       </section>
     </>
   );

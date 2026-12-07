@@ -264,12 +264,14 @@ function testPublicFamilyPriceFrom(siteFamilies, categoriesBySlug) {
     const minFamilyVariantPriceBrl = roundMoney(
       Math.min(...family.variants.map((variant) => Number(variant.priceBrl || 0)))
     );
-    const delta = roundMoney(Number(family.priceFromBrl || 0) - expectedPriceFromBrl);
+    // priceFromBrl agora e o preco de uma medida de referencia; o minimo teorico fica em priceMinBrl.
+    const delta = roundMoney(Number(family.priceMinBrl ?? family.priceFromBrl ?? 0) - expectedPriceFromBrl);
     checks.push({
       familySlug: family.slug,
       categorySlug,
       formatSlug,
       sitePriceFromBrl: Number(family.priceFromBrl || 0),
+      sitePriceMinBrl: Number(family.priceMinBrl || 0),
       expectedPriceFromBrl,
       minFamilyVariantPriceBrl,
       defaultUnitPriceBrl: observed.defaultUnitPriceBrl,

@@ -2,7 +2,7 @@
   "productId": "sapata-com-parafuso-quadrada",
   "status": "active",
   "name": "Com parafuso quadrada",
-  "description": "Sapata quadrada sob medida com furo central técnico para fixação mecânica.",
+  "description": "Sapata quadrada sob medida com furo central para parafuso.",
   "category": { "slug": "sapata-com-parafuso", "formatSlug": "quadrada" },
   "seo": { "familySlug": "sapata-com-parafuso-quadrada" },
   "skuPrefix": "BF-SP-QD",
@@ -40,8 +40,8 @@
   ],
   "notes": ["O furo central acompanha o diâmetro configurado; o parafuso metálico não está incluso."],
   "parameters": [
-    { "key": "tamanhoBaseX", "label": "Tamanho base X", "type": "dimension", "unit": "mm", "min": 12, "max": 150, "step": 1, "default": 50, "role": "primary-width" },
-    { "key": "tamanhoBaseY", "label": "Tamanho base Y", "type": "dimension", "unit": "mm", "min": 12, "max": 150, "step": 1, "default": 50, "role": "secondary-width" },
+    { "key": "tamanhoBaseX", "label": "Largura do pé", "type": "dimension", "unit": "mm", "min": 12, "max": 150, "step": 1, "default": 50, "role": "primary-width" },
+    { "key": "tamanhoBaseY", "label": "Comprimento do pé", "type": "dimension", "unit": "mm", "min": 12, "max": 150, "step": 1, "default": 50, "role": "secondary-width" },
     { "key": "alturaBase", "label": "Altura da base", "type": "dimension", "unit": "mm", "min": 1, "max": 10, "step": 1, "default": 7, "role": "base-height" },
     { "key": "diametroParafuso", "label": "Diâmetro do parafuso", "type": "dimension", "unit": "mm", "min": 2, "max": 10, "step": 0.5, "default": 3, "role": "fastener-diameter" }
   ],

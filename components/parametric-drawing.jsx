@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 
 import { MEASUREMENT_SYSTEMS, formatMeasurement } from "@/lib/measurement-units";
 
@@ -11,6 +11,18 @@ const viewLabelX = 62;
 const topViewY = 170;
 const baseBottomY = 440;
 const MeasurementSystemContext = createContext(MEASUREMENT_SYSTEMS.METRIC);
+// Copia decorativa (desenho compacto fixo no mobile): fora da ordem de foco e do leitor de tela.
+const DecorativeContext = createContext(false);
+// Cotas horizontais mais curtas que isto levam o texto para fora da seta, sem cobrir o traco.
+const SHORT_DIMENSION_LENGTH = 64;
+// Desenho compacto: recorte da vista (superior ou frontal) que contem a cota em edicao, na
+// mesma escala do desenho inteiro para o texto continuar legivel.
+// A altura do recorte acompanha o conteudo da vista (entre o minimo e o maximo abaixo).
+const COMPACT_VIEW_HEIGHT = 300;
+const COMPACT_MIN_HEIGHT = 190;
+const COMPACT_PADDING = 14;
+const REGION_SPLIT_Y = 305;
+const COMPACT_DEFAULT_BOX = Object.freeze({ y: canvasHeight - COMPACT_VIEW_HEIGHT, height: COMPACT_VIEW_HEIGHT });
 
 const geometryRenderers = Object.freeze({
   "tube-round": TubeRound,
@@ -36,15 +48,118 @@ export function ParametricDrawing({
   values,
   activeKey,
   measurementSystem = MEASUREMENT_SYSTEMS.METRIC,
-  onSelectParameter
+  onSelectParameter,
+  variant = "full"
 }) {
   const type = format.drawingType;
   const GeometryDrawing = getGeometryRenderer(type);
+  const compact = variant === "compact";
+  const svgRef = useRef(null);
+  const [compactBox, setCompactBox] = useState(COMPACT_DEFAULT_BOX);
+
+  useLayoutEffect(() => {
+    if (!compact) {
+      return;
+    }
+
+    try {
+      const svg = svgRef.current;
+      const geometry = svg?.querySelector(".drawing-geometry");
+      if (!geometry) {
+        return;
+      }
+
+      const boxOf = (element) => {
+        const box = element.getBBox();
+        return box.width > 0 || box.height > 0 ? box : null;
+      };
+      const activeCenters = Array.from(svg.querySelectorAll(".dimension.is-active"))
+        .map(boxOf)
+        .filter(Boolean)
+        .map((box) => box.y + box.height / 2);
+      // Vistas lado a lado (sapata U, oblonga) ficam inteiras; nas outras, a vista com a cota ativa.
+      const stacked = type !== "base-u" && type !== "base-oblong";
+      const region = !stacked
+        ? "whole"
+        : activeCenters.some((center) => center >= REGION_SPLIT_Y) || activeCenters.length === 0
+          ? "front"
+          : "top";
+      const boxes = Array.from(geometry.children)
+        .map(boxOf)
+        .filter(Boolean)
+        .filter((box) => {
+          const center = box.y + box.height / 2;
+          return region === "whole" || (region === "front" ? center >= REGION_SPLIT_Y : center < REGION_SPLIT_Y);
+        });
+
+      if (boxes.length === 0) {
+        return;
+      }
+
+      let top = Math.min(...boxes.map((box) => box.y)) - COMPACT_PADDING;
+      let bottom = Math.max(...boxes.map((box) => box.y + box.height)) + COMPACT_PADDING;
+
+      const titleBoxes = Array.from(geometry.querySelectorAll(".drawing-view-title")).map(boxOf).filter(Boolean);
+
+      // Titulo de vista cortado pela borda de cima: entra inteiro se couber, senao fica de fora.
+      titleBoxes
+        .filter((box) => box.y < top && box.y + box.height > top)
+        .forEach((box) => {
+          top = bottom - (box.y - 4) <= COMPACT_VIEW_HEIGHT ? box.y - 4 : box.y + box.height + 2;
+        });
+
+      let y = top;
+      let height = bottom - top;
+
+      if (height > COMPACT_VIEW_HEIGHT) {
+        // Vista maior que o recorte: centraliza na cota em edicao.
+        const focus = activeCenters.length > 0
+          ? activeCenters.reduce((sum, center) => sum + center, 0) / activeCenters.length
+          : (top + bottom) / 2;
+        height = COMPACT_VIEW_HEIGHT;
+        y = clamp(focus - height / 2, top, bottom - height);
+      } else if (height < COMPACT_MIN_HEIGHT) {
+        // Pouco conteudo: completa a altura minima para baixo primeiro (acima ficam outras vistas).
+        const extra = COMPACT_MIN_HEIGHT - height;
+        const below = Math.min(extra, Math.max(0, canvasHeight - bottom));
+        y = top - (extra - below);
+        height = COMPACT_MIN_HEIGHT;
+      }
+
+      y = clamp(y, 0, Math.max(0, canvasHeight - height));
+
+      // Ultima conferencia: nenhum titulo de vista pela metade nas bordas.
+      titleBoxes.forEach((box) => {
+        if (box.y < y && box.y + box.height > y) {
+          const nextY = box.y + box.height + 2;
+          height -= nextY - y;
+          y = nextY;
+        }
+        if (box.y < y + height && box.y + box.height > y + height) {
+          height = box.y - 2 - y;
+        }
+      });
+
+      y = Math.round(y);
+      height = Math.round(Math.max(height, 120));
+      setCompactBox((current) => (current.y === y && current.height === height ? current : { y, height }));
+    } catch {
+      // getBBox falha em SVG sem layout (ex.: oculto); mantem o recorte anterior.
+    }
+  }, [compact, type, activeKey, values, measurementSystem]);
 
   return (
     <MeasurementSystemContext.Provider value={measurementSystem}>
-      <div className="drawing-panel">
-        <svg viewBox={viewBox} role="img" aria-label={`Vista cotada de ${format.name}`}>
+      <DecorativeContext.Provider value={compact}>
+      <div className={`drawing-panel${compact ? " drawing-panel--compact" : ""}`}>
+        <svg
+          ref={svgRef}
+          viewBox={compact ? `0 ${compactBox.y} ${canvasWidth} ${compactBox.height}` : viewBox}
+          style={compact ? { aspectRatio: `${canvasWidth} / ${compactBox.height}` } : undefined}
+          role={compact ? undefined : "img"}
+          aria-label={compact ? undefined : `Vista cotada de ${format.name}`}
+          focusable="false"
+        >
         <defs>
           <pattern id="drawing-grid" width="32" height="32" patternUnits="userSpaceOnUse">
             <path d="M 32 0 H 0 V 32" />
@@ -62,15 +177,18 @@ export function ParametricDrawing({
         <circle className="drawing-node" cx="652" cy="440" r="4" />
         <circle className="drawing-node" cx="132" cy="44" r="4" />
         {GeometryDrawing && (
-          <GeometryDrawing
-            format={format}
-            values={values}
-            activeKey={activeKey}
-            onSelect={onSelectParameter}
-          />
+          <g className="drawing-geometry">
+            <GeometryDrawing
+              format={format}
+              values={values}
+              activeKey={activeKey}
+              onSelect={onSelectParameter}
+            />
+          </g>
         )}
         </svg>
       </div>
+      </DecorativeContext.Provider>
     </MeasurementSystemContext.Provider>
   );
 }
@@ -143,7 +261,7 @@ function TubeRound({ format, values, activeKey, onSelect }) {
       <path className="part muted" d={basePath} />
       <line className="technical-outline-heavy" x1={baseLeft + bottomRadius} x2={baseRight - bottomRadius} y1={baseBottomY} y2={baseBottomY} />
 
-      <Dimension x1={baseLeft} y1={baseBottomY + 28} x2={baseRight} y2={baseBottomY + 28} label={`${baseDiameterValue} mm`} paramKey="diametroBase" activeKey={activeKey} onSelect={onSelect} />
+      <Dimension x1={baseLeft} y1={baseBottomY + 40} x2={baseRight} y2={baseBottomY + 40} label={`${baseDiameterValue} mm`} paramKey="diametroBase" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={baseLeft - 48} y1={neckTopY} x2={baseLeft - 48} y2={baseTopY} label={`${neckHeightValue} mm`} paramKey="alturaPescoco" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={baseLeft - 48} y1={baseTopY} x2={baseLeft - 48} y2={baseBottomY} label={`${baseHeightValue} mm`} paramKey="alturaBase" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={neckRight} y1={neckTopY - 22} x2={neckRight + wall} y2={neckTopY - 22} label={`${wallValue} mm`} paramKey="paredeTubo" activeKey={activeKey} onSelect={onSelect} />
@@ -152,7 +270,7 @@ function TubeRound({ format, values, activeKey, onSelect }) {
 }
 
 function TubeRoundSpherical({ format, values, activeKey, onSelect }) {
-  const diameterValue = Number(values.diametroBase || 28.9);
+  const diameterValue = Number(values.diametroBase || 29);
   const wallValue = Number(values.paredeTubo || 2);
   const neckHeightValue = Number(values.alturaPescoco || 17);
   const diameter = scaleRangeDimension(diameterValue, {
@@ -221,7 +339,7 @@ function TubeRoundSpherical({ format, values, activeKey, onSelect }) {
         );
       })}
       <line className="technical-outline-heavy" x1={frontCx - radius} x2={frontCx + radius} y1={sphereEquatorY} y2={sphereEquatorY} />
-      <Dimension x1={frontCx - radius} y1={sphereBottomY + 28} x2={frontCx + radius} y2={sphereBottomY + 28} label={`${diameterValue} mm`} paramKey="diametroBase" activeKey={activeKey} onSelect={onSelect} />
+      <Dimension x1={frontCx - radius} y1={sphereBottomY + 40} x2={frontCx + radius} y2={sphereBottomY + 40} label={`${diameterValue} mm`} paramKey="diametroBase" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={frontCx - radius - 48} y1={neckTopY} x2={frontCx - radius - 48} y2={sphereEquatorY} label={`${neckHeightValue} mm`} paramKey="alturaPescoco" activeKey={activeKey} onSelect={onSelect} />
     </>
   );
@@ -282,7 +400,7 @@ function TubeRect({ format, values, activeKey, onSelect }) {
   const sidePath = roundedBaseSection(sideLeft, sideRight, baseTopY, baseBottomY, sideBottomRadius);
   const topTitleY = topCy - 34;
   const frontTitleY = baseBottomY + 20;
-  const sideTitleY = baseBottomY + 42;
+  const sideTitleY = neckTopY - 52;
 
   return (
     <>
@@ -309,7 +427,7 @@ function TubeRect({ format, values, activeKey, onSelect }) {
       })}
       <path className="part muted" d={frontPath} />
       <line className="technical-outline-heavy" x1={frontLeft + frontBottomRadius} x2={frontRight - frontBottomRadius} y1={baseBottomY} y2={baseBottomY} />
-      <Dimension x1={frontLeft} y1={baseBottomY + 28} x2={frontRight} y2={baseBottomY + 28} label={`${sizeXValue} mm`} paramKey="tamanhoBaseX" activeKey={activeKey} onSelect={onSelect} />
+      <Dimension x1={frontLeft} y1={baseBottomY + 40} x2={frontRight} y2={baseBottomY + 40} label={`${sizeXValue} mm`} paramKey="tamanhoBaseX" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={frontLeft - 48} y1={neckTopY} x2={frontLeft - 48} y2={baseTopY} label={`${neckHeightValue} mm`} paramKey="alturaPescoco" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={frontLeft - 48} y1={baseTopY} x2={frontLeft - 48} y2={baseBottomY} label={`${baseHeightValue} mm`} paramKey="alturaBase" activeKey={activeKey} onSelect={onSelect} />
       <line className="technical-centerline" x1={sideCx} x2={sideCx} y1={neckTopY - 18} y2={baseBottomY + 20} />
@@ -321,7 +439,7 @@ function TubeRect({ format, values, activeKey, onSelect }) {
       })}
       <path className="part muted" d={sidePath} />
       <line className="technical-outline-heavy" x1={sideLeft + sideBottomRadius} x2={sideRight - sideBottomRadius} y1={baseBottomY} y2={baseBottomY} />
-      <Dimension x1={sideLeft} y1={baseBottomY + 28} x2={sideRight} y2={baseBottomY + 28} label={`${sizeYValue} mm`} paramKey="tamanhoBaseY" activeKey={activeKey} onSelect={onSelect} />
+      <Dimension x1={sideLeft} y1={baseBottomY + 40} x2={sideRight} y2={baseBottomY + 40} label={`${sizeYValue} mm`} paramKey="tamanhoBaseY" activeKey={activeKey} onSelect={onSelect} />
     </>
   );
 }
@@ -373,7 +491,7 @@ function TubeOblong({ format, values, activeKey, onSelect }) {
   const sidePath = roundedBaseSection(sideLeft, sideRight, baseTopY, baseBottomY, bottomRadius);
   const topTitleY = topCy - 34;
   const frontTitleY = baseBottomY + 20;
-  const sideTitleY = baseBottomY + 42;
+  const sideTitleY = neckTopY - 52;
 
   return (
     <>
@@ -400,7 +518,7 @@ function TubeOblong({ format, values, activeKey, onSelect }) {
       })}
       <path className="part muted" d={frontPath} />
       <line className="technical-outline-heavy" x1={frontLeft + bottomRadius} x2={frontRight - bottomRadius} y1={baseBottomY} y2={baseBottomY} />
-      <Dimension x1={frontLeft} y1={baseBottomY + 28} x2={frontRight} y2={baseBottomY + 28} label={`${sizeXValue} mm`} paramKey="tamanhoBaseX" activeKey={activeKey} onSelect={onSelect} />
+      <Dimension x1={frontLeft} y1={baseBottomY + 40} x2={frontRight} y2={baseBottomY + 40} label={`${sizeXValue} mm`} paramKey="tamanhoBaseX" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={frontLeft - 48} y1={neckTopY} x2={frontLeft - 48} y2={baseTopY} label={`${neckHeightValue} mm`} paramKey="alturaPescoco" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={frontLeft - 48} y1={baseTopY} x2={frontLeft - 48} y2={baseBottomY} label={`${baseHeightValue} mm`} paramKey="alturaBase" activeKey={activeKey} onSelect={onSelect} />
 
@@ -413,7 +531,7 @@ function TubeOblong({ format, values, activeKey, onSelect }) {
       })}
       <path className="part muted" d={sidePath} />
       <line className="technical-outline-heavy" x1={sideLeft + bottomRadius} x2={sideRight - bottomRadius} y1={baseBottomY} y2={baseBottomY} />
-      <Dimension x1={sideLeft} y1={baseBottomY + 28} x2={sideRight} y2={baseBottomY + 28} label={`${sizeYValue} mm`} paramKey="tamanhoBaseY" activeKey={activeKey} onSelect={onSelect} />
+      <Dimension x1={sideLeft} y1={baseBottomY + 40} x2={sideRight} y2={baseBottomY + 40} label={`${sizeYValue} mm`} paramKey="tamanhoBaseY" activeKey={activeKey} onSelect={onSelect} />
     </>
   );
 }
@@ -653,7 +771,7 @@ function BaseRect({ format, values, activeKey, onSelect }) {
   const sidePath = roundedBaseSection(sideLeft, sideRight, baseTopY, baseBottomY, sideBottomRadius);
   const topTitleY = topCy - 34;
   const frontTitleY = baseBottomY + 20;
-  const sideTitleY = baseBottomY + 42;
+  const sideTitleY = (hasNeck ? neckTopY - 36 : baseTopY - 24) - 42;
 
   return (
     <>
@@ -685,7 +803,7 @@ function BaseRect({ format, values, activeKey, onSelect }) {
       <path className="part muted" d={frontPath} />
       <line className="technical-outline-heavy" x1={frontLeft} x2={frontRight} y1={baseTopY} y2={baseTopY} />
       <line className="technical-outline-heavy" x1={frontLeft + frontBottomRadius} x2={frontRight - frontBottomRadius} y1={baseBottomY} y2={baseBottomY} />
-      <Dimension x1={frontLeft} y1={baseBottomY + 28} x2={frontRight} y2={baseBottomY + 28} label={`${sizeXValue} mm`} paramKey="tamanhoBaseX" activeKey={activeKey} onSelect={onSelect} />
+      <Dimension x1={frontLeft} y1={baseBottomY + 40} x2={frontRight} y2={baseBottomY + 40} label={`${sizeXValue} mm`} paramKey="tamanhoBaseX" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={guideX} y1={baseTopY} x2={guideX} y2={baseBottomY} label={`${baseHeightValue} mm`} paramKey="alturaBase" activeKey={activeKey} onSelect={onSelect} />
 
       <line className="technical-centerline" x1={sideCx} x2={sideCx} y1={hasNeck ? neckTopY - 18 : baseTopY - 24} y2={baseBottomY + 20} />
@@ -699,7 +817,7 @@ function BaseRect({ format, values, activeKey, onSelect }) {
       <path className="part muted" d={sidePath} />
       <line className="technical-outline-heavy" x1={sideLeft} x2={sideRight} y1={baseTopY} y2={baseTopY} />
       <line className="technical-outline-heavy" x1={sideLeft + sideBottomRadius} x2={sideRight - sideBottomRadius} y1={baseBottomY} y2={baseBottomY} />
-      <Dimension x1={sideLeft} y1={baseBottomY + 28} x2={sideRight} y2={baseBottomY + 28} label={`${sizeYValue} mm`} paramKey="tamanhoBaseY" activeKey={activeKey} onSelect={onSelect} />
+      <Dimension x1={sideLeft} y1={baseBottomY + 40} x2={sideRight} y2={baseBottomY + 40} label={`${sizeYValue} mm`} paramKey="tamanhoBaseY" activeKey={activeKey} onSelect={onSelect} />
     </>
   );
 }
@@ -1076,7 +1194,7 @@ function ViewTitle({ x, y, lines, anchor = "middle" }) {
   return (
     <text className="drawing-view-title" x={x} y={y} style={{ textAnchor: anchor }}>
       {lines.map((line, index) => (
-        <tspan key={line} x={x} dy={index === 0 ? 0 : 13}>
+        <tspan key={line} x={x} dy={index === 0 ? 0 : "1.05em"}>
           {line}
         </tspan>
       ))}
@@ -1087,6 +1205,7 @@ function ViewTitle({ x, y, lines, anchor = "middle" }) {
 function Dimension({ x1, y1, x2, y2, label, paramKey, activeKey, onSelect }) {
   const active = activeKey === paramKey;
   const measurementSystem = useContext(MeasurementSystemContext);
+  const decorative = useContext(DecorativeContext);
   const displayLabel = formatDimensionLabel(label, measurementSystem);
   const startX = Number(x1);
   const startY = Number(y1);
@@ -1103,19 +1222,30 @@ function Dimension({ x1, y1, x2, y2, label, paramKey, activeKey, onSelect }) {
   const lineX2 = endX - ux * inset;
   const lineY2 = endY - uy * inset;
   const vertical = Math.abs(dx) < Math.abs(dy);
-  const labelX = vertical
-    ? startX + (startX < 320 ? -16 : 16)
-    : (startX + endX) / 2;
-  const labelY = vertical
-    ? (startY + endY) / 2 + 4
-    : (startY + endY) / 2 - 8;
-  const textAnchor = vertical ? (startX < 320 ? "end" : "start") : "middle";
+  // Cota curta (parede, pino): o texto vai para fora da seta, no sentido da cota, em vez de
+  // ficar em cima do desenho.
+  const short = !vertical && length < SHORT_DIMENSION_LENGTH;
+  const direction = dx < 0 ? -1 : 1;
+  let labelX = (startX + endX) / 2;
+  let labelY = (startY + endY) / 2 - 9;
+  let textAnchor = "middle";
+
+  if (vertical) {
+    labelX = startX + (startX < 320 ? -16 : 16);
+    labelY = (startY + endY) / 2 + 6;
+    textAnchor = startX < 320 ? "end" : "start";
+  } else if (short) {
+    labelX = endX + direction * 12;
+    labelY = endY + 7;
+    textAnchor = direction > 0 ? "start" : "end";
+  }
 
   return (
     <g
-      className={`dimension${active ? " is-active" : ""}`}
-      role="button"
-      tabIndex="0"
+      className={`dimension${active ? " is-active" : ""}${short ? " is-short" : ""}`}
+      role={decorative ? undefined : "button"}
+      tabIndex={decorative ? -1 : 0}
+      aria-label={decorative ? undefined : `Editar medida de ${displayLabel}`}
       onClick={() => onSelect(paramKey)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -1142,15 +1272,16 @@ function ScrewFeatureCallout({
   onSelect
 }) {
   const measurementSystem = useContext(MeasurementSystemContext);
+  const decorative = useContext(DecorativeContext);
   const displayDiameter = formatMeasurement(diameter, "mm", measurementSystem);
   const active = activeKey === paramKey;
 
   return (
     <g
-      className={`dimension${active ? " is-active" : ""}`}
-      role="button"
-      tabIndex="0"
-      aria-label={`Furo para parafuso de ${displayDiameter}`}
+      className={`dimension dimension--callout${active ? " is-active" : ""}`}
+      role={decorative ? undefined : "button"}
+      tabIndex={decorative ? -1 : 0}
+      aria-label={decorative ? undefined : `Furo para parafuso de ${displayDiameter}`}
       onClick={() => onSelect(paramKey)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -1160,7 +1291,7 @@ function ScrewFeatureCallout({
     >
       <path
         className="technical-projection"
-        d={`M ${anchorX} ${anchorY} L ${elbowX} ${elbowY} H ${textX + 142}`}
+        d={`M ${anchorX} ${anchorY} L ${elbowX} ${elbowY} H ${textX + 176}`}
         fill="none"
       />
       <circle cx={anchorX} cy={anchorY} r="2.5" fill="#314044" />

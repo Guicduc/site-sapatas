@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { LegalSupplierIdentity } from "@/components/legal-supplier-identity";
 import { buildMailtoUrl } from "@/lib/format";
 import { company } from "@/lib/site-data";
 import { buildPageMetadata } from "@/lib/page-metadata";
@@ -51,15 +50,15 @@ export default function ReturnsPage() {
             </li>
             <li>
               A Baseforma responde confirmando o pedido de devolução e informando como enviar as
-              peças de volta. O custo do envio de retorno é da Baseforma.
+              peças de volta.
             </li>
             <li>
               Envie as peças de volta pelo meio indicado, preferencialmente na embalagem original e
               com todos os itens recebidos.
             </li>
             <li>
-              Depois de recebida a devolução, a Baseforma devolve tudo o que você pagou, incluindo
-              o frete cobrado no pedido.
+              Depois de recebida a devolução, a Baseforma faz o reembolso dos valores pagos pelos
+              itens devolvidos, conforme o art. 49 do Código de Defesa do Consumidor.
             </li>
           </ol>
           <p>
@@ -136,8 +135,7 @@ export default function ReturnsPage() {
             SEFAZ. Guarde a nota até a conclusão do processo.
           </p>
           <p>
-            Em devolução parcial, o reembolso cobre os itens devolvidos. O frete é devolvido junto
-            quando a devolução é integral ou quando decorre de divergência ou defeito.
+            Em devolução parcial, o reembolso cobre os itens devolvidos.
           </p>
         </div>
       </section>
@@ -151,7 +149,7 @@ export default function ReturnsPage() {
           <p>
             Enquanto o pagamento não for aprovado, o pedido pode ser abandonado ou cancelado sem
             custo. Depois da aprovação, a produção começa e a peça passa a ser fabricada
-            especificamente para o seu pedido, então o cancelamento antes da expedição depende do
+            especificamente para o seu pedido, então o cancelamento antes do envio depende do
             estágio da produção. Peça por e-mail o quanto antes, com o número do pedido.
           </p>
           <p>
@@ -161,16 +159,27 @@ export default function ReturnsPage() {
         </div>
       </section>
 
-      <section className="page-panel legal-section" aria-labelledby="contact-title">
+      <section className="page-panel legal-section returns-contact" aria-labelledby="contact-title">
         <div>
           <p className="eyebrow">Contato</p>
-          <h2 id="contact-title">Canal de atendimento</h2>
+          <h2 id="contact-title">Como pedir</h2>
         </div>
         <div className="legal-copy">
-          <LegalSupplierIdentity />
           <p>
-            Todas as solicitações desta página são recebidas por e-mail, com o número do pedido no
-            assunto. As condições completas da compra estão em{" "}
+            Arrependimento, troca, devolução e cancelamento são pedidos por e-mail. Coloque o
+            número do pedido no assunto e, se for o caso, mande fotos da peça.
+          </p>
+          <div className="returns-contact__action">
+            <a
+              className="button button-primary"
+              href={buildMailtoUrl(company.supportEmail, "Troca ou devolução - pedido nº ")}
+            >
+              Enviar e-mail ao atendimento
+            </a>
+            <span>{company.supportEmail}</span>
+          </div>
+          <p>
+            As condições completas da compra estão em{" "}
             <Link href="/termos">condições de venda</Link>.
           </p>
         </div>

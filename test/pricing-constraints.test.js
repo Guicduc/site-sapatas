@@ -58,7 +58,7 @@ test("limite exato de 5 mm continua vendavel e campo vazio nao duplica erro", ()
   assert.deepEqual(validateConfiguration(format, boundaryValues), []);
   assert.equal(calculatePriceBreakdown(format, boundaryValues).pricingAvailable, true);
   assert.equal(validateConfiguration(format, emptyValues).length, 1);
-  assert.match(validateConfiguration(format, emptyValues)[0], /precisa ser informado/);
+  assert.match(validateConfiguration(format, emptyValues)[0], /Preencha o campo/);
 });
 
 test("tubo redondo calcula o vão pela medida externa, sem somar a flange", () => {

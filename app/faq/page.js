@@ -32,7 +32,7 @@ const faqSections = [
       {
         question: "Como devo medir antes de configurar?",
         answer:
-          "Meça a peça real com paquímetro, não a medida nominal do móvel. Em tubos, informe a medida externa e a espessura da parede: o configurador calcula o vão interno. Em pés planos, meça a face que toca o piso.",
+          "Meça direto no móvel, não pela medida que veio na nota ou no anúncio. Uma régua ou trena milimetrada resolve; com paquímetro a medida fica ainda mais exata. Em tubos, anote a medida de fora e a espessura da parede: o configurador calcula o espaço interno. Em pés planos, meça a base que encosta no chão.",
         links: [
           getFamilyLink("sapata-tubo-redondo"),
           getFamilyLink("sapata-tubo-quadrado"),
@@ -53,7 +53,7 @@ const faqSections = [
       {
         question: "Qual é o limite de medida?",
         answer:
-          "Até 150 mm na maioria dos produtos. A sapata esférica atende tubos de 20 a 75 mm e a sapata U, tubos de 5 a 60 mm. Pedidos fora dessas faixas entram como projeto especial.",
+          "Até 150 mm na maioria dos produtos. A ponteira bola atende tubos de 20 a 75 mm e a sapata U, tubos de 5 a 60 mm. Pedidos fora dessas faixas entram como projeto especial.",
         links: [
           getFamilyLink("sapata-esferica"),
           getFamilyLink("sapata-u"),
@@ -63,7 +63,7 @@ const faqSections = [
       {
         question: "Preciso enviar desenho técnico?",
         answer:
-          "Não necessariamente. Para casos simples, as medidas do configurador bastam. Se houver encaixe incomum, folga crítica ou geometria especial, envie referências pelo fluxo de projeto especial."
+          "Não. Na maioria dos casos, as medidas do configurador bastam. Se o encaixe for diferente, precisar ser muito justo ou a peça tiver um formato especial, mande fotos e medidas pelo projeto especial."
       }
     ]
   },
@@ -75,22 +75,22 @@ const faqSections = [
       {
         question: "Existe quantidade mínima?",
         answer:
-          "Não. A linha atual não aplica quantidade mínima; você pode configurar desde 1 unidade. Quantidades maiores podem alterar preço unitário e prazo."
+          "Não. Você pode comprar a partir de 1 unidade. Em quantidades maiores, o preço por unidade e o prazo podem mudar, e o configurador mostra os dois na hora."
       },
       {
         question: "Vocês vendem em quantidade para fábricas e serralherias?",
         answer:
-          "Sim. A quantidade é escolhida no próprio configurador. A produção leva até 7 dias úteis; lotes grandes que não cabem nesse prazo ganham os dias de impressão a mais, e o configurador mostra o prazo da quantidade escolhida. Para linha própria, lotes recorrentes ou medidas fora da faixa, use o projeto especial."
+          "Sim. A quantidade é escolhida no próprio configurador. A produção leva até 7 dias úteis; lotes grandes podem levar mais, e o configurador mostra o prazo da quantidade escolhida. Para linha própria, lotes recorrentes ou medidas fora da faixa, use o projeto especial."
       },
       {
         question: "Quais formas de pagamento estão disponíveis?",
         answer:
-          "O pagamento é feito pelo Mercado Pago. Depois de revisar e criar o pedido, você segue para o ambiente seguro de pagamento e escolhe uma das opções disponíveis."
+          "Pix, cartão de crédito ou boleto, pelo Mercado Pago. Depois de conferir o carrinho e criar o pedido, você segue para a página segura do Mercado Pago e escolhe a forma de pagamento. A produção começa quando o pagamento é aprovado; no boleto, isso leva o tempo da compensação."
       },
       {
         question: "O pedido já sai com nota fiscal?",
         answer:
-          "Sim. A nota fiscal eletrônica é emitida depois que o pagamento é aprovado, com os dados informados no pedido, antes da expedição. Por isso o checkout exige CPF ou CNPJ: dados incorretos geram pendência fiscal antes da expedição."
+          "Sim. A nota fiscal eletrônica é emitida depois que o pagamento é aprovado, com os dados informados no pedido, antes do envio. Por isso pedimos CPF ou CNPJ no carrinho: com dados errados, a nota precisa ser corrigida e o envio atrasa."
       }
     ]
   },
@@ -102,7 +102,7 @@ const faqSections = [
       {
         question: "Qual é o prazo de produção?",
         answer:
-          "Até 7 dias úteis após a aprovação do pagamento. Em lotes grandes, o prazo considera o tempo de impressão de todas as peças do pedido e pode passar de 7 dias; ele aparece no produto configurado e no carrinho. Projetos especiais levam mais tempo porque exigem avaliação técnica."
+          "Até 7 dias úteis após a aprovação do pagamento. Em lotes grandes, o prazo considera o tempo de impressão de todas as peças e pode passar de 7 dias; ele aparece no configurador e no carrinho. Projetos especiais levam mais tempo porque a peça precisa ser avaliada antes."
       },
       {
         question: "Quando a produção começa?",
@@ -124,7 +124,7 @@ const faqSections = [
       {
         question: "TPU é plástico ou borracha?",
         answer:
-          "TPU é um elastômero termoplástico: tem elasticidade parecida com a da borracha, mas é processado como plástico. Isso permite imprimir cada ponteira e sapata em 3D na medida exata do pedido."
+          "Fica entre os dois. O TPU é flexível como borracha, o que ajuda a peça a firmar no tubo e a proteger o piso, mas é moldado com calor como um plástico. É isso que permite imprimir cada ponteira e sapata em 3D na medida exata do pedido."
       },
       {
         question: "A ponteira risca o piso?",
@@ -138,12 +138,12 @@ const faqSections = [
       {
         question: "O material serve para área interna e externa?",
         answer:
-          "A linha atual pode atender áreas internas e externas, mas a escolha depende da carga, do piso e da exposição. Para uso crítico, envie o contexto como projeto especial."
+          "Pode, mas depende do peso sobre a peça, do tipo de piso e de quanto ela fica exposta ao tempo. Se o uso for pesado ou ao ar livre, conte o caso no projeto especial."
       },
       {
         question: "Quando devo abrir um projeto especial?",
         answer:
-          "Abra projeto especial quando a medida passar da faixa publicada, a geometria não existir no catálogo ou a aplicação tiver carga, exposição ou tolerância crítica."
+          "Quando a medida passa da faixa do configurador, o formato não existe no catálogo ou a peça vai aguentar muito peso, ficar exposta ao tempo ou precisa de encaixe muito preciso."
       }
     ]
   },
@@ -152,7 +152,7 @@ const faqSections = [
     eyebrow: "Depois da compra",
     title: "Cancelamento, devolução e garantia",
     description:
-      "Peças sob medida também têm direito de arrependimento. As regras completas ficam nas páginas de condições de venda e de trocas.",
+      "Peças sob medida também têm direito de arrependimento. As regras completas estão em Condições de venda e em Trocas e devoluções.",
     items: [
       {
         question: "Posso cancelar o pedido?",
@@ -163,7 +163,7 @@ const faqSections = [
       {
         question: "Posso devolver se eu desistir da compra?",
         answer:
-          "Sim. Por ser compra a distância, você tem 7 dias corridos após o recebimento para desistir sem justificar, inclusive em itens configurados sob medida. A devolução do valor pago inclui o frete do pedido, e o custo do envio de retorno é da Baseforma.",
+          "Sim. Por ser compra a distância, você tem 7 dias corridos após o recebimento para desistir sem justificar, inclusive em itens configurados sob medida. Depois que recebemos as peças de volta, o valor dos itens devolvidos é reembolsado pelo mesmo meio de pagamento. As instruções de envio estão em Trocas e devoluções.",
         link: { href: "/trocas", label: "Como solicitar a devolução" }
       },
       {
@@ -206,8 +206,8 @@ export default function FaqPage() {
           <h1 id="faq-title">Perguntas frequentes sobre ponteiras e sapatas</h1>
           <p className="lead">
             Como medir o tubo, a diferença entre ponteira interna e externa, pagamento, prazo,
-            frete e material. Se a peça sair da faixa do catálogo, mostramos quando abrir um
-            projeto especial.
+            frete e material. Se a peça que você precisa não estiver no catálogo, veja quando
+            pedir um projeto especial.
           </p>
         </div>
 
@@ -235,6 +235,9 @@ export default function FaqPage() {
                   <p className="eyebrow">{section.eyebrow}</p>
                 </div>
                 <h2>{section.title}</h2>
+                {section.description ? (
+                  <p className="faq-section__description">{section.description}</p>
+                ) : null}
               </div>
               <div className="faq-stack">
                 {section.items.map((item, index) => (
@@ -263,13 +266,13 @@ export default function FaqPage() {
         </div>
       </section>
 
-      <section className="cta-banner">
+      <section className="cta-banner faq-cta">
         <div>
           <p className="eyebrow">Próximo passo</p>
           <h2>Não encontrou a peça que precisa?</h2>
           <p>
-            Configure uma opção do catálogo ou envie as medidas e o contexto do seu projeto para
-            avaliarmos uma solução especial.
+            Configure uma peça do catálogo ou mande as medidas e fotos do que você precisa para
+            avaliarmos uma peça especial.
           </p>
         </div>
         <div className="action-row">
@@ -277,7 +280,7 @@ export default function FaqPage() {
             Configurar agora
           </Link>
           <Link className="button button-secondary" href="/projeto-especial">
-            Enviar briefing
+            Pedir projeto especial
           </Link>
         </div>
       </section>

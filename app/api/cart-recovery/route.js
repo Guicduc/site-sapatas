@@ -49,7 +49,7 @@ export async function POST(request) {
     return NextResponse.json(
       {
         error: "cart_recovery_save_failed",
-        message: "Nao foi possivel salvar o carrinho."
+        message: "Não foi possível salvar o carrinho."
       },
       { status: 400 }
     );

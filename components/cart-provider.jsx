@@ -38,14 +38,22 @@ export function CartProvider({ children }) {
   // Callbacks estaveis: consumidores podem usa-los em dependencias de efeitos
   // sem disparar novos renders a cada mudanca do carrinho.
   const addItem = useCallback((item) => {
-    setItems((current) => [
-      ...current,
-      {
-        ...item,
-        quantity: clampCartQuantity(item.quantity),
-        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`
+    const nextItem = {
+      ...item,
+      quantity: clampCartQuantity(item.quantity),
+      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`
+    };
+    // "Editar medidas" no carrinho abre o configurador com ?editar=<id do item>: o item
+    // configurado de novo substitui o original na mesma posicao, em vez de duplicar.
+    const editingId = readEditingItemId();
+
+    setItems((current) => {
+      if (editingId && current.some((entry) => entry.id === editingId)) {
+        return current.map((entry) => (entry.id === editingId ? nextItem : entry));
       }
-    ]);
+
+      return [...current, nextItem];
+    });
   }, []);
 
   const updateQuantity = useCallback((id, quantity) => {
@@ -83,6 +91,14 @@ export function CartProvider({ children }) {
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+function readEditingItemId() {
+  try {
+    return new URLSearchParams(window.location.search).get("editar") || "";
+  } catch {
+    return "";
+  }
 }
 
 export function useCart() {

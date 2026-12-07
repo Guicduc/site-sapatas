@@ -300,16 +300,14 @@ Legenda de volume: **A** = alto, **M** = médio, **B** = baixo (relativo ao nich
 - **Primeira frase obrigatória:** deixar claro que **não é a sapata U para chapa de MDF**: "Para tubo redondo de cadeiras com base trenó, e não para chapa de MDF."
 
 ### /como-funciona
-- **Termos:** como comprar ponteira sob medida, como medir tubo para ponteira
+- **Termos:** como comprar ponteira sob medida, como medir tubo para ponteira, ponteira impressa em 3D, TPU, TPU é plástico ou borracha
 - **Title:** Como comprar ponteira e sapata sob medida
-- **Meta:** Escolha o modelo, informe a medida externa e a parede do tubo, confira o preço na hora e receba a peça produzida sob encomenda. Veja o passo a passo.
+- **Meta:** Escolha o modelo, informe a medida do tubo e veja o preço na hora. Ponteiras e sapatas em TPU impressas em 3D, produzidas sob encomenda.
 - **H1:** Como funciona: da medida do tubo à entrega
+- **Seção `#material-tpu`:** H2 "Ponteiras e sapatas em TPU impressas em 3D" e H3 "TPU é plástico ou borracha?".
 
-### /processo
-- **Termos:** ponteira impressa em 3D, TPU, TPU é plástico ou borracha
-- **Title:** Ponteiras em TPU feitas por impressão 3D
-- **Meta:** Por que TPU: plástico flexível que segura no tubo e protege o piso. Veja como cada ponteira e sapata é modelada na sua medida e impressa em 3D.
-- **H1:** Material e processo: TPU impresso em 3D sob demanda
+### /processo (removida em 2026-12)
+- Fundida em `/como-funciona#material-tpu`, com redirecionamento permanente em `next.config.mjs`. Os termos (ponteira impressa em 3D, TPU, TPU é plástico ou borracha) passaram para a seção `#material-tpu`: volume baixo demais para sustentar uma página própria.
 
 ### /projeto-especial
 - **Termos:** ponteira personalizada, fabricante de ponteiras plásticas, ponteira fora de linha, ponteira para cadeira importada, ponteiras para serralheria/marcenaria

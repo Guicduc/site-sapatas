@@ -5,7 +5,12 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { productCategories as clientCategories } from "../lib/client-configurator-data.js";
-import { calculatePriceBreakdown, productCategories, validateConfiguration } from "../lib/configurator-data.js";
+import {
+  calculatePriceBreakdown,
+  getInitialValues,
+  productCategories,
+  validateConfiguration
+} from "../lib/configurator-data.js";
 import { formatCurrency } from "../lib/format.js";
 import { ogImageManifest } from "../lib/og-image-manifest.js";
 import {
@@ -15,7 +20,14 @@ import {
   getFamilyOgImage
 } from "../lib/page-metadata.js";
 import { productManifests } from "../lib/product-registry.js";
-import { brand, calculatePublishedPriceRange, company, families } from "../lib/site-data.js";
+import { measurePages } from "../lib/measure-pages.js";
+import {
+  brand,
+  calculatePublishedPriceRange,
+  company,
+  familyPriceReferences,
+  families
+} from "../lib/site-data.js";
 import {
   absoluteUrl,
   buildFamilyProductJsonLd,
@@ -106,7 +118,7 @@ test("Organization (OnlineStore) traz identidade, endereco, contato e logo absol
   assert.equal(policy.applicableCountry, "BR");
   assert.equal(policy.returnPolicyCategory, "https://schema.org/MerchantReturnFiniteReturnWindow");
   assert.equal(policy.merchantReturnDays, 7);
-  assert.equal(policy.returnFees, "https://schema.org/FreeReturn");
+  assert.equal(policy.returnFees, "https://schema.org/ReturnFeesCustomerResponsibility");
   assertAbsoluteHttps(policy.merchantReturnLink, "merchantReturnLink");
 });
 
@@ -173,8 +185,8 @@ test("faixa publicada bate com o motor autoritativo e contem configuracoes amost
     const range = calculatePublishedPriceRange(product, clientFormat);
     const tolerance = 0.25;
 
-    assert.equal(range.lowBrl, family.priceFromBrl, family.slug);
-    assert.equal(range.highBrl, family.priceToBrl, family.slug);
+    assert.equal(range.lowBrl, family.priceMinBrl, family.slug);
+    assert.equal(Math.max(range.highBrl, family.priceFromBrl), family.priceToBrl, family.slug);
 
     for (const [label, values, expected] of [
       ["low", range.lowValues, range.lowBrl],
@@ -205,6 +217,33 @@ test("faixa publicada bate com o motor autoritativo e contem configuracoes amost
     }
 
     assert.ok(checked > 20, `${family.slug}: poucas configuracoes validas amostradas (${checked})`);
+  }
+});
+
+test("'a partir de' publicado e o preco real de uma medida de referencia, nao o minimo teorico", () => {
+  for (const family of families) {
+    const { format } = formatFor(family);
+    const reference = familyPriceReferences[family.slug];
+
+    assert.ok(reference, `${family.slug}: sem medida de referencia de preco`);
+    assert.ok(family.priceFromLabel, `${family.slug}: sem rotulo da medida de referencia`);
+
+    // O servidor cobra exatamente o "a partir de" nessa medida.
+    const values = { ...getInitialValues(format), ...reference.values };
+    assert.deepEqual(validateConfiguration(format, values), [], `${family.slug}: referencia invalida`);
+    const authoritative = calculatePriceBreakdown(format, values, 1);
+    assert.ok(authoritative.pricingAvailable, `${family.slug}: referencia sem preco`);
+    assert.equal(authoritative.unitPriceBrl, family.priceFromBrl, `${family.slug}: motor x 'a partir de'`);
+    assert.ok(family.priceFromBrl >= family.priceMinBrl, `${family.slug}: abaixo do minimo da faixa`);
+    assert.ok(family.priceFromBrl <= family.priceToBrl, `${family.slug}: acima do teto`);
+  }
+
+  // Nas familias com paginas de medida, o "a partir de" e o preco da pagina mais barata.
+  for (const family of families) {
+    const pages = measurePages.filter((page) => page.familySlug === family.slug);
+    if (pages.length === 0) continue;
+    const cheapest = Math.min(...pages.map((page) => page.priceBrl));
+    assert.equal(family.priceFromBrl, cheapest, `${family.slug}: 'a partir de' diferente da medida mais barata`);
   }
 });
 

@@ -15,24 +15,30 @@ export function SpecialRequestBuilder() {
   const [quantity, setQuantity] = useState("");
   const [deadline, setDeadline] = useState("");
   const [project, setProject] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
 
-  const subject = "Projeto especial de sapata";
+  const subject = "Projeto especial de ponteira ou sapata";
   const body = [
     "Olá, quero solicitar uma avaliação para uma peça especial.",
     "",
     `Nome: ${name || "Não informado"}`,
     `E-mail: ${email || "Não informado"}`,
     `Empresa: ${company || "Não informado"}`,
-    `Telefone: ${phone || "Não informado"}`,
+    `Telefone ou WhatsApp: ${phone || "Não informado"}`,
     `Produto ou família de referência: ${reference || "Não informado"}`,
     `Quantidade estimada: ${quantity || "Não informado"}`,
     `Prazo desejado: ${deadline || "Não informado"}`,
     "",
-    "Necessidade da peça:",
+    "Sobre a peça:",
     project || "Não informado"
   ].join("\n");
   const mailtoHref = `mailto:${projectsEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const canSubmit = name.trim() && email.trim() && project.trim();
+  const missingFields = [
+    !name.trim() && "nome",
+    !email.trim() && "e-mail",
+    !project.trim() && "o que a peça precisa resolver"
+  ].filter(Boolean);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -43,15 +49,25 @@ export function SpecialRequestBuilder() {
     window.location.href = mailtoHref;
   }
 
+  // Para quem nao tem app de e-mail configurado (comum no computador): copia a mensagem pronta.
+  async function copyMessage() {
+    try {
+      await navigator.clipboard.writeText(`Para: ${projectsEmail}\nAssunto: ${subject}\n\n${body}`);
+      setCopyStatus(`Mensagem copiada. Cole no seu e-mail e envie para ${projectsEmail}.`);
+    } catch {
+      setCopyStatus(`Não foi possível copiar. Escreva para ${projectsEmail} com as informações acima.`);
+    }
+  }
+
   return (
     <section className="special-request-workspace" aria-labelledby="special-request-form-title">
       <form className="brief-form" onSubmit={handleSubmit}>
         <div className="brief-form__heading">
-          <p className="eyebrow">Formulário</p>
-          <h2 id="special-request-form-title">Conte o que precisamos avaliar</h2>
+          <p className="eyebrow">Pedido de orçamento</p>
+          <h2 id="special-request-form-title">Conte o que você precisa</h2>
           <p>
-            Não precisa ter um desenho técnico pronto. Preencha os campos obrigatórios e, se
-            possível, inclua medidas, aplicação, quantidade e prazo.
+            Não precisa de desenho técnico. Preencha os campos obrigatórios e, se puder, diga as
+            medidas, onde a peça vai ser usada, a quantidade e o prazo.
           </p>
         </div>
 
@@ -84,7 +100,7 @@ export function SpecialRequestBuilder() {
                 required
                 type="email"
                 value={email}
-                placeholder="nome@empresa.com.br"
+                placeholder="seuemail@exemplo.com"
                 onChange={(event) => setEmail(event.target.value)}
               />
             </label>
@@ -98,14 +114,14 @@ export function SpecialRequestBuilder() {
               <input
                 autoComplete="organization"
                 value={company}
-                placeholder="Nome da empresa"
+                placeholder="Se for para uma empresa"
                 onChange={(event) => setCompany(event.target.value)}
               />
             </label>
 
             <label className="field">
               <span>
-                Telefone <small className="optional-label">opcional</small>
+                Telefone ou WhatsApp <small className="optional-label">opcional</small>
               </span>
               <input
                 autoComplete="tel"
@@ -121,16 +137,16 @@ export function SpecialRequestBuilder() {
         <fieldset className="brief-form__section">
           <legend>
             <span>02</span>
-            Contexto do projeto
+            Quantidade e prazo
           </legend>
 
           <label className="field">
             <span>
-              Produto ou família de referência <small className="optional-label">opcional</small>
+              Modelo parecido do catálogo <small className="optional-label">opcional</small>
             </span>
             <input
               value={reference}
-              placeholder="Ex.: sapata parecida com a linha Redonda, mas com outro encaixe"
+              placeholder="Ex.: parecida com a sapata lisa redonda, mas com outro encaixe"
               onChange={(event) => setReference(event.target.value)}
             />
           </label>
@@ -154,7 +170,7 @@ export function SpecialRequestBuilder() {
               </span>
               <input
                 value={deadline}
-                placeholder="Ex.: primeira semana de agosto"
+                placeholder="Ex.: até o fim do mês"
                 onChange={(event) => setDeadline(event.target.value)}
               />
             </label>
@@ -164,7 +180,7 @@ export function SpecialRequestBuilder() {
         <fieldset className="brief-form__section">
           <legend>
             <span>03</span>
-            Necessidade técnica
+            Sobre a peça
           </legend>
 
           <label className="field field-wide">
@@ -174,24 +190,49 @@ export function SpecialRequestBuilder() {
             <textarea
               aria-describedby="project-description-help"
               required
-              placeholder="Ex.: preciso de uma sapata para um pé inclinado, com desenho oval, encaixe interno e acabamento discreto para uma cadeira autoral."
+              placeholder="Ex.: preciso de 4 ponteiras para uma cadeira antiga com pé inclinado, ou de um lote sob medida para a nossa marcenaria."
               value={project}
               onChange={(event) => setProject(event.target.value)}
             />
             <small className="field-help" id="project-description-help">
-              Inclua medidas, local de uso, forma de fixação e qualquer restrição importante.
+              Inclua as medidas, onde a peça vai ser usada e como ela prende no móvel. Fotos você
+              pode anexar no e-mail.
             </small>
           </label>
         </fieldset>
 
         <div className="brief-form__submit">
-          <button className="button button-primary" type="submit" disabled={!canSubmit}>
-            Preparar e-mail do projeto
+          <button
+            className="button button-primary"
+            type="submit"
+            disabled={!canSubmit}
+            aria-describedby="special-request-submit-help"
+          >
+            Abrir e-mail com meu pedido
           </button>
-          <p>
-            O botão abre seu aplicativo de e-mail com o briefing preenchido para envio a
-            {` ${projectsEmail}`}.
-          </p>
+          <div className="brief-form__submit-copy" id="special-request-submit-help">
+            {missingFields.length > 0 ? (
+              <p className="brief-form__missing">Para continuar, preencha: {missingFields.join(", ")}.</p>
+            ) : null}
+            <p>
+              O botão abre o seu aplicativo de e-mail com a mensagem pronta para{" "}
+              <strong>{projectsEmail}</strong>. Revise, anexe fotos do pé do móvel se quiser e
+              envie. Nada é enviado antes disso.
+            </p>
+            {canSubmit ? (
+              <p>
+                O e-mail não abriu?{" "}
+                <button className="brief-form__copy" type="button" onClick={copyMessage}>
+                  Copiar a mensagem
+                </button>
+              </p>
+            ) : null}
+            {copyStatus ? (
+              <p className="brief-form__copy-status" role="status">
+                {copyStatus}
+              </p>
+            ) : null}
+          </div>
         </div>
       </form>
     </section>

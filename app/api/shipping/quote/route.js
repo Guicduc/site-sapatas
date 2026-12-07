@@ -39,8 +39,8 @@ export async function POST(request) {
       {
         error: clientError ? error.code || "shipping_quote_failed" : "shipping_quote_failed",
         message: clientError
-          ? error.message || "Nao foi possivel cotar o frete."
-          : "Nao foi possivel cotar o frete agora."
+          ? error.message || "Não foi possível calcular o frete."
+          : "Não foi possível calcular o frete agora. Tente de novo em instantes."
       },
       { status: clientError ? error.status : 500 }
     );

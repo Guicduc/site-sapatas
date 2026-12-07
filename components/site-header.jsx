@@ -2,10 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useCart } from "@/components/cart-provider";
-import { brand, navigation } from "@/lib/site-data";
+import { brand } from "@/lib/site-data";
+
+// Itens do menu. No celular o carrinho fica so no icone do cabecalho; no desktop ele
+// aparece na navegacao (o icone e escondido acima de 760px).
+const menuItems = [
+  { href: "/catalogo", label: "Catálogo" },
+  { href: "/medidas", label: "Medidas" },
+  { href: "/como-funciona", label: "Como funciona" },
+  { href: "/projeto-especial", label: "Projeto especial" },
+  { href: "/faq", label: "Dúvidas" },
+  { href: "/conta", label: "Minha conta" }
+];
+
+// Rolagem minima (px) depois de abrir o menu para fecha-lo: evita fechar com o
+// pequeno ajuste de rolagem que o proprio toque no botao pode causar.
+const SCROLL_CLOSE_THRESHOLD = 24;
 
 function isActive(pathname, href) {
   if (href === "/") {
@@ -19,9 +34,52 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { count } = useCart();
+  const headerRef = useRef(null);
+  const toggleRef = useRef(null);
+
+  // Fecha ao trocar de pagina.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  // Com o menu aberto: Esc, toque fora do cabecalho e rolagem da pagina fecham o painel.
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const startY = window.scrollY;
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    }
+
+    function handlePointerDown(event) {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setOpen(false);
+      }
+    }
+
+    function handleScroll() {
+      if (Math.abs(window.scrollY - startY) > SCROLL_CLOSE_THRESHOLD) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [open]);
 
   return (
-    <header className="site-header">
+    <header ref={headerRef} className={`site-header${open ? " is-menu-open" : ""}`}>
       <Link className="brand-mark" href="/" onClick={() => setOpen(false)}>
         <img
           className="brand-mark__icon"
@@ -52,39 +110,51 @@ export function SiteHeader() {
       </Link>
 
       <button
+        ref={toggleRef}
         type="button"
         className="nav-toggle"
         aria-expanded={open}
         aria-controls="primary-navigation"
         onClick={() => setOpen((value) => !value)}
       >
-        Menu
+        <svg className="nav-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          {open ? (
+            <path d="M6 6l12 12M18 6L6 18" />
+          ) : (
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          )}
+        </svg>
+        <span>{open ? "Fechar" : "Menu"}</span>
       </button>
+
+      {open && (
+        <div className="site-nav-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />
+      )}
 
       <nav
         id="primary-navigation"
         className={`site-nav${open ? " is-open" : ""}`}
         aria-label="Principal"
       >
-        {navigation.map((item) => (
+        {menuItems.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className={`${isActive(pathname, item.href) ? "is-active" : ""}${
-              item.href === "/carrinho" ? " cart-link" : ""
-            }`}
+            className={isActive(pathname, item.href) ? "is-active" : undefined}
+            aria-current={isActive(pathname, item.href) ? "page" : undefined}
             onClick={() => setOpen(false)}
           >
             <span>{item.label}</span>
-            {item.href === "/carrinho" && <span className="cart-count">{count}</span>}
           </Link>
         ))}
         <Link
-          href="/conta"
-          className={isActive(pathname, "/conta") ? "is-active" : ""}
+          href="/carrinho"
+          className={`cart-link${isActive(pathname, "/carrinho") ? " is-active" : ""}`}
+          aria-current={isActive(pathname, "/carrinho") ? "page" : undefined}
           onClick={() => setOpen(false)}
         >
-          Minha conta
+          <span>Carrinho</span>
+          <span className="cart-count">{count}</span>
         </Link>
       </nav>
     </header>

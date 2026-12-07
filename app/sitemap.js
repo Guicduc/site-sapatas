@@ -9,7 +9,6 @@ export default function sitemap() {
     "",
     "/catalogo",
     "/como-funciona",
-    "/processo",
     "/medidas",
     "/projeto-especial",
     "/faq",

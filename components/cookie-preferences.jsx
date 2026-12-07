@@ -95,8 +95,10 @@ export function CookiePreferences() {
 
   if (!loaded || !open) return null;
 
+  const canCustomize = adsConfigured;
+
   return (
-    <div className="cookie-preferences-layer">
+    <div className={`cookie-preferences-layer${consent ? " is-revisiting" : ""}`}>
       <section
         className="cookie-preferences"
         role={consent ? "dialog" : "region"}
@@ -105,10 +107,7 @@ export function CookiePreferences() {
         onKeyDown={handleKeyDown}
       >
         <div className="cookie-preferences__heading">
-          <div>
-            <p className="eyebrow">Privacidade</p>
-            <h2 id="cookie-preferences-title">Cookies e armazenamento local</h2>
-          </div>
+          <h2 id="cookie-preferences-title">Sua privacidade</h2>
           {consent && (
             <button
               className="cookie-preferences__close"
@@ -122,7 +121,8 @@ export function CookiePreferences() {
         </div>
 
         <p id="cookie-preferences-description">
-          {describeOptionalTools({ analyticsConfigured, adsConfigured, adsVendors })}
+          {describeOptionalTools({ analyticsConfigured, adsConfigured })}{" "}
+          <Link href="/privacidade">Ver detalhes</Link>
         </p>
 
         {consent && (
@@ -131,16 +131,18 @@ export function CookiePreferences() {
           </p>
         )}
 
-        <p className="cookie-preferences__detail">
-          {describeDetail({ analyticsConfigured, adsConfigured })}{" "}
-          <Link href="/privacidade">Veja o inventário e os prazos</Link>.
-        </p>
-
-        {adsConfigured && customizing && (
+        {canCustomize && customizing && (
           <fieldset className="cookie-preferences__choices">
-            <legend>Escolha por finalidade</legend>
+            <legend>Escolha o que permitir</legend>
+            <div className="cookie-preferences__choice cookie-preferences__choice--fixed">
+              <span className="cookie-preferences__choice-mark" aria-hidden="true">✓</span>
+              <span>
+                <strong>Essenciais (sempre ativos)</strong>
+                Carrinho, login e pedido. Sem eles o site não funciona.
+              </span>
+            </div>
             {analyticsConfigured && (
-              <label>
+              <label className="cookie-preferences__choice">
                 <input
                   ref={firstChoiceRef}
                   type="checkbox"
@@ -149,11 +151,11 @@ export function CookiePreferences() {
                 />
                 <span>
                   <strong>Medição</strong>
-                  Google Analytics 4: visitas e compras de forma agregada.
+                  Google Analytics: contar visitas e compras de forma agregada para melhorar o site.
                 </span>
               </label>
             )}
-            <label>
+            <label className="cookie-preferences__choice">
               <input
                 ref={analyticsConfigured ? undefined : firstChoiceRef}
                 type="checkbox"
@@ -161,18 +163,22 @@ export function CookiePreferences() {
                 onChange={(event) => setDraft((current) => ({ ...current, marketing: event.target.checked }))}
               />
               <span>
-                <strong>Publicidade</strong>
-                {adsVendors}: saber quais anúncios trouxeram visitas e compras e mostrar
-                anúncios a quem já visitou o site.
+                <strong>Anúncios</strong>
+                {adsVendors}: saber quais anúncios trouxeram visitas e compras e mostrar anúncios
+                a quem já visitou o site.
               </span>
             </label>
+            <p className="cookie-preferences__fine-print">
+              Nenhum cookie opcional carrega antes da sua escolha. Recusar depois interrompe a
+              coleta e apaga os cookies opcionais deste site.
+            </p>
           </fieldset>
         )}
 
         <div className="cookie-preferences__actions">
-          {adsConfigured && customizing ? (
+          {canCustomize && customizing ? (
             <button
-              className="button button-secondary"
+              className="button button-primary"
               type="button"
               onClick={() => saveChoice(draft)}
             >
@@ -181,11 +187,11 @@ export function CookiePreferences() {
           ) : (
             <button
               ref={acceptButtonRef}
-              className="button button-secondary"
+              className="button button-primary"
               type="button"
               onClick={() => saveChoice(true)}
             >
-              {adsConfigured ? "Aceitar todos" : "Aceitar opcionais"}
+              {canCustomize ? "Aceitar todos" : "Aceitar"}
             </button>
           )}
           <button
@@ -193,11 +199,11 @@ export function CookiePreferences() {
             type="button"
             onClick={() => saveChoice(false)}
           >
-            Recusar opcionais
+            Recusar
           </button>
-          {adsConfigured && !customizing && (
+          {canCustomize && !customizing && (
             <button
-              className="button button-secondary"
+              className="cookie-preferences__customize"
               type="button"
               onClick={() => {
                 // O botao some ao abrir as opcoes: o foco vai para a primeira caixa.
@@ -205,59 +211,51 @@ export function CookiePreferences() {
                 window.requestAnimationFrame(() => firstChoiceRef.current?.focus());
               }}
             >
-              Escolher por finalidade
+              Personalizar
             </button>
           )}
         </div>
 
-        <small>
-          As funções essenciais continuam nos dois casos. Você pode revisar esta escolha no
-          rodapé.
+        <small className="cookie-preferences__note">
+          Dá para mudar depois em “Preferências de cookies”, no rodapé.
         </small>
       </section>
     </div>
   );
 }
 
-function describeOptionalTools({ analyticsConfigured, adsConfigured, adsVendors }) {
-  const base = "Usamos tecnologias necessárias para manter o carrinho, proteger sessões e mostrar o pedido.";
+// Texto curto do aviso. Os detalhes (ferramentas, prazos e cookies) ficam em /privacidade.
+function describeOptionalTools({ analyticsConfigured, adsConfigured }) {
+  const base = "Usamos cookies essenciais para o carrinho e o pedido funcionarem.";
+  const noPersonalData = "Seu nome, e-mail, documento e endereço não são enviados a essas ferramentas.";
 
   if (adsConfigured && analyticsConfigured) {
-    return `${base} Com sua permissão, também usamos o Google Analytics para medir visitas e compras de forma agregada e cookies de publicidade de ${adsVendors} para saber quais anúncios trouxeram visitas e compras.`;
+    return `${base} Se você permitir, usamos também cookies de medição e de anúncios para melhorar o site. ${noPersonalData}`;
   }
 
   if (adsConfigured) {
-    return `${base} Com sua permissão, também usamos cookies de publicidade de ${adsVendors} para saber quais anúncios trouxeram visitas e compras.`;
+    return `${base} Se você permitir, usamos também cookies de anúncios para saber quais campanhas trouxeram visitas. ${noPersonalData}`;
   }
 
   if (analyticsConfigured) {
-    return `${base} Com sua permissão, também usamos o Google Analytics para medir visitas e compras de forma agregada. Não usamos cookies de anúncios.`;
+    return `${base} Se você permitir, usamos também o Google Analytics para medir visitas de forma agregada. ${noPersonalData}`;
   }
 
-  return `${base} Hoje não há cookies de anúncios ou medição ativos.`;
-}
-
-function describeDetail({ analyticsConfigured, adsConfigured }) {
-  if (adsConfigured) {
-    return "Nenhum opcional carrega antes da sua escolha. Nome, e-mail, documento, telefone e endereço não são enviados a essas ferramentas. Recusar ou revogar depois interrompe a coleta e apaga os cookies opcionais deste site.";
-  }
-
-  if (analyticsConfigured) {
-    return "Aceitar carrega o Google Analytics 4 (cookies _ga), sem Google Signals e sem envio de nome, e-mail, documento ou endereço. Recusar ou revogar depois interrompe a medição e apaga esses cookies.";
-  }
-
-  return "Aceitar apenas registra sua escolha atual; nenhuma medição é iniciada hoje. Uma nova ferramenta exigirá outro aviso antes de carregar.";
+  return `${base} Hoje não usamos cookies de medição nem de anúncios; aceitar apenas registra sua escolha.`;
 }
 
 function describeChoice(consent, { analyticsConfigured, adsConfigured }) {
   if (!adsConfigured) {
-    return consent.analytics ? "opcionais permitidos" : "somente necessários";
+    return consent.analytics ? "opcionais permitidos" : "somente essenciais";
   }
 
   const allowed = [
     analyticsConfigured && consent.analytics && "medição",
-    consent.marketing && "publicidade"
+    consent.marketing && "anúncios"
   ].filter(Boolean);
 
-  return allowed.length ? `${allowed.join(" e ")} permitidas` : "somente necessários";
+  if (allowed.length === 2) return "medição e anúncios permitidos";
+  if (allowed[0] === "medição") return "medição permitida";
+  if (allowed[0] === "anúncios") return "anúncios permitidos";
+  return "somente essenciais";
 }

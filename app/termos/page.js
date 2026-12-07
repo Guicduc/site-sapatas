@@ -49,15 +49,15 @@ export default function TermsPage() {
         </div>
         <div className="legal-copy">
           <p>
-            A Baseforma vende componentes técnicos para mobiliário, como sapatas e ponteiras,
-            fabricados em TPU por impressão 3D. As peças são produzidas sob demanda a partir das
-            medidas que você informa no configurador, dentro das faixas publicadas em cada família.
+            A Baseforma vende ponteiras e sapatas sob medida para pés de móveis, fabricadas em TPU
+            por impressão 3D. As peças são produzidas sob encomenda com as medidas que você informa
+            no configurador, dentro das faixas de medida de cada modelo.
           </p>
           <p>
-            Não há estoque de produto acabado: cada pedido é fabricado depois da aprovação do
-            pagamento. Medidas fora da faixa publicada, geometrias inexistentes no catálogo ou
-            aplicações com carga e tolerância críticas devem ser tratadas como{" "}
-            <Link href="/projeto-especial">projeto especial</Link>, com avaliação técnica própria.
+            Não há estoque de peça pronta: cada pedido é fabricado depois da aprovação do
+            pagamento. Medidas fora da faixa do configurador, formatos que não estão no catálogo ou
+            peças que precisam aguentar muito peso ou ter encaixe muito preciso são tratados como{" "}
+            <Link href="/projeto-especial">projeto especial</Link>, com avaliação própria.
           </p>
           <p>
             As medidas informadas no configurador são de sua responsabilidade. O site valida se
@@ -77,20 +77,22 @@ export default function TermsPage() {
           <ol>
             <li>Você configura o item, escolhe a quantidade e adiciona ao carrinho.</li>
             <li>
-              No carrinho informa nome, e-mail, contato, CPF ou CNPJ e endereço de entrega. O
+              No carrinho, você informa nome, e-mail, telefone, CPF ou CNPJ e endereço de entrega. O
               CPF/CNPJ é obrigatório porque a nota fiscal eletrônica exige o documento do
               destinatário.
             </li>
             <li>
-              A Baseforma recalcula itens, cupom, frete e total no servidor antes de gravar o
-              pedido. O pagamento é gerado somente para o total registrado nesse pedido.
+              Ao criar o pedido, o site confere de novo os itens, o cupom, o frete e o total. O
+              pedido é registrado com esses valores e recebe um número próprio.
             </li>
-            <li>O pedido é criado no site e recebe um número próprio.</li>
-            <li>Somente depois disso o pagamento é gerado.</li>
+            <li>
+              Só depois disso você segue para o pagamento, que é gerado exatamente para o total
+              registrado no pedido.
+            </li>
           </ol>
           <p>
-            O contrato de compra se completa com a aprovação do pagamento. Até lá, o pedido existe
-            como registro aguardando pagamento e pode ser abandonado sem custo.
+            O contrato de compra se completa com a aprovação do pagamento. Até lá, o pedido fica
+            aguardando pagamento e pode ser abandonado sem custo.
           </p>
           <p>
             Você acompanha o pedido em <Link href="/conta">Minha conta</Link>, informando o e-mail
@@ -120,9 +122,9 @@ export default function TermsPage() {
             valor mínimo e limite de desconto, e não são cumulativos entre si.
           </p>
           <p>
-            A nota fiscal eletrônica é emitida após a aprovação do pagamento e antes da expedição, com
+            A nota fiscal eletrônica é emitida após a aprovação do pagamento e antes do envio, com
             os dados informados no pedido. Confira nome, CPF/CNPJ e endereço antes de finalizar:
-            dados incorretos atrasam a emissão e podem exigir correção antes da expedição.
+            dados incorretos atrasam a emissão e podem exigir correção antes do envio.
           </p>
         </div>
       </section>
@@ -143,12 +145,12 @@ export default function TermsPage() {
           <p>
             O carrinho calcula ou estima o frete a partir do endereço e dos itens configurados. O
             serviço, o valor, o prazo estimado e eventual frete gratuito aparecem no resumo antes
-            da criação do pedido. A postagem é conferida pela operação e o valor cobrado no
-            pagamento corresponde ao total registrado no pedido.
+            da criação do pedido. A Baseforma confere a postagem antes de enviar, e o valor cobrado
+            no pagamento é o total registrado no pedido.
           </p>
           <p>
-            Quando o pedido é expedido, você recebe um e-mail com o registro da expedição e o
-            código de rastreio, se houver. Atrasos causados pela transportadora, endereço
+            Quando o pedido é enviado, você recebe um e-mail com os dados do envio e o código de
+            rastreio, se houver. Atrasos causados pela transportadora, endereço
             incorreto ou ausência no recebimento não estão sob controle da Baseforma, mas o
             atendimento ajuda a localizar o pacote.
           </p>
@@ -163,7 +165,7 @@ export default function TermsPage() {
         <div className="legal-copy">
           <p>
             Você pode cancelar o pedido sem custo enquanto o pagamento não tiver sido aprovado.
-            Depois da aprovação, o cancelamento antes da expedição depende do estágio da produção,
+            Depois da aprovação, o cancelamento antes do envio depende do estágio da produção,
             já que a peça é fabricada especificamente para o seu pedido; peça o cancelamento por
             e-mail o quanto antes, informando o número do pedido.
           </p>

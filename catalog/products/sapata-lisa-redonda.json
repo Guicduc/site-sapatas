@@ -38,11 +38,11 @@
   ],
   "notes": ["Modelo paramétrico disponível para configuração."],
   "parameters": [
-    { "key": "diametro", "label": "Diâmetro", "type": "dimension", "unit": "mm", "min": 3, "max": 150, "step": 1, "default": 28, "role": "primary-width" },
+    { "key": "diametro", "label": "Diâmetro do pé", "type": "dimension", "unit": "mm", "min": 3, "max": 150, "step": 1, "default": 28, "role": "primary-width" },
     { "key": "alturaBase", "label": "Altura da base", "type": "dimension", "unit": "mm", "min": 1, "max": 10, "step": 1, "default": 6, "role": "base-height" },
-    { "key": "pescoco", "label": "Haste", "type": "boolean", "default": false, "role": "toggle" },
-    { "key": "alturaPescoco", "label": "Altura da haste", "type": "dimension", "unit": "mm", "min": 5, "max": 35, "step": 1, "default": 12, "role": "neck-height", "dependsOn": "pescoco" },
-    { "key": "diametroPescoco", "label": "Diâmetro da haste", "type": "dimension", "unit": "mm", "min": 3, "max": 15, "step": 1, "default": 8, "role": "neck-width", "dependsOn": "pescoco" }
+    { "key": "pescoco", "label": "Pino de encaixe (para pé com furo)", "type": "boolean", "default": false, "role": "toggle" },
+    { "key": "alturaPescoco", "label": "Altura do pino", "type": "dimension", "unit": "mm", "min": 5, "max": 35, "step": 1, "default": 12, "role": "neck-height", "dependsOn": "pescoco" },
+    { "key": "diametroPescoco", "label": "Diâmetro do pino", "type": "dimension", "unit": "mm", "min": 3, "max": 15, "step": 1, "default": 8, "role": "neck-width", "dependsOn": "pescoco" }
   ],
   "variants": [
     {

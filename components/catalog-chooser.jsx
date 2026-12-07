@@ -8,8 +8,8 @@ export function CatalogChooser() {
   return (
     <section className="catalog-chooser" id={catalogGuideAnchor} aria-labelledby="catalog-chooser-heading">
       <div className="catalog-chooser__heading">
-        <h2 id="catalog-chooser-heading">Qual modelo serve para o seu móvel?</h2>
-        <p>Veja onde a peça vai encaixar e abra o modelo com as medidas aceitas.</p>
+        <h2 id="catalog-chooser-heading">Na dúvida, escolha pelo encaixe</h2>
+        <p>Olhe a ponta do pé do seu móvel: onde a peça vai ficar decide o modelo.</p>
       </div>
 
       <div className="catalog-chooser__groups">
@@ -20,8 +20,12 @@ export function CatalogChooser() {
             <ul className="catalog-chooser__list">
               {getGuideGroupFamilies(group).map((family) => (
                 <li key={family.slug}>
-                  <Link href={family.url}>{family.name}</Link>
-                  {family.compatibilitySummary ? <span>{family.compatibilitySummary}</span> : null}
+                  <Link href={family.url}>
+                    <span className="catalog-chooser__name">{family.name}</span>
+                    {family.compatibilitySummary ? (
+                      <span className="catalog-chooser__range">{family.compatibilitySummary}</span>
+                    ) : null}
+                  </Link>
                 </li>
               ))}
             </ul>
