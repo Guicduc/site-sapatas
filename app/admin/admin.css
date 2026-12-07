@@ -725,6 +725,45 @@ body:has(.admin-ws) .site-main {
 .aw-next--warning { border-left-color: var(--aw-warning-mark); }
 .aw-next--danger { background: var(--aw-danger-bg); color: var(--aw-danger); }
 
+/* Acao rapida dentro do card (ex.: Iniciar producao) */
+.aw-next--with-action {
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.aw-next--with-action .aw-icon {
+  align-self: start;
+}
+
+.aw-next__action {
+  display: flex;
+}
+
+/* Cabecalho de bloco com acao (Itens e medidas + Copiar JSON) */
+.aw-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.aw-block__head .aw-block__title {
+  flex: 1 1 auto;
+}
+
+/* Destinatario e frete dentro da Expedicao */
+.aw-ship-to {
+  padding: 12px 14px;
+  border: 1px solid var(--aw-line);
+  border-radius: 6px;
+  background: var(--aw-sunken);
+}
+
+.aw-ship-to__wide {
+  grid-column: 1 / -1;
+}
+
 /* Secoes operacionais (um formulario por etapa) */
 
 .aw-ops {
@@ -1469,6 +1508,19 @@ body:has(.admin-ws) .site-main {
 }
 
 @media (max-width: 720px) {
+  .aw-next--with-action {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .aw-next__action {
+    grid-column: 1 / -1;
+  }
+
+  .aw-next__action button {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+
   .aw-bar {
     grid-template-columns: 1fr auto;
     grid-template-areas:
