@@ -8170,7 +8170,7 @@ summary {
 
 .catalog-chooser__groups {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(16px, 2vw, 28px);
 }
 
@@ -8191,41 +8191,12 @@ summary {
   font-size: 0.92rem;
 }
 
-.catalog-chooser__list,
 .faq-related-links,
 .step-links {
   display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.catalog-chooser__list li {
-  display: grid;
-  gap: 2px;
-  padding-block: 4px;
-  border-top: 1px solid var(--line);
-}
-
-.catalog-chooser__list a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 700;
-  color: var(--primary-dark);
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 3px;
-}
-
-.catalog-chooser__list a:hover {
-  text-decoration-color: currentColor;
-}
-
-.catalog-chooser__list span {
-  color: var(--ink-soft);
-  font-size: 0.86rem;
-  line-height: 1.35;
 }
 
 .catalog-chooser__note a {
@@ -8262,12 +8233,6 @@ summary {
 .step-links a:hover,
 .faq-routing__link:hover {
   text-decoration-color: currentColor;
-}
-
-@media (max-width: 980px) {
-  .catalog-chooser__groups {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 760px) {
@@ -10535,62 +10500,6 @@ summary {
 }
 
 /* ==========================================================================
-   /catalogo: "na duvida, escolha pelo encaixe" em linhas limpas
-   ========================================================================== */
-
-.catalog-chooser__list li {
-  padding-block: 0;
-}
-
-.catalog-chooser__list a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "name chevron"
-    "range chevron";
-  align-items: center;
-  column-gap: 12px;
-  min-height: 56px;
-  padding-block: 8px;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.catalog-chooser__list a::after {
-  grid-area: chevron;
-  color: var(--primary);
-  content: "→";
-  font-weight: 700;
-}
-
-.catalog-chooser__list a:hover .catalog-chooser__name {
-  color: var(--primary-dark);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.catalog-chooser__list a:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.catalog-chooser__list .catalog-chooser__name {
-  grid-area: name;
-  color: var(--ink);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.catalog-chooser__list .catalog-chooser__range {
-  grid-area: range;
-  color: var(--ink-soft);
-  font-size: 0.86rem;
-  font-weight: 400;
-  line-height: 1.35;
-}
-
-/* ==========================================================================
    Preco "a partir de" (um estilo so em familia, medida e cards)
    ========================================================================== */
 
@@ -10961,145 +10870,6 @@ summary {
   .measure-links__name {
     font-size: 0.95rem;
     white-space: normal;
-  }
-}
-
-/* ==========================================================================
-   Tabela "preco pela parede": tabela no desktop, cartoes no celular
-   ========================================================================== */
-
-.wall-prices__hint {
-  font-size: 0.94rem;
-}
-
-.wall-prices__table {
-  width: 100%;
-  min-width: 0;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.wall-prices__table th,
-.wall-prices__table td {
-  padding: 10px 12px 10px 0;
-  vertical-align: middle;
-}
-
-.wall-prices__table thead th {
-  color: var(--ink-soft);
-  font-size: 0.82rem;
-}
-
-.wall-prices__table tbody th {
-  font-weight: 700;
-}
-
-.wall-prices__table tr.is-default {
-  background: color-mix(in oklab, var(--primary) 6%, transparent);
-}
-
-.wall-prices__label {
-  display: none;
-}
-
-.wall-prices__tag {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--primary) 14%, transparent);
-  color: var(--primary-dark);
-  font-size: 0.75rem;
-  font-weight: 700;
-  vertical-align: 1px;
-}
-
-.wall-prices__price {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.wall-prices__action {
-  text-align: right;
-}
-
-.wall-prices__action .button {
-  min-height: 44px;
-  padding-inline: 16px;
-}
-
-@media (max-width: 760px) {
-  .wall-prices__table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .wall-prices__table,
-  .wall-prices__table tbody {
-    display: grid;
-    gap: 8px;
-  }
-
-  .wall-prices__table tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "wall price"
-      "span action";
-    align-items: center;
-    gap: 2px 12px;
-    padding: 10px 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
-
-  .wall-prices__table tr.is-default {
-    border-color: color-mix(in oklab, var(--primary) 45%, var(--line));
-    background: color-mix(in oklab, var(--primary) 5%, var(--surface));
-  }
-
-  .wall-prices__table th,
-  .wall-prices__table td {
-    padding: 0;
-    border: 0;
-  }
-
-  .wall-prices__table tbody th {
-    grid-area: wall;
-  }
-
-  .wall-prices__label {
-    display: inline;
-  }
-
-  .wall-prices__span {
-    grid-area: span;
-    color: var(--ink-soft);
-    font-size: 0.86rem;
-  }
-
-  .wall-prices__span .wall-prices__label {
-    font-weight: 400;
-  }
-
-  .wall-prices__price {
-    grid-area: price;
-    font-size: 1.08rem;
-    text-align: right;
-  }
-
-  .wall-prices__action {
-    grid-area: action;
-  }
-
-  .wall-prices__action .button {
-    min-height: 44px;
-    padding-inline: 14px;
   }
 }
 
@@ -11856,4 +11626,44 @@ summary {
 .brief-form__submit .brief-form__copy-status {
   color: var(--primary-dark);
   font-weight: 700;
+}
+
+/* ==========================================================================
+   /catalogo: todos os modelos na mesma grade de cards da home
+   ========================================================================== */
+
+.catalog-chooser__grid {
+  padding-top: 4px;
+}
+
+.category-card .category-card__title {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(1.38rem, 1.35vw, 1.7rem);
+  line-height: 1.08;
+}
+
+@media (min-width: 981px) {
+  .category-grid > .category-card .category-card__title {
+    min-block-size: calc(2 * 1.08em);
+  }
+}
+
+@media (max-width: 520px) {
+  .category-card .category-card__title {
+    max-width: 100%;
+    font-size: clamp(1.38rem, 7.2vw, 1.8rem);
+  }
+}
+
+@media (max-width: 760px) {
+  .category-grid > .category-card .category-card__title {
+    display: -webkit-box;
+    max-width: none;
+    overflow: hidden;
+    font-size: 0.98rem;
+    line-height: 1.22;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
 }

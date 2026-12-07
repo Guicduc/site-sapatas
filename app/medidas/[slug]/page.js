@@ -153,55 +153,6 @@ export default async function MeasurePage({ params }) {
             <p>{page.uses}</p>
             {page.note ? <p>{page.note}</p> : null}
           </section>
-
-          <section className="family-facts wall-prices" aria-labelledby="preco-por-parede">
-            <h2 id="preco-por-parede">Preço pela parede do tubo</h2>
-            <p className="wall-prices__hint">
-              A mesma medida externa com paredes diferentes. Toque em Configurar para abrir já
-              preenchido.
-            </p>
-            <table className="wall-prices__table">
-              <caption className="visually-hidden">Preço por espessura da parede do tubo ({page.label})</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Parede</th>
-                  <th scope="col">Espaço interno</th>
-                  <th scope="col">Preço por unidade</th>
-                  <th scope="col">
-                    <span className="visually-hidden">Ação</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {page.wallRows.map((row) => {
-                  const isDefault = row.wallMm === page.defaultWallMm;
-
-                  return (
-                    <tr key={row.wallMm} className={isDefault ? "is-default" : undefined}>
-                      <th scope="row">
-                        <span className="wall-prices__label" aria-hidden="true">
-                          Parede{" "}
-                        </span>
-                        {formatMm(row.wallMm)} mm
-                        {isDefault ? <span className="wall-prices__tag">padrão</span> : null}
-                      </th>
-                      <td className="wall-prices__span">
-                        <span className="wall-prices__label">Espaço interno: </span>
-                        {row.innerSpan}
-                      </td>
-                      <td className="wall-prices__price">{formatCurrency(row.priceBrl)}</td>
-                      <td className="wall-prices__action">
-                        <Link className="button button-secondary" href={row.href}>
-                          Configurar
-                          <span className="visually-hidden"> com parede de {formatMm(row.wallMm)} mm</span>
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </section>
         </div>
 
         <aside className="family-sidebar">

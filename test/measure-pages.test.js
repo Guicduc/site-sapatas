@@ -53,7 +53,6 @@ test("preco da pagina de medida e o mesmo que o motor do servidor cobra", () => 
     assert.ok(breakdown.pricingAvailable, `${page.slug}: sem preco`);
     assert.equal(page.priceBrl, breakdown.unitPriceBrl, `${page.slug}: preco divergente`);
     assert.ok(page.priceBrl > 0);
-    assert.ok(page.wallRows.length >= 3, `${page.slug}: poucas paredes na tabela`);
   }
 });
 
@@ -64,10 +63,6 @@ test("o link do configurador reabre exatamente a medida da pagina", () => {
 
     assert.equal(params.formato, page.formatSlug);
     assert.deepEqual(parsePrefillValues(format, params), page.measures, page.slug);
-
-    for (const row of page.wallRows) {
-      assert.equal(parsePrefillValues(format, searchParamsFromHref(row.href)).paredeTubo, row.wallMm);
-    }
   }
 });
 
