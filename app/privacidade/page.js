@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CookiePreferencesButton } from "@/components/cookie-preferences-button";
 import { LegalSupplierIdentity } from "@/components/legal-supplier-identity";
 import { ADS_COOKIE_DURATION_LABEL, getConfiguredAdsTags } from "@/lib/ads-config";
+import { getCartRecoveryRetentionDays } from "@/lib/cart-recovery";
 import { buildMailtoUrl } from "@/lib/format";
 import { company } from "@/lib/site-data";
 import {
@@ -19,14 +20,13 @@ export const metadata = buildPageMetadata({
   path: "/privacidade"
 });
 
-// Secao de dados pessoais (LGPD) adicionada em 2026-12: precisa de revisao juridica do dono.
-const lastUpdated = "7 de dezembro de 2026";
+const lastUpdated = { date: "2026-12-07", label: "7 de dezembro de 2026" };
 
 const personalData = [
   {
-    data: "Nome, e-mail e telefone",
+    data: "Nome, e-mail e telefone no checkout",
     purpose:
-      "Criar o pedido, enviar os e-mails de andamento (pedido, pagamento, envio), dar acesso à sua conta e responder ao atendimento."
+      "Identificar quem compra, criar o pedido, enviar atualizações sobre a compra e prestar atendimento."
   },
   {
     data: "CPF ou CNPJ",
@@ -37,66 +37,87 @@ const personalData = [
     purpose: "Calcular o frete, emitir a nota fiscal e entregar o pedido."
   },
   {
-    data: "Itens, medidas, valores e situação do pagamento",
+    data: "Itens, medidas, cupom, valores e situação do pagamento",
     purpose:
       "Produzir as peças, acompanhar o pedido, mostrar o histórico na sua conta e permitir repetir a compra."
   },
   {
-    data: "Carrinho não finalizado",
+    data: "Conta do cliente",
     purpose:
-      "Se você preenche seus dados no carrinho e não conclui a compra, guardamos o carrinho e o contato digitado por até 90 dias, para você retomar a compra depois."
+      "Usamos o e-mail vinculado ao pedido para enviar o código de acesso e mostrar seu histórico de compras. Guardamos registros do acesso e da sessão. Se você criar uma senha, guardamos um hash dela, uma representação usada para verificar a senha."
+  },
+  {
+    data: "Carrinho salvo antes da compra",
+    purpose:
+      "Quando o carrinho tem itens e você informa um e-mail e telefone válidos, salvamos os itens, dados de contato, endereço preenchido e cupom, se houver. O registro inclui informações do navegador e um hash do IP. Esse recurso ajuda na recuperação do carrinho e funciona sem enviar mensagens automáticas."
   },
   {
     data: "Mensagens de atendimento e de projeto especial",
     purpose: "Responder dúvidas, trocas, devoluções e pedidos de orçamento enviados por e-mail."
+  },
+  {
+    data: "Dados de navegação",
+    purpose:
+      "Usamos cookies e armazenamento no navegador para manter o carrinho, a sessão e suas preferências. Registramos internamente a origem da visita. Com sua permissão, também usamos identificadores do navegador ou do clique e eventos de navegação e compra para medir visitas e anúncios, como descrito abaixo."
   }
 ];
 
 const legalBases = [
-  "execução do contrato de compra e dos procedimentos antes dele (pedido, pagamento, produção e entrega);",
-  "cumprimento de obrigação legal, como a emissão e a guarda de documentos fiscais e as regras do Código de Defesa do Consumidor;",
-  "legítimo interesse, para a segurança do site e a medição das nossas campanhas (origem da visita, descrita abaixo);",
-  "consentimento, para os cookies opcionais de medição e de publicidade, que você pode revogar a qualquer momento."
+  "Execução da compra e etapas feitas a seu pedido, como calcular o frete, fazer um orçamento, processar o pagamento, produzir e entregar as peças.",
+  "Cumprimento de obrigações legais, como emitir e guardar documentos fiscais e atender às regras do Código de Defesa do Consumidor.",
+  "Legítimo interesse para proteger o site, manter registros de carrinhos para recuperação e entender internamente quais canais trazem pedidos.",
+  "Consentimento para a medição e a publicidade opcionais. Você pode mudar sua escolha a qualquer momento nas preferências de cookies."
 ];
 
 const sharedWith = [
   {
     name: "Mercado Pago",
-    detail: "processa o pagamento. Os dados do cartão ficam com o Mercado Pago; a Baseforma não os recebe."
+    detail: "Recebe nome, e-mail e dados do pedido para processar o pagamento. Você informa os dados do cartão diretamente ao Mercado Pago. A Baseforma recebe a situação e informações da transação."
   },
   {
-    name: "Melhor Envio, Correios e transportadoras",
-    detail: "recebem o endereço, o nome e o contato necessários para cotar o frete e entregar."
+    name: "Melhor Envio",
+    detail: "Recebe o CEP de destino e informações sobre o pacote, como dimensões, peso e valor, para cotar o frete."
+  },
+  {
+    name: "Correios ou transportadora",
+    detail: "Recebem os dados do destinatário e da encomenda necessários para a postagem e a entrega."
+  },
+  {
+    name: "ViaCEP",
+    detail: "Recebe o CEP informado para buscar os campos do endereço."
   },
   {
     name: "Emissor de nota fiscal e Secretaria da Fazenda",
     detail:
-      "recebem nome, CPF/CNPJ, endereço e itens para emitir a NF-e. Hoje a nota é emitida pela nossa equipe no emissor fiscal."
+      "Recebem os dados fiscais do pedido, como nome, CPF/CNPJ, endereço, itens e valores. Nossa equipe faz a emissão no emissor fiscal. O envio automático pelo site via Focus NFe está pausado."
   },
   {
     name: "Hospedagem, banco de dados e envio de e-mails",
     detail:
-      "Vercel (hospedagem do site), Neon (banco de dados) e Resend (envio dos e-mails do pedido) guardam ou transmitem os dados em nosso nome."
+      "A Vercel hospeda e executa o site, a Neon armazena os registros do site e a Resend envia mensagens como atualizações do pedido e códigos de acesso ou recuperação da conta."
   },
   {
-    name: "Google e Meta",
+    name: "Google Analytics 4, Google Ads e Meta Pixel",
     detail:
-      "só com o seu aceite nos cookies opcionais, e sem nome, e-mail, documento, telefone ou endereço (detalhes nas seções de medição e publicidade)."
+      "Recebem os dados de medição ou publicidade descritos abaixo quando a ferramenta está habilitada e você aceita a finalidade correspondente nas preferências de cookies."
   },
   {
     name: "Autoridades",
-    detail: "quando a lei exigir ou por ordem judicial."
+    detail: "Podem receber dados quando a lei exigir ou por ordem judicial."
   }
 ];
 
 const rights = [
-  "confirmar se tratamos seus dados e acessar uma cópia;",
-  "corrigir dados incompletos, inexatos ou desatualizados;",
-  "pedir anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desacordo com a lei;",
-  "pedir a portabilidade dos dados a outro fornecedor;",
-  "saber com quem compartilhamos seus dados;",
-  "revogar o consentimento dado aos cookies opcionais e pedir a eliminação dos dados tratados com base nele;",
-  "apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD)."
+  "Confirmar se tratamos seus dados e pedir acesso a eles.",
+  "Corrigir dados incompletos, inexatos ou desatualizados.",
+  "Pedir anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desacordo com a lei.",
+  "Pedir a portabilidade dos dados a outro fornecedor, nos termos da LGPD.",
+  "Saber com quem compartilhamos seus dados.",
+  "Saber se pode recusar o consentimento e quais são as consequências da recusa.",
+  "Revogar o consentimento e pedir a eliminação dos dados tratados com base nele, observadas as exceções legais.",
+  "Opor-se a um tratamento feito sem consentimento se ele descumprir a LGPD.",
+  "Pedir a revisão de uma decisão tomada apenas por tratamento automatizado que afete seus interesses, quando aplicável.",
+  "Apresentar uma reclamação à Autoridade Nacional de Proteção de Dados (ANPD)."
 ];
 
 const storageItems = [
@@ -109,7 +130,7 @@ const storageItems = [
   {
     name: "baseforma-account",
     type: "Cookie HttpOnly",
-    purpose: "Mantém a sessão da conta do cliente depois da confirmação por e-mail.",
+    purpose: "Mantém a sessão da conta do cliente depois do acesso por código ou senha.",
     duration: "30 dias"
   },
   {
@@ -145,7 +166,7 @@ const storageItems = [
   {
     name: "baseforma-attribution",
     type: "Armazenamento local",
-    purpose: "Guarda a campanha (parâmetros utm), a página de entrada e o site de origem da visita para registrar no pedido. Não identifica o visitante.",
+    purpose: "Guarda a campanha (parâmetros UTM), a página de entrada e o site de origem da visita para registrar no pedido.",
     duration: "30 dias"
   }
 ];
@@ -209,7 +230,7 @@ function getAdsItems(tags) {
     items.push({
       name: "baseforma-ad-clicks",
       type: "Armazenamento local",
-      purpose: "Guarda o identificador do clique no anúncio (gclid/fbclid) para registrar no pedido de qual anúncio veio a compra, inclusive quando o Pix é aprovado depois.",
+      purpose: "Guarda identificadores de clique do Google ou da Meta para registrar a origem da compra no pedido, inclusive quando o Pix é aprovado depois.",
       duration: "90 dias ou até revogar a escolha"
     });
     items.push({
@@ -224,6 +245,7 @@ function getAdsItems(tags) {
 }
 
 export default function PrivacyPage() {
+  const cartRecoveryRetentionDays = getCartRecoveryRetentionDays();
   const measurementId = getConfiguredMeasurementId();
   const adsTags = getConfiguredAdsTags();
   const adsItems = getAdsItems(adsTags);
@@ -241,7 +263,9 @@ export default function PrivacyPage() {
           Aqui explicamos quais dados pessoais usamos para vender e entregar seu pedido, com quem
           eles são compartilhados, quais são seus direitos e quais cookies o site usa.
         </p>
-        <p className="privacy-hero__updated">Atualizado em {lastUpdated}.</p>
+        <p className="privacy-hero__updated">
+          Atualizado em <time dateTime={lastUpdated.date}>{lastUpdated.label}</time>.
+        </p>
         <nav className="privacy-jump" aria-label="Nesta página">
           <a href="#dados-pessoais">Dados pessoais</a>
           <a href="#seus-direitos">Seus direitos</a>
@@ -261,8 +285,8 @@ export default function PrivacyPage() {
         </div>
         <div className="privacy-copy">
           <p>
-            A responsável pelos dados pessoais tratados neste site (controladora, nos termos da Lei
-            Geral de Proteção de Dados, Lei 13.709/2018) é:
+            A empresa abaixo é a controladora. Ela decide como usar os dados pessoais tratados
+            neste site, nos termos da Lei Geral de Proteção de Dados (LGPD).
           </p>
           <div className="privacy-identity">
             <LegalSupplierIdentity />
@@ -283,9 +307,6 @@ export default function PrivacyPage() {
           <h2 id="data-use-title">Quais dados usamos e para quê</h2>
         </div>
         <div className="privacy-copy">
-          <p>
-            Pedimos só o necessário para vender, entregar e atender.
-          </p>
           <dl className="privacy-data-list">
             {personalData.map((item) => (
               <div key={item.data}>
@@ -294,7 +315,7 @@ export default function PrivacyPage() {
               </div>
             ))}
           </dl>
-          <p>As bases legais para esse uso são:</p>
+          <p>A LGPD permite o uso desses dados pelas bases legais abaixo.</p>
           <ul className="privacy-list">
             {legalBases.map((item) => (
               <li key={item}>{item}</li>
@@ -309,17 +330,16 @@ export default function PrivacyPage() {
           <h2 id="sharing-title">Com quem compartilhamos</h2>
         </div>
         <div className="privacy-copy">
-          <p>Os dados só vão para quem precisa deles para concluir a sua compra:</p>
           <ul className="privacy-list">
             {sharedWith.map((item) => (
               <li key={item.name}>
-                <strong>{item.name}</strong>: {item.detail}
+                <strong>{item.name}.</strong> {item.detail}
               </li>
             ))}
           </ul>
           <p>
-            Alguns desses serviços podem guardar dados fora do Brasil, seguindo as próprias
-            políticas de privacidade e as regras da LGPD para transferência internacional.
+            Alguns desses serviços podem processar ou armazenar dados fora do Brasil. Você pode
+            pedir informações sobre transferências internacionais pelo nosso e-mail de atendimento.
           </p>
         </div>
       </section>
@@ -331,10 +351,17 @@ export default function PrivacyPage() {
         </div>
         <div className="privacy-copy">
           <p>
-            Os dados do pedido e da nota fiscal ficam guardados pelo tempo exigido pela legislação
-            fiscal e de defesa do consumidor, e enquanto forem necessários para atender trocas,
-            garantia e dúvidas sobre a compra. Carrinhos não finalizados e sessões de acesso têm os
-            prazos indicados nesta página.
+            Guardamos os dados do pedido e da nota fiscal para cumprir as obrigações fiscais e de
+            defesa do consumidor e tratar trocas, garantia e dúvidas sobre a compra.
+          </p>
+          <p>
+            O sistema usa {cartRecoveryRetentionDays} dias desde a última atualização como prazo
+            para limpar registros de recuperação de carrinho. O sistema faz essa limpeza quando
+            salva um carrinho.
+          </p>
+          <p>
+            A tabela de cookies informa quando a sessão ou a preferência no navegador expira.
+            Os registros da conta e do pedido ficam no servidor.
           </p>
         </div>
       </section>
@@ -349,7 +376,7 @@ export default function PrivacyPage() {
           <h2 id="rights-title">O que você pode pedir</h2>
         </div>
         <div className="privacy-copy">
-          <p>Pela LGPD, você pode:</p>
+          <p>A LGPD permite fazer os pedidos abaixo.</p>
           <ul className="privacy-list">
             {rights.map((item) => (
               <li key={item}>{item}</li>
@@ -360,9 +387,10 @@ export default function PrivacyPage() {
             <a href={buildMailtoUrl(company.supportEmail, "Privacidade e dados pessoais")}>
               {company.supportEmail}
             </a>{" "}
-            a partir do endereço usado na compra, dizendo o que você quer. Podemos pedir uma
-            confirmação para ter certeza de que é você. Alguns dados não podem ser apagados antes
-            do prazo legal, como os da nota fiscal; nesse caso, explicamos o motivo na resposta.
+            explicando o que você quer. Se o pedido tiver relação com uma compra, informe o e-mail
+            usado nela. Podemos confirmar sua identidade antes de fornecer ou alterar dados. A lei
+            pode exigir que guardemos alguns dados, como os da nota fiscal, mesmo após um pedido
+            de exclusão.
           </p>
           <p>
             As condições da compra estão em <Link href="/termos">condições de venda</Link>.
@@ -427,8 +455,7 @@ export default function PrivacyPage() {
             <p>
               Com a sua permissão, usamos o Google Analytics 4, do Google, para entender de
               forma agregada quais páginas são visitadas e como o carrinho e as compras
-              evoluem. O script só é carregado depois de você aceitar os opcionais; quem recusa
-              não envia nenhuma medição.
+              evoluem. O script só carrega depois que você aceita a categoria “Medição”.
             </p>
             <p>
               {adsItems.length > 0
@@ -539,18 +566,18 @@ export default function PrivacyPage() {
         </div>
         <div className="privacy-copy">
           <p>
-            Para saber quais campanhas e canais trazem vendas, o pedido guarda a origem da visita:
-            os parâmetros de campanha do link (utm), a página de entrada e o site de origem. Essa
-            informação não identifica quem visitou; ela passa a fazer parte do pedido apenas
-            quando você compra, com base no legítimo interesse de medir o resultado das
-            campanhas da Baseforma.
+            Para saber quais campanhas e canais trazem vendas, guardamos no navegador os
+            parâmetros de campanha do link (UTM), a página de entrada e o site de origem. Isso
+            acontece mesmo se você recusar os cookies opcionais. Ao comprar, essas informações
+            ficam vinculadas ao pedido para medição interna, com base no legítimo interesse.
           </p>
           <p>
             Com a categoria “Publicidade” aceita, o pedido também guarda o identificador do clique
-            no anúncio do Google ou da Meta, usado para informar ao Google Ads compras aprovadas
-            depois (por exemplo, Pix), sem nome, e-mail, documento ou endereço. Com a “Medição”
-            aceita, guarda o identificador pseudônimo do Google Analytics. Recusar essas
-            categorias impede esses registros.
+            no anúncio do Google ou da Meta. Podemos usar o identificador do Google para informar
+            ao Google Ads compras aprovadas depois, como as pagas por Pix. Com a “Medição” aceita,
+            o pedido também guarda o identificador pseudônimo do Google Analytics. Revogar a
+            escolha impede novos registros desse tipo. A revogação não apaga os dados já gravados
+            em pedidos anteriores.
           </p>
         </div>
       </section>
@@ -580,19 +607,12 @@ export default function PrivacyPage() {
       <section className="page-panel privacy-section" aria-labelledby="services-title">
         <div>
           <p className="eyebrow">Serviços externos</p>
-          <h2 id="services-title">Serviços usados pelo site não rastreiam você</h2>
+          <h2 id="services-title">Serviços usados para atender sua compra</h2>
         </div>
         <div className="privacy-copy">
           <p>
-            Para buscar o endereço pelo CEP, cobrar, cotar o frete e enviar e-mails, o servidor do
-            site consulta ViaCEP, Mercado Pago, Melhor Envio e Resend. A nota fiscal é emitida
-            pela nossa equipe no emissor fiscal, com os dados do pedido. Nenhum desses serviços é
-            carregado nas páginas como pixel ou script de publicidade.
-          </p>
-          <p>
-            O checkout do Mercado Pago só abre quando você escolhe pagar. A partir daí, aquela
-            plataforma passa a aplicar as próprias políticas. Os demais contatos do site usam
-            e-mail, sem script de terceiros carregado na página.
+            O checkout do Mercado Pago abre quando você escolhe pagar. Na página de pagamento,
+            valem as políticas de privacidade e cookies do Mercado Pago.
           </p>
         </div>
       </section>

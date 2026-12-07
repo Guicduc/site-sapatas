@@ -173,11 +173,16 @@ os nomes vão literalmente para a URL.
 - Local Brasil, opção "Presença" (restrição regional: **Decisão do responsável**); idioma português.
 - Correspondência **frase** (`"..."`) e **exata** (`[...]`); sem ampla no lançamento.
 - Um anúncio responsivo por grupo, com o termo do grupo no título.
-- Recursos: sitelinks para `/como-funciona`, `/medidas`, `/faq`, `/catalogo` e
-  `/projeto-especial` (o antigo `/processo` foi fundido em `/como-funciona#material-tpu` em
-  2026-12 e redireciona para lá; um sitelink que ainda aponte para `/processo` deve ser trocado
-  na conta de Ads); frases de destaque "Sem pedido mínimo", "TPU", "4 cores", "Preço e prazo
-  na hora"; snippet estruturado "Tipos": tubo redondo, metalon, oblongo, ponteira bola.
+- Sitelinks: `/como-funciona`, `/medidas`, `/faq`, `/catalogo` e `/projeto-especial`.
+  Use `/medidas` com o texto "Medidas populares". Para links sobre o material e como a peça é
+  feita, use `/como-funciona` com o texto "Como funciona". O antigo `/processo` redireciona
+  permanentemente para `/como-funciona#material-tpu`.
+- Frases de destaque: "Sem pedido mínimo", "TPU", "4 cores" e "Preço e prazo na hora".
+  Snippet estruturado "Tipos": tubo redondo, metalon, oblongo e ponteira bola.
+
+Em 7 de dezembro de 2026, a conta Baseforma **631-316-4054** mostrou zero campanhas em todos os
+status, zero rascunhos e nenhum sitelink na biblioteca de recursos. Não havia anúncios de campanha
+para revisar nem um recurso com destino `/processo` para editar. Nenhuma configuração foi alterada.
 
 ### 3.2 Estrutura
 
