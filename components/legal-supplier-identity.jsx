@@ -9,7 +9,7 @@ export function LegalSupplierIdentity() {
   const location = [company.city, company.state].filter(Boolean).join(" - ");
 
   return (
-    <dl>
+    <dl className="supplier-identity">
       <dt>Nome</dt>
       <dd>{company.tradeName}</dd>
 
@@ -42,7 +42,11 @@ export function LegalSupplierIdentity() {
 
       <dt>Atendimento</dt>
       <dd>
-        <a href={`mailto:${company.supportEmail}`}>{company.supportEmail}</a>
+        <a href={`mailto:${company.supportEmail}`}>
+          {/* Quebra permitida depois do @ em telas estreitas. */}
+          {company.supportEmail.split("@")[0]}@<wbr />
+          {company.supportEmail.split("@")[1]}
+        </a>
       </dd>
     </dl>
   );

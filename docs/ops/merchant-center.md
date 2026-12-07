@@ -36,7 +36,8 @@ Use a conta Google da Baseforma, a mesma do Search Console e do GA4.
    `https://www.baseforma.com.br`). O site já é verificado pelo domínio no Search Console; use
    a opção de verificar e reivindicar pelo Search Console.
 2. Informações da empresa: endereço, telefone/e-mail de atendimento e a política de devolução
-   (`https://www.baseforma.com.br/trocas`, 7 dias, devolução gratuita).
+   (`https://www.baseforma.com.br/trocas`, 7 dias; custo do envio de retorno por conta do cliente,
+   sem promessa de devolução gratuita). Se a conta já estiver com "devolução gratuita", corrija.
 3. Frete: criar um serviço de frete para o Brasil seguindo a seção "Frete" abaixo. Prazo de
    manuseio: o feed já envia `g:max_handling_time` (7 dias úteis), que prevalece sobre a conta;
    na conta use o mesmo valor.

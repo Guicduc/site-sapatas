@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { clampCartQuantity, MAX_CART_ITEM_QUANTITY } from "../lib/client-cart.js";
+import {
+  buildCartItemEditHref,
+  clampCartQuantity,
+  formatCartMeasurement,
+  getCartItemMeasurements,
+  getCartItemName,
+  MAX_CART_ITEM_QUANTITY
+} from "../lib/client-cart.js";
 import { calculateCommerceAdjustments } from "../lib/commerce-adjustments.js";
 import { MAX_ITEM_QUANTITY } from "../lib/order-limits.js";
 import { ORDER_STATUS } from "../lib/order-status.js";
@@ -121,4 +128,38 @@ test("quantidade do carrinho e inteira entre 1 e o limite do servidor", () => {
   assert.equal(clampCartQuantity("abc"), 1);
   assert.equal(clampCartQuantity(1e9), MAX_ITEM_QUANTITY);
   assert.equal(clampCartQuantity(Infinity), 1);
+});
+
+test("item do carrinho mostra nome do catalogo, medidas com virgula e pol quando configurado em polegadas", () => {
+  const item = {
+    id: "item-1",
+    categorySlug: "sapata-u",
+    categoryName: "Sapata U",
+    formatSlug: "u",
+    formatName: "Sapata U",
+    values: { diametro: 22.5, espessura: 1.5, comprimento: 30 }
+  };
+
+  assert.equal(getCartItemName(item), "Sapata U para base trenó");
+  assert.equal(getCartItemName({ categoryName: "Sapata U", formatName: "Sapata U" }), "Sapata U");
+  assert.deepEqual(getCartItemMeasurements(item).map((measurement) => measurement.value), ["22,5 mm", "1,5 mm", "30 mm"]);
+  assert.equal(formatCartMeasurement(25.4, "mm", "in"), "1 pol");
+  assert.equal(formatCartMeasurement(31.75, "mm", "in"), "1 1/4 pol");
+  assert.equal(formatCartMeasurement(""), "");
+
+  const href = buildCartItemEditHref(item);
+  assert.match(href, /^\/configurar\/sapata-u\?formato=u&/);
+  assert.match(href, /diametro=22\.5/);
+  assert.match(href, /editar=item-1/);
+});
+
+test("opcoes booleanas do item viram Sim e medidas dependentes somem quando desligadas", () => {
+  const base = { categorySlug: "sapata-base-lisa", formatSlug: "redonda" };
+  const withPin = getCartItemMeasurements({ ...base, values: { diametro: 28, alturaBase: 6, pescoco: 1, alturaPescoco: 12, diametroPescoco: 8 } });
+  const withoutPin = getCartItemMeasurements({ ...base, values: { diametro: 28, alturaBase: 6, pescoco: false, alturaPescoco: 12, diametroPescoco: 8 } });
+
+  assert.ok(withPin.some((measurement) => measurement.key === "pescoco" && measurement.value === "Sim"));
+  assert.ok(withPin.some((measurement) => measurement.key === "alturaPescoco"));
+  assert.deepEqual(withoutPin.map((measurement) => measurement.key), ["diametro", "alturaBase"]);
+  assert.ok(withPin.every((measurement) => !/false|true/.test(measurement.value)));
 });

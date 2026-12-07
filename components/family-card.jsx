@@ -1,58 +1,64 @@
+import Image from "next/image";
 import Link from "next/link";
 
-import { ProductImageCarousel } from "@/components/product-image-carousel";
 import { formatCurrency } from "@/lib/format";
 
-export function FamilyCard({ family }) {
+// Preco "a partir de" num unico formato em todo o catalogo: valor em destaque, unidade e a
+// medida de referencia que gera esse preco (o mesmo valor do JSON-LD da familia).
+export function PriceFrom({ priceBrl, reference, unit = "unidade", className = "" }) {
+  if (!(Number(priceBrl) > 0)) {
+    return null;
+  }
+
   return (
-    <article className="family-card surface-card">
-      {family.images?.length > 0 || family.image ? (
-        <ProductImageCarousel
-          className="family-card__carousel"
-          images={family.images || [family.image]}
-          label={`Fotos de ${family.name}`}
-          aspectRatio="1.55 / 1"
-          sizes="(max-width: 980px) 100vw, (max-width: 1540px) 45vw, 660px"
-        />
-      ) : null}
-      <div className="family-card__header">
-        <div>
-          <p className="eyebrow">{family.eyebrow}</p>
-          <h3>{family.name}</h3>
-          <p>{family.tagline}</p>
-        </div>
-        <div className="price-note">
-          <span>A partir de</span>
-          <strong>{formatCurrency(family.priceFromBrl)}</strong>
-          <small>{family.salesUnit}</small>
-        </div>
-      </div>
+    <p className={`price-from${className ? ` ${className}` : ""}`}>
+      <span className="price-from__label">A partir de</span>{" "}
+      <strong className="price-from__value">{formatCurrency(priceBrl)}</strong>{" "}
+      <span className="price-from__unit">por {unit}</span>
+      {reference ? <span className="price-from__reference"> ({reference})</span> : null}
+    </p>
+  );
+}
 
-      <div className="chip-row">
-        {family.applications.slice(0, 3).map((application) => (
-          <span key={application} className="chip">
-            {application}
+// Card compacto de familia relacionada: foto, nome e preco; o card inteiro e o link.
+export function FamilyCard({ family }) {
+  const image = family.images?.[0] || family.image;
+
+  return (
+    <article className="family-card family-card--compact">
+      <Link className="family-card__link" href={family.url}>
+        {image ? (
+          <span className="family-card__thumb">
+            <Image src={image.src} alt="" fill sizes="(max-width: 760px) 96px, 160px" />
           </span>
-        ))}
-      </div>
-
-      <ul className="feature-list">
-        {family.highlights.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-
-      <div className="action-row">
-        <Link className="button button-primary" href={family.url}>
-          Ver família
-        </Link>
-        <Link
-          className="button button-secondary"
-          href={`/projeto-especial?family=${family.slug}`}
-        >
-          Projeto especial
-        </Link>
-      </div>
+        ) : null}
+        <span className="family-card__text">
+          <span className="family-card__name">{family.name}</span>
+          <span className="family-card__tagline">{family.fixation}</span>
+          {family.priceFromBrl > 0 ? (
+            <span className="family-card__price">
+              A partir de <strong>{formatCurrency(family.priceFromBrl)}</strong>
+            </span>
+          ) : null}
+        </span>
+        <span className="family-card__chevron" aria-hidden="true">
+          →
+        </span>
+      </Link>
     </article>
+  );
+}
+
+// Cores disponiveis com amostra visual (o nome continua escrito: a cor nao e o unico sinal).
+export function ColorSwatches({ colors = [], colorMap = {} }) {
+  return (
+    <ul className="color-swatches">
+      {colors.map((color) => (
+        <li key={color}>
+          <span className="color-swatches__dot" style={{ "--swatch": colorMap[color] || "#808784" }} aria-hidden="true" />
+          {color}
+        </li>
+      ))}
+    </ul>
   );
 }

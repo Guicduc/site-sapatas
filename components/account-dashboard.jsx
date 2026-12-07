@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { formatCurrency } from "@/lib/format";
+import { getCategoryBySlug, getFormat } from "@/lib/client-configurator-data";
+import { buildMailtoUrl, formatCurrency } from "@/lib/format";
 import {
   getOrderStatusLabel,
   getPaymentStatusLabel,
@@ -12,7 +13,7 @@ import {
   ORDER_STATUS,
   PAYMENT_STATUS
 } from "@/lib/order-status";
-import { brand } from "@/lib/site-data";
+import { company } from "@/lib/site-data";
 import { PendingBoleto } from "@/components/pending-boleto";
 import { OrderDeliveryEstimate } from "@/components/order-delivery-estimate";
 
@@ -115,7 +116,18 @@ export function AccountAccess({ initialOrderNumber = "" }) {
 
     try {
       const { response, payload } = await postAccountSession({ email, code });
-      if (!response.ok) throw new Error(payload.message || "Código inválido ou expirado.");
+      if (!response.ok) {
+        // Na recuperacao, um e-mail sem conta cadastrada volta como "invalid_credentials".
+        if (payload.error === "invalid_credentials") {
+          setPhase("request");
+          setRecovery(false);
+          setCode("");
+          setDevCode("");
+          setResendSeconds(0);
+          throw new Error("Não encontramos uma conta com este e-mail. Entre com o e-mail e o número de um pedido.");
+        }
+        throw new Error(payload.message || "Código inválido ou expirado.");
+      }
       setNotice("Acesso confirmado. Abrindo sua conta...");
       router.replace("/conta");
       router.refresh();
@@ -126,6 +138,22 @@ export function AccountAccess({ initialOrderNumber = "" }) {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function switchAuthMode(nextMode) {
+    setAuthMode(nextMode);
+    setRecovery(false);
+    setPhase("request");
+    setCode("");
+    setDevCode("");
+    setError("");
+    setNotice("");
+    setResendSeconds(0);
+  }
+
+  function startRecovery() {
+    switchAuthMode("code");
+    setRecovery(true);
   }
 
   function changeAccount() {
@@ -141,14 +169,14 @@ export function AccountAccess({ initialOrderNumber = "" }) {
     <section className="account-access">
       <div className="account-access__intro">
         <p className="eyebrow">Minha conta</p>
-        <h1>Acompanhe cada etapa, da medida à entrega.</h1>
+        <h1>Acompanhe seus pedidos, da medida à entrega.</h1>
         <p className="lead">
-          Consulte pedidos, pagamentos, especificações técnicas e prazos usando os dados enviados na compra.
+          Veja o andamento dos seus pedidos, os pagamentos e as medidas que você já comprou.
         </p>
         <ul className="account-access__benefits">
-          <li><strong>Pedidos reunidos</strong><span>Histórico vinculado ao mesmo e-mail.</span></li>
-          <li><strong>Pagamento claro</strong><span>Valor, situação e próxima ação.</span></li>
-          <li><strong>Recompra técnica</strong><span>SKU, medidas, cor e quantidade preservados.</span></li>
+          <li><strong>Todos os pedidos juntos</strong><span>Tudo o que foi comprado com o mesmo e-mail.</span></li>
+          <li><strong>Pagamento e entrega</strong><span>Situação de cada pedido e o que falta fazer.</span></li>
+          <li><strong>Fácil pedir de novo</strong><span>Medidas, cor e quantidade ficam salvas para você não medir tudo outra vez.</span></li>
         </ul>
       </div>
 
@@ -160,14 +188,14 @@ export function AccountAccess({ initialOrderNumber = "" }) {
               <i aria-hidden="true" />
               <span className={phase === "verify" ? "is-active" : ""}>2</span>
             </div>}
-          <h2>{authMode === "password" ? "Entre com sua senha" : phase === "verify" ? "Confira seu e-mail" : "Entre na sua conta"}</h2>
+          <h2>{authMode === "password" ? "Entre com sua senha" : phase === "verify" ? "Confira seu e-mail" : recovery ? "Recupere o acesso" : "Entre na sua conta"}</h2>
           <p>
             {authMode === "password"
               ? "Use o e-mail da compra e a senha criada na sua conta."
               : phase === "verify"
               ? <>Enviamos um código de 6 números para <strong>{maskEmail(email)}</strong>. Ele vale por 10 minutos.</>
               : recovery
-                ? "Informe o e-mail da sua conta para receber um código de recuperação."
+                ? "Informe o e-mail da sua conta. Enviamos um código para você entrar e, se quiser, criar uma nova senha."
                 : "Use o e-mail da compra e o número de qualquer pedido para receber um código de acesso."}
           </p>
         </div>
@@ -186,7 +214,7 @@ export function AccountAccess({ initialOrderNumber = "" }) {
                 autoCapitalize="none"
                 spellCheck="false"
                 required
-                placeholder="voce@empresa.com.br"
+                placeholder="seuemail@exemplo.com"
                 value={email}
                 aria-invalid={Boolean(error)}
                 onChange={(event) => {
@@ -195,13 +223,13 @@ export function AccountAccess({ initialOrderNumber = "" }) {
                 }}
               />
             </label>
-            <label className="field">
+            {!recovery && <label className="field">
               <span>Número do pedido</span>
               <input
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck="false"
-                required={!recovery}
+                required
                 placeholder="BF-260619-ABCD1234EFGH"
                 value={orderNumber}
                 aria-describedby="account-order-help"
@@ -212,7 +240,7 @@ export function AccountAccess({ initialOrderNumber = "" }) {
                 }}
               />
               <small id="account-order-help">Você encontra esse número no e-mail de confirmação do pedido.</small>
-            </label>
+            </label>}
           </div>
         ) : (
           <div className="account-login__verification">
@@ -245,12 +273,16 @@ export function AccountAccess({ initialOrderNumber = "" }) {
         <button className="button button-primary button-block" disabled={submitting || (phase === "verify" && code.length !== 6)}>
           {submitting
             ? authMode === "password" ? "Entrando..." : phase === "verify" ? "Entrando..." : "Enviando código..."
-            : authMode === "password" ? "Entrar com senha" : phase === "verify" ? "Entrar na minha conta" : "Continuar"}
+            : authMode === "password" ? "Entrar com senha" : phase === "verify" ? "Entrar na minha conta" : recovery ? "Enviar código" : "Continuar"}
         </button>
-        {phase === "request" && <button type="button" className="account-login__link" onClick={() => { setAuthMode(authMode === "code" ? "password" : "code"); setError(""); }}>
-          {authMode === "code" ? "Entrar com senha" : "Entrar com código"}
-        </button>}
-        {authMode === "password" && <button type="button" className="account-login__link" onClick={() => { setAuthMode("code"); setRecovery(true); setPhase("request"); setError(""); }}>Esqueci minha senha</button>}
+        {phase === "request" && (recovery ? (
+          <button type="button" className="account-login__link" onClick={() => switchAuthMode("password")}>Voltar para entrar com senha</button>
+        ) : (
+          <button type="button" className="account-login__link" onClick={() => switchAuthMode(authMode === "code" ? "password" : "code")}>
+            {authMode === "code" ? "Entrar com senha" : "Entrar com código por e-mail"}
+          </button>
+        ))}
+        {authMode === "password" && <button type="button" className="account-login__link" onClick={startRecovery}>Esqueci minha senha</button>}
         {phase === "verify" && (
           <div className="account-login__secondary-actions">
             <button
@@ -262,11 +294,11 @@ export function AccountAccess({ initialOrderNumber = "" }) {
               {resendSeconds > 0 ? `Reenviar em ${resendSeconds}s` : "Reenviar código"}
             </button>
             <button className="account-login__link" type="button" disabled={submitting} onClick={changeAccount}>
-              Trocar e-mail ou pedido
+              {recovery ? "Trocar e-mail" : "Trocar e-mail ou pedido"}
             </button>
           </div>
         )}
-        <p className="account-login__privacy">{authMode === "password" ? "Sua senha e sua sessão são protegidas. O acesso por código continua disponível." : "Sem senha. Sua sessão fica protegida neste dispositivo e pode ser encerrada a qualquer momento."}</p>
+        <p className="account-login__privacy">Sua sessão fica protegida neste aparelho e pode ser encerrada a qualquer momento.</p>
       </form>
     </section>
   );
@@ -521,8 +553,8 @@ export function AccountDashboard({ email, orders, demo = false, passwordAvailabl
           <section id="ajuda" className="account-section" aria-labelledby="help-title">
             <div className="account-section__heading"><div><p className="eyebrow">Suporte</p><h2 id="help-title">Ajuda e privacidade</h2><p>Escolha o canal de acordo com o assunto.</p></div></div>
             <div className="account-help">
-              <div><small>Pedidos</small><h3>Ajuda com uma compra</h3><p>Inclua o número do pedido para agilizar a análise.</p><a href={`mailto:${brand.email}?subject=Ajuda com pedido Baseforma`}>Enviar e-mail</a></div>
-              <div><small>Privacidade</small><h3>Seus dados pessoais</h3><p>Solicite acesso, correção ou exclusão de dados pelo canal oficial.</p><a href={`mailto:${brand.email}?subject=Privacidade e dados pessoais`}>{brand.email}</a></div>
+              <div><small>Pedidos</small><h3>Ajuda com uma compra</h3><p>Inclua o número do pedido para agilizar a análise.</p><a href={buildMailtoUrl(company.supportEmail, "Ajuda com pedido Baseforma")}>Enviar e-mail</a></div>
+              <div><small>Privacidade</small><h3>Seus dados pessoais</h3><p>Peça acesso, correção ou exclusão dos seus dados por e-mail. <Link href="/privacidade#seus-direitos">Ver seus direitos</Link>.</p><a href={buildMailtoUrl(company.supportEmail, "Privacidade e dados pessoais")}>{company.supportEmail}</a></div>
               <div><small>Informações</small><h3>Dúvidas frequentes</h3><p>Consulte compatibilidade, preço, prazo, material e acabamento.</p><Link href="/faq">Abrir FAQ</Link></div>
             </div>
           </section>
@@ -559,8 +591,8 @@ function OrderRow({ order, onPay }) {
               <div className="account-order__block-heading"><div><p className="eyebrow">Especificações</p><h3 id={`items-${order.id}`}>Itens do pedido</h3></div><small>{formatItemCount(order)}</small></div>
               {order.items.length > 0 ? <div className="order-items">{order.items.map((item) => (
                 <article key={item.id}>
-                  <div className="order-item__identity"><p>{item.categoryName}</p><h4>{item.formatName}</h4><code>{item.sku}</code></div>
-                  <dl>{visibleItemValues(item.values).map(([key, value]) => <div key={key}><dt>{formatKey(key)}</dt><dd>{formatSpecValue(key, value)}</dd></div>)}<div><dt>Cor</dt><dd>{item.color || "Não informada"}</dd></div><div><dt>Quantidade</dt><dd>{item.quantity}</dd></div></dl>
+                  <div className="order-item__identity"><h4>{getItemDisplayName(item)}</h4>{item.sku && <small className="order-item__code">Código da peça: {item.sku}</small>}</div>
+                  <dl>{visibleItemValues(item.values).map(([key, value]) => <div key={key}><dt>{getItemParameterLabel(item, key)}</dt><dd>{formatSpecValue(key, value)}</dd></div>)}<div><dt>Cor</dt><dd>{item.color || "Não informada"}</dd></div><div><dt>Quantidade</dt><dd>{item.quantity}</dd></div></dl>
                   <strong className="order-item__price">{formatCurrency(item.totalPriceBrl)}</strong>
                 </article>
               ))}</div> : <p className="account-note">As especificações deste projeto especial são acompanhadas pelo atendimento.</p>}
@@ -571,7 +603,7 @@ function OrderRow({ order, onPay }) {
             {payable && (order.boleto ? (
               <PendingBoleto boleto={order.boleto} onContinuePayment={() => onPay(order.id)} />
             ) : (
-              <div className="account-order__payment-action"><p className="eyebrow">Ação necessária</p><h3>Pagamento pendente</h3><p>Escolha cartão, Pix ou boleto entre as opções disponíveis no Mercado Pago. A produção aguarda a confirmação do pagamento.</p><button className="button button-primary" type="button" onClick={() => onPay(order.id)}>Pagar agora</button></div>
+              <div className="account-order__payment-action"><p className="eyebrow">Ação necessária</p><h3>Pagamento pendente</h3><p>Pague pelo Mercado Pago com Pix, cartão ou boleto. A produção começa assim que o pagamento for confirmado.</p><button className="button button-primary" type="button" onClick={() => onPay(order.id)}>Pagar agora</button></div>
             ))}
 
             <section className="account-order__block" aria-labelledby={`payment-${order.id}`}>
@@ -602,7 +634,7 @@ function OrderRow({ order, onPay }) {
             )}
 
             <div className="account-order__actions">
-              <a className="button button-secondary" href={`mailto:${brand.email}?subject=${encodeURIComponent(`Ajuda com pedido ${order.orderNumber}`)}`}>Pedir ajuda</a>
+              <a className="button button-secondary" href={buildMailtoUrl(company.supportEmail, `Ajuda com pedido ${order.orderNumber}`)}>Pedir ajuda</a>
             </div>
           </aside>
         </div>
@@ -634,7 +666,7 @@ function buildSteps(order) {
     { label: "Pedido recebido", done: true },
     { label: "Pagamento", done: paid },
     { label: "Produção", done: production },
-    { label: "Expedição", done: SHIPMENT_DONE.has(shipmentStatus) || order.status === ORDER_STATUS.SHIPPED }
+    { label: "Envio", done: SHIPMENT_DONE.has(shipmentStatus) || order.status === ORDER_STATUS.SHIPPED }
   ];
 }
 
@@ -672,7 +704,7 @@ function getClientOrderStatusLabel(order) {
 
   if (shipmentStatus === "delivered") return "Concluído";
   if (["packing", "ready_for_pickup", "shipped"].includes(shipmentStatus)) return "Enviando";
-  if (productionStatus === "blocked" || order.status === ORDER_STATUS.PAID_PENDING_REVIEW) return "Revisão técnica";
+  if (productionStatus === "blocked" || order.status === ORDER_STATUS.PAID_PENDING_REVIEW) return "Em conferência";
   if (productionStatus === "ready_to_ship") return "Produzido";
 
   return "Aguardando produção";
@@ -687,9 +719,39 @@ function firstName(value) {
   return String(value || "").trim().split(/\s+/)[0];
 }
 
-function formatKey(key) {
+// Rotulos legiveis das medidas: usa o rotulo do configurador do formato e, se o formato
+// tiver saido do catalogo, um nome em portugues para a chave.
+const PARAMETER_LABEL_FALLBACK = {
+  diametroBase: "Diâmetro externo do tubo",
+  diametro: "Diâmetro",
+  tamanhoBaseX: "Largura",
+  tamanhoBaseY: "Comprimento",
+  alturaBase: "Altura da base",
+  alturaPescoco: "Altura do encaixe",
+  paredeTubo: "Espessura da parede",
+  pescoco: "Pino de encaixe",
+  diametroPescoco: "Diâmetro do pino",
+  diametroParafuso: "Diâmetro do parafuso",
+  espessura: "Espessura",
+  comprimento: "Comprimento"
+};
+
+function getItemFormat(item) {
+  return getFormat(getCategoryBySlug(item.categorySlug), item.formatSlug);
+}
+
+function getItemDisplayName(item) {
+  return getItemFormat(item)?.summaryName || [item.categoryName, item.formatName].filter(Boolean).join(" · ");
+}
+
+function getItemParameterLabel(item, key) {
+  const label = getItemFormat(item)?.parameters.find((parameter) => parameter.key === key)?.label;
+  if (label) return label;
+  if (PARAMETER_LABEL_FALLBACK[key]) return PARAMETER_LABEL_FALLBACK[key];
   return key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase());
 }
+
+const measureFormatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 
 function visibleItemValues(values = {}) {
   return Object.entries(values).filter(([key]) => {
@@ -699,8 +761,9 @@ function visibleItemValues(values = {}) {
 }
 
 function formatSpecValue(key, value) {
-  if (key === "pescoco") return value ? "Sim" : "Não";
-  return `${value} mm`;
+  if (key === "pescoco" || typeof value === "boolean") return value ? "Sim" : "Não";
+  const number = Number(value);
+  return Number.isFinite(number) ? `${measureFormatter.format(number)} mm` : String(value);
 }
 
 function formatAddress(address) {

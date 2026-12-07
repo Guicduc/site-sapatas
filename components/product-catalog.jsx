@@ -8,37 +8,28 @@ import { ProductImageCarousel } from "@/components/product-image-carousel";
 import { formatCurrency } from "@/lib/format";
 import { getCategoryCardGallery, homeHeroImages } from "@/lib/product-visuals";
 
+// Selos de beneficio (informativos, nao clicaveis). So promessas que o site ja sustenta:
+// medida em mm no configurador, TPU, sem pedido minimo e producao em ate 7 dias uteis.
 const moodTerms = [
   {
     icon: "fit",
-    label: "Sob medida",
-    emphasis: "Customização total",
-    text: "pela medida do seu projeto"
+    emphasis: "Na medida do seu móvel",
+    text: "você informa em milímetros"
   },
   {
     icon: "shield",
-    label: "Uso real",
-    emphasis: "Material resistente",
-    text: "para uso interno e externo"
+    emphasis: "Não risca o piso",
+    text: "TPU flexível, tipo borracha"
   },
   {
     icon: "batch",
-    label: "Sem travas",
-    emphasis: "Sem pedido mínimo",
-    text: "com produção sob demanda"
+    emphasis: "A partir de 1 unidade",
+    text: "sem pedido mínimo"
   },
   {
-    icon: "cycle",
-    label: "Ciclo inteligente",
-    emphasis: "Material reciclável",
-    text: "com descarte mais consciente"
-  },
-  {
-    icon: "spark",
-    label: "Configuração",
-    question: "Configure seu produto",
-    cta: "abrir catálogo",
-    href: "/catalogo"
+    icon: "clock",
+    emphasis: "Preço na hora",
+    text: "produção em até 7 dias úteis"
   }
 ];
 
@@ -63,12 +54,10 @@ const moodIcons = {
       <path d="M17 16l2 2 3-4" />
     </>
   ),
-  cycle: (
+  clock: (
     <>
-      <path d="M8 8a6 6 0 0 1 9.8 2" />
-      <path d="M18 6v4h-4" />
-      <path d="M16 16a6 6 0 0 1-9.8-2" />
-      <path d="M6 18v-4h4" />
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4l3 2" />
     </>
   ),
   spark: (
@@ -125,9 +114,18 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
             <div className="shop-hero__copy">
               <h1>Ponteiras e sapatas sob medida para pés de móveis</h1>
               <p className="lead">
-                Ponteira interna para tubo redondo, metalon e tubo oblongo, e sapatas para pés de mesa,
-                cadeira, sofá e poltrona. Feitas em TPU pela medida real do seu móvel, a partir de 1 unidade.
+                Chega de ponteira que cai ou de cadeira riscando o piso. Ponteira interna para tubo
+                redondo, metalon e tubo oblongo e sapatas para pé de mesa, cadeira, sofá e poltrona, feitas
+                na medida do seu móvel em TPU flexível, a partir de 1 unidade.
               </p>
+              <div className="shop-hero__actions">
+                <a className="button button-primary" href="#products-heading">
+                  Ver modelos e preços
+                </a>
+                <Link className="button button-secondary" href="/medidas">
+                  Medidas populares
+                </Link>
+              </div>
             </div>
             <div className="shop-hero__media" aria-label="Imagens de produtos Baseforma">
               {homeHeroImages.map((image, index) =>
@@ -150,34 +148,20 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
             </div>
           </div>
 
-          <div className="brand-mood" aria-label="Pilares da identidade Baseforma">
-            {moodTerms.map((term, index) => (
-              <article key={term.label} className={term.cta ? "is-cta" : undefined}>
+          <ul className="brand-mood brand-mood--seals" aria-label="Por que comprar na Baseforma">
+            {moodTerms.map((term) => (
+              <li key={term.emphasis}>
                 <span className="brand-mood__icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" focusable="false">
                     {moodIcons[term.icon]}
                   </svg>
                 </span>
-                <div>
-                  <span className="brand-mood__label">
-                    {String(index + 1).padStart(2, "0")} / {term.label}
-                  </span>
-                  {term.question ? (
-                    <p>
-                      <strong>{term.question}</strong>{" "}
-                      <Link className="brand-mood__cta" href={term.href}>
-                        {term.cta}
-                      </Link>
-                    </p>
-                  ) : (
-                    <p>
-                      <strong>{term.emphasis}</strong> <span className="brand-mood__detail">{term.text}</span>
-                    </p>
-                  )}
-                </div>
-              </article>
+                <p>
+                  <strong>{term.emphasis}</strong> <span className="brand-mood__detail">{term.text}</span>
+                </p>
+              </li>
             ))}
-          </div>
+          </ul>
         </>
       )}
 
@@ -221,10 +205,17 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
                   <div className="meta-list">
                     <span>{category.primaryFixation}</span>
                   </div>
-                  {priceFromByCategory?.[category.slug] > 0 && (
+                  {priceFromByCategory?.[category.slug]?.priceBrl > 0 && (
                     <p className="category-card__price">
                       <span className="category-card__price-label">A partir de</span>{" "}
-                      <strong>{formatCurrency(priceFromByCategory[category.slug])}</strong> por unidade
+                      <strong>{formatCurrency(priceFromByCategory[category.slug].priceBrl)}</strong>{" "}
+                      <span className="category-card__price-unit">por unidade</span>
+                      {priceFromByCategory[category.slug].label ? (
+                        <span className="category-card__price-reference">
+                          {" "}
+                          ({priceFromByCategory[category.slug].label})
+                        </span>
+                      ) : null}
                     </p>
                   )}
                   <CategoryFamilyLinks category={category} />
@@ -279,15 +270,18 @@ function SpecialProjectCard() {
         </svg>
       </div>
       <div className="category-card__body">
-        <h2>Forma fora do catálogo?</h2>
-        <p>Conte o que precisa e desenvolvemos uma solução técnica para o seu projeto.</p>
+        <h2>Não achou o formato ou a medida?</h2>
+        <p>
+          Fazemos peças fora do catálogo, reposições que saíram de linha e lotes para marcenarias e
+          serralherias.
+        </p>
         <div className="meta-list">
-          <span>desenvolvimento sob medida</span>
-          <span>análise técnica / projeto exclusivo</span>
+          <span>peça sob consulta</span>
+          <span>lotes para fábricas e oficinas</span>
         </div>
       </div>
-      <Link className="button button-primary" href="/projeto-especial">
-        Entre em contato
+      <Link className="button button-secondary category-card__special-cta" href="/projeto-especial">
+        Pedir orçamento
       </Link>
     </article>
   );

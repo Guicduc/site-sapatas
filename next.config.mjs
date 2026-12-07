@@ -61,8 +61,14 @@ const nextConfig = {
         permanent: true
       },
       {
+        // /processo foi fundida em /como-funciona (secao sobre o TPU).
+        source: "/processo",
+        destination: "/como-funciona#material-tpu",
+        permanent: true
+      },
+      {
         source: "/processo.html",
-        destination: "/processo",
+        destination: "/como-funciona#material-tpu",
         permanent: true
       },
       {

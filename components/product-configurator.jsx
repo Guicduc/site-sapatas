@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 
 import { ParametricDrawing } from "@/components/parametric-drawing";
 import { useCart } from "@/components/cart-provider";
@@ -35,6 +35,30 @@ import {
   validateConfiguration
 } from "@/lib/client-configurator-data";
 
+// Tempo sem digitar ate a medida valer (preco e desenho atualizam sem precisar de Enter, que o
+// teclado numerico do iPhone nao tem). Erros esperam um pouco mais: "2" a caminho de "25" nao
+// deve piscar "fora da faixa".
+const COMMIT_DELAY_MS = 450;
+const ERROR_DELAY_MS = 1100;
+
+// Rotulos curtos do seletor de formato (glossario de produto). O `name` do formato segue
+// sendo o nome operacional gravado no pedido.
+const FORMAT_SELECTOR_LABELS = {
+  "ponteira-interna-tubo": {
+    redondo: "Tubo redondo",
+    quadrado: "Metalon / tubo quadrado",
+    oblongo: "Tubo oblongo"
+  },
+  "sapata-base-lisa": {
+    redonda: "Redonda",
+    quadrada: "Quadrada ou retangular"
+  },
+  "sapata-com-parafuso": {
+    redonda: "Redonda",
+    quadrada: "Quadrada ou retangular"
+  }
+};
+
 export function ProductConfigurator({ category, initialFormatSlug, initialValues }) {
   const router = useRouter();
   const firstFormat = getFormat(category, initialFormatSlug) || category.formats[0];
@@ -48,18 +72,26 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
   const [color, setColor] = useState(category.colors[0]);
   const [finish, setFinish] = useState(category.finishes[0] || "não se aplica");
   const [quantity, setQuantity] = useState(1);
+  const [quantityDraft, setQuantityDraft] = useState("1");
   const [added, setAdded] = useState(false);
-  const [invalidMeasurementKeys, setInvalidMeasurementKeys] = useState({});
+  // Erro visivel em cada campo de medida (texto digitado fora da faixa ou invalido).
+  const [inputErrors, setInputErrors] = useState({});
+  // Rascunho de cada campo ainda nao confirmado: lido de forma sincrona no clique de compra,
+  // para que um valor digitado e nao confirmado nunca seja ignorado nem trocado pelo anterior.
+  const draftsRef = useRef({});
   const [previewMode, setPreviewMode] = useState("drawing");
   const [activeVisualIndex, setActiveVisualIndex] = useState(0);
-  // No mobile, enquanto um campo de texto esta em edicao (teclado aberto), o desenho deixa de
-  // ficar fixo e a barra de compra se recolhe para nao cobrir o campo.
+  // No mobile, enquanto um campo de texto esta em edicao (teclado aberto), o desenho compacto
+  // some e a barra de compra se recolhe para nao cobrir o campo.
   const [isTyping, setIsTyping] = useState(false);
   const [measurementSystem, setMeasurementSystem] = useReducer(
     measurementSystemReducer,
     MEASUREMENT_SYSTEMS.METRIC
   );
   const fieldsRef = useRef({});
+  const previewRef = useRef(null);
+  const parameterPanelRef = useRef(null);
+  const showCompactDrawing = useCompactDrawingVisibility(previewRef, parameterPanelRef);
   const { addItem } = useCart();
 
   useEffect(() => {
@@ -69,8 +101,13 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
     setColor(category.colors[0]);
     setFinish(category.finishes[0] || "não se aplica");
     setAdded(false);
-    setInvalidMeasurementKeys({});
-  }, [category, formatSlug]);
+    setInputErrors({});
+    draftsRef.current = {};
+    // So o slug: o objeto da categoria pode ser recriado pelo servidor sem que nada mude, e
+    // recarregar aqui apagaria o que o cliente digitou (e deixaria o campo dizendo uma coisa e
+    // o carrinho recebendo outra).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [category.slug, formatSlug]);
 
   useEffect(() => {
     const viewedFormat = getFormat(category, formatSlug) || category.formats[0];
@@ -78,7 +115,6 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
     // ao trocar de formato prefillRef ja foi zerado): preco e SKU do evento sao os que a
     // pessoa ve, iguais aos da pagina de medida e do feed do Merchant Center.
     trackViewItem(buildConfiguratorViewItem(category, viewedFormat, prefillRef.current));
-    // category.slug (e nao o objeto): o refresh do RSC apos router.replace recria o objeto.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category.slug, formatSlug]);
 
@@ -88,17 +124,25 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
     [format, values, quantity]
   );
   const pricingAvailable = priceBreakdown.pricingAvailable !== false;
-  const hasInvalidMeasurementInput = Object.keys(invalidMeasurementKeys).length > 0;
-  const validForCart = issues.length === 0
-    && !hasInvalidMeasurementInput
-    && pricingAvailable;
+  const visibleParameters = format.parameters.filter((parameter) => {
+    return parameter.type !== "boolean" && (!parameter.dependsOn || values[parameter.dependsOn]);
+  });
+  const fieldErrors = visibleParameters
+    .filter((parameter) => inputErrors[parameter.key])
+    .map((parameter) => ({ key: parameter.key, label: parameter.label, message: inputErrors[parameter.key] }));
+  // O que impede a compra agora, para o botao dizer o que corrigir e levar ate o campo.
+  const problem = fieldErrors[0]
+    ? { key: fieldErrors[0].key, detail: `Corrija: ${fieldErrors[0].label}` }
+    : issues[0]
+      ? { key: visibleParameters[0]?.key, detail: issues[0] }
+      : null;
+  const validForCart = !problem && pricingAvailable;
   const unitPrice = priceBreakdown.unitPriceBrl;
   const totalPrice = priceBreakdown.totalPriceBrl;
   const leadTime = useMemo(
     () => calculateLeadTime(format, quantity, priceBreakdown.printMinutes),
     [format, quantity, priceBreakdown.printMinutes]
   );
-  const sku = useMemo(() => buildConfigurationSku(format, values, { color }), [format, values, color]);
   const headingDescription = getConfiguratorDescription(category);
   const hasColorChoices = category.colors.length > 1;
   const hasFinishChoices = category.finishes.length > 0;
@@ -124,17 +168,23 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
   }, [previewMode, visualImages.length]);
 
   function handleFormatChange(nextSlug) {
+    // Tocar no formato ja escolhido nao recarrega nada (antes refazia a pagina e apagava a
+    // validacao do campo em edicao).
+    if (nextSlug === format.slug) {
+      return;
+    }
+
     prefillRef.current = null;
     setFormatSlug(nextSlug);
-    // Mantem utm_* e cliques de anuncio na URL: trocar o formato nao pode apagar a origem
-    // da visita antes do aceite de cookies.
+    // Atualiza a URL sem nova requisicao ao servidor. Mantem utm_* e cliques de anuncio:
+    // trocar o formato nao pode apagar a origem da visita antes do aceite de cookies.
     const params = new URLSearchParams(window.location.search);
     params.set("formato", nextSlug);
     // As medidas pre-preenchidas eram do formato anterior.
     for (const parameter of format.parameters) {
       params.delete(parameter.key);
     }
-    router.replace(`/configurar/${category.slug}?${params.toString()}`, { scroll: false });
+    window.history.replaceState(null, "", `/configurar/${category.slug}?${params.toString()}`);
   }
 
   function handleValueChange(key, value) {
@@ -149,58 +199,140 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
           .filter((parameter) => parameter.dependsOn === key)
           .map((parameter) => parameter.key)
       );
-      setInvalidMeasurementKeys((current) => Object.fromEntries(
+      setInputErrors((current) => Object.fromEntries(
         Object.entries(current).filter(([parameterKey]) => !hiddenKeys.has(parameterKey))
       ));
+      for (const hiddenKey of hiddenKeys) {
+        delete draftsRef.current[hiddenKey];
+      }
     }
 
     setActiveKey(key);
     setAdded(false);
   }
 
-  function handleMeasurementValidityChange(key, isValid) {
-    setInvalidMeasurementKeys((current) => {
-      const isCurrentlyInvalid = Boolean(current[key]);
+  const handleDraftChange = useCallback((key, draft) => {
+    if (draft) {
+      draftsRef.current[key] = draft;
+    } else {
+      delete draftsRef.current[key];
+    }
+  }, []);
 
-      if (isCurrentlyInvalid === !isValid) {
+  const handleInputErrorChange = useCallback((key, message) => {
+    setInputErrors((current) => {
+      if ((current[key] || "") === (message || "")) {
         return current;
       }
 
       const next = { ...current };
-      if (isValid) {
-        delete next[key];
+      if (message) {
+        next[key] = message;
       } else {
-        next[key] = true;
+        delete next[key];
       }
 
       return next;
     });
-  }
+  }, []);
 
   function handleSelectParameter(key) {
     setActiveKey(key);
     fieldsRef.current[key]?.focus();
   }
 
-  function handleAddToCart() {
-    if (!validForCart) {
+  function focusField(key) {
+    const field = fieldsRef.current[key];
+
+    if (!field) {
       return;
     }
 
+    setActiveKey(key);
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
+
+  function handleQuantityDraft(rawValue) {
+    const digits = String(rawValue).replace(/\D/g, "").slice(0, 4);
+    setQuantityDraft(digits);
+
+    if (digits) {
+      setQuantity(clampCartQuantity(digits));
+    }
+  }
+
+  function commitQuantityDraft() {
+    const nextQuantity = quantityDraft ? clampCartQuantity(quantityDraft) : quantity;
+    setQuantity(nextQuantity);
+    setQuantityDraft(String(nextQuantity));
+    return nextQuantity;
+  }
+
+  function stepQuantity(offset) {
+    const nextQuantity = clampCartQuantity(Number(quantity) + offset);
+    setQuantity(nextQuantity);
+    setQuantityDraft(String(nextQuantity));
+  }
+
+  function handleAddToCart() {
+    // Campo ainda em edicao (comum no iPhone, sem Enter): sair dele confirma ou mostra o erro
+    // antes de qualquer decisao. O resultado chega pelo draftsRef de forma sincrona.
+    const activeElement = typeof document === "undefined" ? null : document.activeElement;
+    if (isTextEntry(activeElement) && activeElement.closest(".configurator-shell")) {
+      activeElement.blur();
+    }
+
+    const finalValues = { ...values };
+    let firstInvalidKey = "";
+
+    for (const parameter of format.parameters) {
+      if (parameter.type === "boolean" || (parameter.dependsOn && !finalValues[parameter.dependsOn])) {
+        continue;
+      }
+
+      const draft = draftsRef.current[parameter.key];
+      if (draft?.error || (!draft && inputErrors[parameter.key])) {
+        firstInvalidKey ||= parameter.key;
+      } else if (draft?.value) {
+        finalValues[parameter.key] = draft.value;
+      }
+    }
+
+    if (firstInvalidKey) {
+      focusField(firstInvalidKey);
+      return;
+    }
+
+    const finalIssues = validateConfiguration(format, finalValues);
+    if (finalIssues.length > 0) {
+      focusField(visibleParameters[0]?.key);
+      return;
+    }
+
+    const finalQuantity = commitQuantityDraft();
+    const finalPrice = calculateClientPricePreview(format, finalValues, finalQuantity);
+    if (finalPrice.pricingAvailable === false) {
+      return;
+    }
+
+    const finalSku = buildConfigurationSku(format, finalValues, { color });
     addItem({
       categorySlug: category.slug,
       categoryName: category.name,
       formatSlug: format.slug,
       formatName: format.name,
-      sku,
-      values,
+      sku: finalSku,
+      values: finalValues,
+      // Contrato com o carrinho: as medidas seguem em mm; a unidade so muda a apresentacao.
+      measurementUnit: measurementSystem === MEASUREMENT_SYSTEMS.IMPERIAL ? "in" : "mm",
       color,
       finish,
-      quantity,
-      unitPriceBrl: unitPrice,
-      priceBrl: totalPrice,
-      priceBreakdown,
-      leadTimeDays: leadTime,
+      quantity: finalQuantity,
+      unitPriceBrl: finalPrice.unitPriceBrl,
+      priceBrl: finalPrice.totalPriceBrl,
+      priceBreakdown: finalPrice,
+      leadTimeDays: calculateLeadTime(format, finalQuantity, finalPrice.printMinutes),
       status: "valid"
     });
     trackAddToCart({
@@ -208,12 +340,21 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
       categoryName: category.name,
       formatSlug: format.slug,
       formatName: format.name,
-      sku,
-      quantity,
-      unitPriceBrl: unitPrice
+      sku: finalSku,
+      quantity: finalQuantity,
+      unitPriceBrl: finalPrice.unitPriceBrl
     });
     setAdded(true);
     router.push("/carrinho");
+  }
+
+  function handlePrimaryAction() {
+    if (problem) {
+      focusField(problem.key);
+      return;
+    }
+
+    handleAddToCart();
   }
 
   function handleFocusCapture(event) {
@@ -249,13 +390,13 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
                 </span>
               </>
             ) : (
-              <span className="configurator-price-line__note">Preço sob avaliação para esta configuração</span>
+              <span className="configurator-price-line__note">Preço sob consulta para estas medidas</span>
             )}
           </p>
           {format.familySlug && (
             <Link className="configurator-family-link" href={`/familias/${format.familySlug}`}>
-              Ver detalhes, medidas e perguntas frequentes
-              <span className="visually-hidden"> de {getSummaryProductName(format)}</span>
+              Como medir e dúvidas frequentes
+              <span className="visually-hidden"> sobre {getSummaryProductName(format)}</span>
             </Link>
           )}
         </div>
@@ -266,26 +407,31 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
 
       <div className="configurator-grid">
         <div className="configurator-main">
-          <FormatSelector
-            category={category}
-            selectedSlug={format.slug}
-            onChange={handleFormatChange}
-          />
+          {category.formats.length > 1 && (
+            <FormatSelector
+              category={category}
+              selectedSlug={format.slug}
+              onChange={handleFormatChange}
+            />
+          )}
           <div className="configurator-workbench">
             <ConfiguratorFields
               format={format}
               values={values}
               issues={issues}
-              hasInvalidInput={hasInvalidMeasurementInput}
+              fieldErrors={fieldErrors}
               activeKey={activeKey}
               fieldsRef={fieldsRef}
+              panelRef={parameterPanelRef}
               measurementSystem={measurementSystem}
               onMeasurementSystemChange={setMeasurementSystem}
               onChange={handleValueChange}
-              onInputValidityChange={handleMeasurementValidityChange}
+              onDraftChange={handleDraftChange}
+              onInputErrorChange={handleInputErrorChange}
               onFocus={setActiveKey}
             />
             <ParametricPreview
+              panelRef={previewRef}
               format={format}
               values={values}
               activeKey={activeKey}
@@ -298,12 +444,29 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
               onSelectParameter={handleSelectParameter}
             />
           </div>
+          {/* Mobile: desenho reduzido fixo no topo enquanto a pessoa percorre as medidas. Fica
+              depois do desenho principal no DOM para que os marcadores do SVG venham dele. */}
+          <div
+            className={`compact-drawing${showCompactDrawing && !isTyping ? " is-visible" : ""}`}
+            aria-hidden="true"
+          >
+            <ParametricDrawing
+              format={format}
+              values={values}
+              activeKey={activeKey}
+              measurementSystem={measurementSystem}
+              onSelectParameter={handleSelectParameter}
+              variant="compact"
+            />
+          </div>
         </div>
 
         <div className="configurator-order-slot">
           <aside className="configurator-side">
             <div className={`option-panel${!hasColorChoices && !hasFinishChoices ? " option-panel--compact" : ""}`}>
-            <p className="eyebrow">{hasColorChoices || hasFinishChoices ? "Escolhas" : "Pedido"}</p>
+            <h2 className="eyebrow configurator-section-title">
+              {hasColorChoices ? "Cor e quantidade" : hasFinishChoices ? "Acabamento e quantidade" : "Quantidade"}
+            </h2>
             {hasColorChoices ? (
               <ColorSelector colors={category.colors} value={color} onChange={setColor} />
             ) : (
@@ -324,35 +487,13 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
                 </select>
               </label>
             )}
-            <div className="field quantity-field">
-              <span>Quantidade</span>
-              <div className="quantity-stepper" role="group" aria-label="Quantidade">
-                <button
-                  type="button"
-                  aria-label="Diminuir quantidade"
-                  onClick={() => setQuantity((current) => clampCartQuantity(Number(current) - 1))}
-                >
-                  −
-                </button>
-                <input
-                  type="number"
-                  min="1"
-                  max={MAX_CART_ITEM_QUANTITY}
-                  step="1"
-                  inputMode="numeric"
-                  value={quantity}
-                  onChange={(event) => setQuantity(clampCartQuantity(event.target.value))}
-                  aria-label="Quantidade"
-                />
-                <button
-                  type="button"
-                  aria-label="Aumentar quantidade"
-                  onClick={() => setQuantity((current) => clampCartQuantity(Number(current) + 1))}
-                >
-                  +
-                </button>
-              </div>
-            </div>
+            <QuantityField
+              quantity={quantity}
+              draft={quantityDraft}
+              onDraftChange={handleQuantityDraft}
+              onCommit={commitQuantityDraft}
+              onStep={stepQuantity}
+            />
             </div>
 
             <ConfigurationSummary
@@ -361,9 +502,10 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
               totalPrice={totalPrice}
               priceBreakdown={priceBreakdown}
               leadTime={leadTime}
-              validForCart={validForCart}
+              problem={problem}
+              hasIssues={issues.length > 0}
               added={added}
-              onAddToCart={handleAddToCart}
+              onPrimaryAction={handlePrimaryAction}
             />
           </aside>
         </div>
@@ -374,9 +516,9 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
         unitPrice={unitPrice}
         totalPrice={totalPrice}
         pricingAvailable={pricingAvailable}
-        validForCart={validForCart}
-        hasIssues={issues.length > 0 || hasInvalidMeasurementInput}
-        onAddToCart={handleAddToCart}
+        hasIssues={issues.length > 0}
+        problem={problem}
+        onPrimaryAction={handlePrimaryAction}
       />
 
       {relatedCategories.length > 0 && (
@@ -390,6 +532,102 @@ function isTextEntry(element) {
   return Boolean(element?.matches?.("input:not([type='checkbox']):not([type='radio']), select, textarea"));
 }
 
+function prefersReducedMotion() {
+  return typeof window !== "undefined"
+    && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
+// O desenho compacto aparece quando o desenho principal ja saiu da tela e ainda ha campos de
+// medida visiveis abaixo dele. Fica position: fixed (fora do fluxo), entao mostrar ou esconder
+// nao desloca a pagina embaixo do dedo da pessoa.
+function useCompactDrawingVisibility(previewRef, parameterPanelRef) {
+  const [previewHidden, setPreviewHidden] = useState(false);
+  const [fieldsInView, setFieldsInView] = useState(false);
+
+  useEffect(() => {
+    const preview = previewRef.current;
+    const panel = parameterPanelRef.current;
+
+    if (!preview || !panel || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+
+    const previewObserver = new IntersectionObserver(
+      ([entry]) => setPreviewHidden(entry.intersectionRatio < 0.3),
+      { rootMargin: "-60px 0px 0px 0px", threshold: [0, 0.3, 0.6, 1] }
+    );
+    // Topo descontado: cabecalho + o proprio desenho compacto; base: barra de compra.
+    const panelObserver = new IntersectionObserver(
+      ([entry]) => setFieldsInView(entry.isIntersecting),
+      { rootMargin: "-220px 0px -90px 0px", threshold: 0 }
+    );
+
+    previewObserver.observe(preview);
+    panelObserver.observe(panel);
+
+    return () => {
+      previewObserver.disconnect();
+      panelObserver.disconnect();
+    };
+  }, [previewRef, parameterPanelRef]);
+
+  return previewHidden && fieldsInView;
+}
+
+function QuantityField({ quantity, draft, onDraftChange, onCommit, onStep }) {
+  const inputId = useId();
+  const atMax = quantity >= MAX_CART_ITEM_QUANTITY;
+
+  return (
+    <div className="field quantity-field">
+      <label htmlFor={inputId}>Quantidade</label>
+      <div className="quantity-stepper" role="group" aria-label="Quantidade">
+        <button
+          type="button"
+          className="quantity-stepper__button"
+          aria-label="Diminuir quantidade"
+          disabled={quantity <= 1}
+          onClick={() => onStep(-1)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+        </button>
+        <input
+          id={inputId}
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          autoComplete="off"
+          enterKeyHint="done"
+          value={draft}
+          onChange={(event) => onDraftChange(event.target.value)}
+          onBlur={onCommit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              event.currentTarget.blur();
+            }
+          }}
+          aria-describedby={atMax ? `${inputId}-max` : undefined}
+        />
+        <button
+          type="button"
+          className="quantity-stepper__button"
+          aria-label="Aumentar quantidade"
+          disabled={atMax}
+          onClick={() => onStep(1)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
+        </button>
+      </div>
+      {atMax && (
+        <small className="quantity-field__note" id={`${inputId}-max`}>
+          Até {MAX_CART_ITEM_QUANTITY} unidades por item. Para mais, adicione outro item ou fale com a gente.
+        </small>
+      )}
+    </div>
+  );
+}
+
 // Barra fixa de compra no mobile: total, quantidade e CTA sempre ao alcance enquanto a pessoa
 // edita medidas. Fica oculta acima de 760px, onde o resumo ja aparece junto da configuracao.
 function MobileBuyBar({
@@ -397,33 +635,58 @@ function MobileBuyBar({
   unitPrice,
   totalPrice,
   pricingAvailable,
-  validForCart,
   hasIssues,
-  onAddToCart
+  problem,
+  onPrimaryAction
 }) {
   let detail = `${quantity} un. × ${formatCurrency(unitPrice)}`;
 
-  if (!pricingAvailable) {
-    detail = "Configuração sob avaliação";
-  } else if (hasIssues) {
-    detail = "Revise as medidas";
+  if (problem) {
+    detail = problem.detail;
+  } else if (!pricingAvailable) {
+    detail = "Estas medidas precisam de orçamento";
   }
 
   return (
     <div className="mobile-buy-bar" role="region" aria-label="Resumo da compra">
       <div className="mobile-buy-bar__price">
-        <strong>{pricingAvailable ? formatCurrency(totalPrice) : "Sob avaliação"}</strong>
-        <span className={hasIssues ? "has-issues" : undefined}>{detail}</span>
+        <strong>{pricingAvailable ? formatCurrency(totalPrice) : "Sob consulta"}</strong>
+        <span className={problem ? "has-issues" : undefined} aria-live="polite">{detail}</span>
       </div>
-      <button
-        className="button button-primary"
-        type="button"
-        disabled={!validForCart}
-        onClick={onAddToCart}
-      >
-        Adicionar ao carrinho
-      </button>
+      <PrimaryAction
+        problem={problem}
+        pricingAvailable={pricingAvailable}
+        onPrimaryAction={onPrimaryAction}
+      />
     </div>
+  );
+}
+
+// Botao principal compartilhado pela barra mobile e pelo resumo do desktop. Com medida a
+// corrigir ele diz isso e leva ate o campo; sem preco automatico vira pedido de orcamento.
+function PrimaryAction({ problem, pricingAvailable, onPrimaryAction, block = false }) {
+  const blockClass = block ? " button-block summary-panel__cta" : "";
+
+  if (problem) {
+    return (
+      <button className={`button button-primary is-fix${blockClass}`} type="button" onClick={onPrimaryAction}>
+        Corrigir medida
+      </button>
+    );
+  }
+
+  if (!pricingAvailable) {
+    return (
+      <Link className={`button button-primary${blockClass}`} href="/projeto-especial">
+        Pedir orçamento
+      </Link>
+    );
+  }
+
+  return (
+    <button className={`button button-primary${blockClass}`} type="button" onClick={onPrimaryAction}>
+      Adicionar ao carrinho
+    </button>
   );
 }
 
@@ -431,7 +694,7 @@ function RelatedProducts({ categories }) {
   return (
     <section className="configurator-related" aria-labelledby="configurator-related-title">
       <div className="configurator-related__heading">
-        <h2 id="configurator-related-title" className="eyebrow">Produtos semelhantes</h2>
+        <h2 id="configurator-related-title" className="eyebrow configurator-section-title">Produtos semelhantes</h2>
       </div>
       <div className="configurator-related__grid">
         {categories.map((item) => (
@@ -540,6 +803,7 @@ function ColorSelector({ colors, value, onChange }) {
 }
 
 function ParametricPreview({
+  panelRef,
   format,
   values,
   activeKey,
@@ -556,10 +820,10 @@ function ParametricPreview({
   const shouldShowImage = previewMode === "image" && hasVisualImages;
 
   return (
-    <div className="preview-panel">
+    <div className="preview-panel" ref={panelRef}>
       <div className="preview-panel__toolbar">
         <div>
-          <p className="eyebrow">{shouldShowImage ? "Produto final" : "Desenho técnico"}</p>
+          <h2 className="eyebrow configurator-section-title">{shouldShowImage ? "Fotos do produto" : "Desenho da sua peça"}</h2>
           <strong>{format.name}</strong>
         </div>
         <div className="preview-toggle" role="group" aria-label="Visualização do produto">
@@ -578,7 +842,7 @@ function ParametricPreview({
             disabled={!hasVisualImages}
             onClick={() => onPreviewModeChange("image")}
           >
-            Imagens
+            Fotos
           </button>
         </div>
       </div>
@@ -655,6 +919,10 @@ function ProductVisualPreview({ images, activeImage, activeIndex, onChange }) {
 }
 
 function FormatSelector({ category, selectedSlug, onChange }) {
+  const labels = FORMAT_SELECTOR_LABELS[category.slug] || {};
+  // A forma de fixacao so ajuda a escolher quando muda entre os formatos.
+  const showFixation = new Set(category.formats.map((format) => format.fixation)).size > 1;
+
   return (
     <div className="format-selector" role="group" aria-label="Formatos disponíveis">
       {category.formats.map((format) => (
@@ -666,8 +934,8 @@ function FormatSelector({ category, selectedSlug, onChange }) {
           onClick={() => onChange(format.slug)}
         >
           <span className="format-selector__copy">
-            <strong>{format.name}</strong>
-            <span>{format.fixation}</span>
+            <strong>{labels[format.slug] || format.name}</strong>
+            {showFixation && <span>{format.fixation}</span>}
           </span>
           <FormatIcon type={format.drawingType} />
         </button>
@@ -750,16 +1018,19 @@ function ConfiguratorFields({
   format,
   values,
   issues,
-  hasInvalidInput,
+  fieldErrors,
   activeKey,
   fieldsRef,
+  panelRef,
   measurementSystem,
   onMeasurementSystemChange,
   onChange,
-  onInputValidityChange,
+  onDraftChange,
+  onInputErrorChange,
   onFocus
 }) {
   const measurementUnitLabelId = useId();
+  const hasProblems = fieldErrors.length > 0 || issues.length > 0;
 
   function handleRangePointer(event, parameter) {
     if (event.type === "pointermove" && event.buttons !== 1) {
@@ -807,11 +1078,11 @@ function ConfiguratorFields({
   }
 
   return (
-    <div className="parameter-panel">
+    <div className="parameter-panel" ref={panelRef}>
       <div className="parameter-panel__heading">
         <div>
-          <p className="eyebrow">Medidas</p>
-          <h2>{format.name}</h2>
+          <h2 className="eyebrow configurator-section-title">Medidas</h2>
+          <p className="parameter-panel__format">{format.name}</p>
         </div>
         <div className="measurement-unit-control">
           <span id={measurementUnitLabelId}>Unidade</span>
@@ -853,7 +1124,7 @@ function ConfiguratorFields({
               <span className="parameter-label">{parameter.label}</span>
               {parameter.type === "number" && (
                 <small>
-                  Min {displayRange.min} / max {displayRange.max} {displayRange.unit}
+                  Mín. {displayRange.min} · máx. {displayRange.max} {displayRange.unit}
                 </small>
               )}
             </span>
@@ -905,7 +1176,8 @@ function ConfiguratorFields({
                 fieldsRef.current[parameter.key] = element;
               }}
               onChange={(nextValue) => onChange(parameter.key, nextValue)}
-              onValidityChange={(isValid) => onInputValidityChange(parameter.key, isValid)}
+              onDraftChange={(draft) => onDraftChange(parameter.key, draft)}
+              onErrorChange={(message) => onInputErrorChange(parameter.key, message)}
               onFocus={() => onFocus(parameter.key)}
             />
           </div>
@@ -913,15 +1185,22 @@ function ConfiguratorFields({
         </label>
       );
       })}
-      <div className={`validation-note${issues.length > 0 || hasInvalidInput ? " has-issues" : ""}`}>
-        {issues.length > 0
-          ? issues.map((issue) => <span key={issue}>{issue}</span>)
-          : hasInvalidInput
-            ? <span>Confirme ou revise a medida em edição.</span>
-            : <span>Medidas dentro dos limites.</span>}
+      <div className={`validation-note${hasProblems ? " has-issues" : ""}`} role="status">
+        {fieldErrors.length > 0
+          ? fieldErrors.map((error) => (
+            <span key={error.key}>{error.label}: {lowerFirst(error.message)}</span>
+          ))
+          : issues.length > 0
+            ? issues.map((issue) => <span key={issue}>{issue}</span>)
+            : <span>Tudo certo com as medidas.</span>}
       </div>
     </div>
   );
+}
+
+function lowerFirst(text) {
+  const value = String(text || "");
+  return value.charAt(0).toLowerCase() + value.slice(1);
 }
 
 function MeasurementInput({
@@ -931,7 +1210,8 @@ function MeasurementInput({
   disabled,
   inputRef,
   onChange,
-  onValidityChange,
+  onDraftChange,
+  onErrorChange,
   onFocus
 }) {
   const validationMessageId = useId();
@@ -941,12 +1221,14 @@ function MeasurementInput({
     measurementSystem
   ));
   const [inputError, setInputError] = useState("");
-  const [inputPending, setInputPending] = useState(false);
   const lastCommittedValueRef = useRef(null);
   const lastValidValueRef = useRef(String(value ?? parameter.defaultValue ?? parameter.min));
   const previousMeasurementSystemRef = useRef(measurementSystem);
   const skipNextBlurRef = useRef(false);
+  const timerRef = useRef(null);
   const displayRange = getDisplayRange(parameter, measurementSystem);
+
+  useEffect(() => () => clearTimeout(timerRef.current), []);
 
   useEffect(() => {
     const measurementSystemChanged = previousMeasurementSystemRef.current !== measurementSystem;
@@ -954,14 +1236,14 @@ function MeasurementInput({
       && lastCommittedValueRef.current === String(value ?? "");
 
     if (!valueCameFromThisInput) {
+      clearTimeout(timerRef.current);
       setDraftValue(formatMeasurementValue(
         value ?? parameter.defaultValue ?? parameter.min,
         parameter.unit,
         measurementSystem
       ));
-      setInputError("");
-      setInputPending(false);
-      onValidityChange(true);
+      showError("");
+      onDraftChange(null);
 
       if (String(value ?? "") !== "") {
         lastValidValueRef.current = String(value);
@@ -970,65 +1252,77 @@ function MeasurementInput({
 
     lastCommittedValueRef.current = null;
     previousMeasurementSystemRef.current = measurementSystem;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [measurementSystem, value]);
 
-  function invalidateValue(message) {
+  function showError(message) {
     setInputError(message);
-    setInputPending(false);
-    onValidityChange(false);
+    onErrorChange(message);
+  }
+
+  function evaluate(rawValue) {
+    if (String(rawValue).trim() === "") {
+      return { value: "", error: "Informe a medida." };
+    }
+
+    return parseMeasurementInput(rawValue, parameter, measurementSystem);
+  }
+
+  function applyValue(nextValue, rawValue = nextValue) {
+    lastValidValueRef.current = nextValue;
+    // Continua registrado ate o estado do configurador receber o valor: um clique de compra
+    // no mesmo instante usa esta medida, e nao a anterior.
+    onDraftChange({ raw: rawValue, value: nextValue, error: "" });
+
+    if (nextValue && String(value ?? "") !== nextValue) {
+      lastCommittedValueRef.current = nextValue;
+      onChange(nextValue);
+    }
   }
 
   function updateDraftValue(rawValue) {
     setDraftValue(rawValue);
-    const result = parseMeasurementInput(rawValue, parameter, measurementSystem);
+    clearTimeout(timerRef.current);
+    const result = evaluate(rawValue);
+    onDraftChange({ raw: rawValue, value: result.value, error: result.error });
 
-    if (result.error) {
-      invalidateValue(String(rawValue).trim() === "" ? "Informe a medida." : result.error);
+    if (!result.error) {
+      // Valor valido: some o erro na hora e a medida vale assim que a pessoa para de digitar.
+      showError("");
+      timerRef.current = setTimeout(() => applyValue(result.value, rawValue), COMMIT_DELAY_MS);
       return;
     }
 
-    setInputError("");
-    setInputPending(true);
-    onValidityChange(false);
+    if (String(rawValue).trim() !== "") {
+      timerRef.current = setTimeout(() => showError(result.error), ERROR_DELAY_MS);
+    }
   }
 
   function commitValue(rawValue) {
-    if (!inputPending) {
-      return;
-    }
-
-    if (String(rawValue).trim() === "") {
-      invalidateValue("Informe a medida.");
-      return;
-    }
-
-    const result = parseMeasurementInput(rawValue, parameter, measurementSystem);
+    clearTimeout(timerRef.current);
+    const result = evaluate(rawValue);
 
     if (result.error) {
-      invalidateValue(result.error);
+      onDraftChange({ raw: rawValue, value: "", error: result.error });
+      showError(result.error);
       return;
     }
 
-    setInputError("");
-    setInputPending(false);
+    showError("");
     setDraftValue(formatMeasurementValue(result.value, parameter.unit, measurementSystem));
-    onValidityChange(true);
-    lastValidValueRef.current = result.value;
-
-    if (result.value && String(value ?? "") !== result.value) {
-      lastCommittedValueRef.current = result.value;
-      onChange(result.value);
-    }
+    applyValue(result.value);
   }
 
   return (
     <div className="measurement-input">
-      <div className={`measurement-input__control${inputError ? " has-error" : ""}${inputPending ? " is-pending" : ""}`}>
+      <div className={`measurement-input__control${inputError ? " has-error" : ""}`}>
         <input
           className="parameter-value"
           ref={inputRef}
           type="text"
           inputMode={measurementSystem === MEASUREMENT_SYSTEMS.IMPERIAL ? "text" : "decimal"}
+          enterKeyHint="done"
+          autoComplete="off"
           value={draftValue}
           disabled={disabled}
           onChange={(event) => updateDraftValue(event.target.value)}
@@ -1046,43 +1340,33 @@ function MeasurementInput({
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
+              event.preventDefault();
               event.currentTarget.blur();
             }
 
             if (event.key === "Escape") {
               const restoredValue = lastValidValueRef.current;
+              clearTimeout(timerRef.current);
               skipNextBlurRef.current = true;
               setDraftValue(formatMeasurementValue(
                 restoredValue,
                 parameter.unit,
                 measurementSystem
               ));
-              setInputError("");
-              setInputPending(false);
-              onValidityChange(true);
-
-              if (String(value ?? "") !== restoredValue) {
-                lastCommittedValueRef.current = restoredValue;
-                onChange(restoredValue);
-              }
-
+              showError("");
+              applyValue(restoredValue);
               event.currentTarget.blur();
             }
           }}
           aria-label={`${parameter.label} em ${displayRange.unit}`}
           aria-invalid={inputError ? "true" : undefined}
-          aria-describedby={inputError || inputPending ? validationMessageId : undefined}
+          aria-describedby={inputError ? validationMessageId : undefined}
         />
         <span aria-hidden="true">{displayRange.unit}</span>
       </div>
       {inputError && (
         <small className="measurement-input__error" id={validationMessageId} role="alert">
           {inputError}
-        </small>
-      )}
-      {inputPending && (
-        <small className="measurement-input__hint" id={validationMessageId}>
-          Confirme com Enter ou saindo do campo.
         </small>
       )}
     </div>
@@ -1117,26 +1401,29 @@ function ConfigurationSummary({
   totalPrice,
   priceBreakdown,
   leadTime,
-  validForCart,
+  problem,
+  hasIssues,
   added,
-  onAddToCart
+  onPrimaryAction
 }) {
   const pricingAvailable = priceBreakdown.pricingAvailable !== false;
+  // Sem preco por causa de uma medida a corrigir, o aviso ja aparece junto das medidas.
+  const needsQuote = !pricingAvailable && !hasIssues;
 
   return (
     <div className="summary-panel">
       <div className="summary-heading">
         <p className="eyebrow">Resumo</p>
-        <h2>{format.status === "review" ? "Sob avaliação" : format.name}</h2>
+        <h2>{format.name}</h2>
       </div>
       <div className="summary-stats">
         <article>
           <strong>Preço unitário</strong>
-          <span>{pricingAvailable ? formatCurrency(unitPrice) : "Sob avaliação"}</span>
+          <span>{pricingAvailable ? formatCurrency(unitPrice) : "Sob consulta"}</span>
         </article>
         <article className="summary-total">
           <strong>Total</strong>
-          <span>{pricingAvailable ? formatCurrency(totalPrice) : "Sob avaliação"}</span>
+          <span>{pricingAvailable ? formatCurrency(totalPrice) : "Sob consulta"}</span>
         </article>
       </div>
       {pricingAvailable && (
@@ -1145,17 +1432,23 @@ function ConfigurationSummary({
           O prazo do frete é somado no carrinho.
         </p>
       )}
-      {!pricingAvailable && (
+      {needsQuote && (
         <div className="validation-note has-issues">
           <span>{priceBreakdown.pricingUnavailableReason}</span>
           <span>
-            Envie a configuração como <Link href="/projeto-especial">projeto especial</Link> para avaliação técnica.
+            Envie as medidas como <Link href="/projeto-especial">projeto especial</Link> para receber um orçamento.
           </span>
         </div>
       )}
-      <button className="button button-primary button-block summary-panel__cta" type="button" disabled={!validForCart} onClick={onAddToCart}>
-        Adicionar ao carrinho
-      </button>
+      {problem && (
+        <p className="summary-problem" aria-live="polite">{problem.detail}</p>
+      )}
+      <PrimaryAction
+        problem={problem}
+        pricingAvailable={pricingAvailable}
+        onPrimaryAction={onPrimaryAction}
+        block
+      />
       {added && (
         <Link className="button button-secondary button-block" href="/carrinho">
           Ver carrinho

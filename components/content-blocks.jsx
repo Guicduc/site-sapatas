@@ -69,6 +69,12 @@ export function ContentSection({ section, idPrefix = "", headingLevel = "h2" }) 
         <Heading id={headingId}>{section.title}</Heading>
       </div>
       <div className="legal-copy">
+        {/* intro: texto que apresenta a lista ou a tabela (vem antes delas). */}
+        {(section.intro || []).map((paragraph, index) => (
+          <p key={`intro-${index}`}>
+            <RichText value={paragraph} />
+          </p>
+        ))}
         {section.list ? (
           <ListTag>
             {section.list.map((item, index) => (

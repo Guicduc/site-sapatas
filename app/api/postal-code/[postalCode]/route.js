@@ -13,7 +13,7 @@ export async function GET(_request, context) {
       return NextResponse.json(
         {
           error: "postal_code_not_found",
-          message: "CEP nao encontrado."
+          message: "CEP não encontrado."
         },
         { status: 404 }
       );
@@ -24,7 +24,7 @@ export async function GET(_request, context) {
     return NextResponse.json(
       {
         error: error.code || "postal_code_lookup_failed",
-        message: error.message || "Nao foi possivel consultar o CEP."
+        message: error.message || "Não foi possível consultar o CEP."
       },
       { status: error.status || 500 }
     );

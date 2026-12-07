@@ -1,6 +1,10 @@
+import Link from "next/link";
+
 import { CookiePreferencesButton } from "@/components/cookie-preferences-button";
+import { LegalSupplierIdentity } from "@/components/legal-supplier-identity";
 import { ADS_COOKIE_DURATION_LABEL, getConfiguredAdsTags } from "@/lib/ads-config";
-import { brand } from "@/lib/site-data";
+import { buildMailtoUrl } from "@/lib/format";
+import { company } from "@/lib/site-data";
 import {
   ANALYTICS_COOKIE_DURATION_LABEL,
   getAnalyticsCookieNames,
@@ -11,9 +15,89 @@ import { buildPageMetadata } from "@/lib/page-metadata";
 export const metadata = buildPageMetadata({
   title: "Privacidade e cookies",
   description:
-    "Tecnologias de armazenamento usadas pela Baseforma e como revisar suas preferências.",
+    "Quais dados pessoais a Baseforma usa para vender e entregar seu pedido, com quem compartilha, seus direitos pela LGPD e os cookies do site.",
   path: "/privacidade"
 });
+
+// Secao de dados pessoais (LGPD) adicionada em 2026-12: precisa de revisao juridica do dono.
+const lastUpdated = "7 de dezembro de 2026";
+
+const personalData = [
+  {
+    data: "Nome, e-mail e telefone",
+    purpose:
+      "Criar o pedido, enviar os e-mails de andamento (pedido, pagamento, envio), dar acesso à sua conta e responder ao atendimento."
+  },
+  {
+    data: "CPF ou CNPJ",
+    purpose: "Emitir a nota fiscal eletrônica, que exige o documento de quem compra."
+  },
+  {
+    data: "Endereço de entrega",
+    purpose: "Calcular o frete, emitir a nota fiscal e entregar o pedido."
+  },
+  {
+    data: "Itens, medidas, valores e situação do pagamento",
+    purpose:
+      "Produzir as peças, acompanhar o pedido, mostrar o histórico na sua conta e permitir repetir a compra."
+  },
+  {
+    data: "Carrinho não finalizado",
+    purpose:
+      "Se você preenche seus dados no carrinho e não conclui a compra, guardamos o carrinho e o contato digitado por até 90 dias, para você retomar a compra depois."
+  },
+  {
+    data: "Mensagens de atendimento e de projeto especial",
+    purpose: "Responder dúvidas, trocas, devoluções e pedidos de orçamento enviados por e-mail."
+  }
+];
+
+const legalBases = [
+  "execução do contrato de compra e dos procedimentos antes dele (pedido, pagamento, produção e entrega);",
+  "cumprimento de obrigação legal, como a emissão e a guarda de documentos fiscais e as regras do Código de Defesa do Consumidor;",
+  "legítimo interesse, para a segurança do site e a medição das nossas campanhas (origem da visita, descrita abaixo);",
+  "consentimento, para os cookies opcionais de medição e de publicidade, que você pode revogar a qualquer momento."
+];
+
+const sharedWith = [
+  {
+    name: "Mercado Pago",
+    detail: "processa o pagamento. Os dados do cartão ficam com o Mercado Pago; a Baseforma não os recebe."
+  },
+  {
+    name: "Melhor Envio, Correios e transportadoras",
+    detail: "recebem o endereço, o nome e o contato necessários para cotar o frete e entregar."
+  },
+  {
+    name: "Emissor de nota fiscal e Secretaria da Fazenda",
+    detail:
+      "recebem nome, CPF/CNPJ, endereço e itens para emitir a NF-e. Hoje a nota é emitida pela nossa equipe no emissor fiscal."
+  },
+  {
+    name: "Hospedagem, banco de dados e envio de e-mails",
+    detail:
+      "Vercel (hospedagem do site), Neon (banco de dados) e Resend (envio dos e-mails do pedido) guardam ou transmitem os dados em nosso nome."
+  },
+  {
+    name: "Google e Meta",
+    detail:
+      "só com o seu aceite nos cookies opcionais, e sem nome, e-mail, documento, telefone ou endereço (detalhes nas seções de medição e publicidade)."
+  },
+  {
+    name: "Autoridades",
+    detail: "quando a lei exigir ou por ordem judicial."
+  }
+];
+
+const rights = [
+  "confirmar se tratamos seus dados e acessar uma cópia;",
+  "corrigir dados incompletos, inexatos ou desatualizados;",
+  "pedir anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desacordo com a lei;",
+  "pedir a portabilidade dos dados a outro fornecedor;",
+  "saber com quem compartilhamos seus dados;",
+  "revogar o consentimento dado aos cookies opcionais e pedir a eliminação dos dados tratados com base nele;",
+  "apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD)."
+];
 
 const storageItems = [
   {
@@ -152,19 +236,159 @@ export default function PrivacyPage() {
     <div className="privacy-page">
       <section className="page-panel privacy-hero">
         <p className="eyebrow">Privacidade</p>
-        <h1>Cookies e tecnologias semelhantes</h1>
+        <h1>Privacidade, dados pessoais e cookies</h1>
         <p>
-          Esta página explica o que o site usa hoje, para qual função e por quanto tempo. Ela
-          descreve a implementação técnica atual e pode ser atualizada quando o site mudar.
+          Aqui explicamos quais dados pessoais usamos para vender e entregar seu pedido, com quem
+          eles são compartilhados, quais são seus direitos e quais cookies o site usa.
         </p>
-        <CookiePreferencesButton />
+        <p className="privacy-hero__updated">Atualizado em {lastUpdated}.</p>
+        <nav className="privacy-jump" aria-label="Nesta página">
+          <a href="#dados-pessoais">Dados pessoais</a>
+          <a href="#seus-direitos">Seus direitos</a>
+          <a href="#cookies">Cookies</a>
+        </nav>
+        <CookiePreferencesButton className="button button-secondary privacy-hero__cookies" />
+      </section>
+
+      <section
+        id="dados-pessoais"
+        className="page-panel privacy-section"
+        aria-labelledby="controller-title"
+      >
+        <div>
+          <p className="eyebrow">Dados pessoais</p>
+          <h2 id="controller-title">Quem cuida dos seus dados</h2>
+        </div>
+        <div className="privacy-copy">
+          <p>
+            A responsável pelos dados pessoais tratados neste site (controladora, nos termos da Lei
+            Geral de Proteção de Dados, Lei 13.709/2018) é:
+          </p>
+          <div className="privacy-identity">
+            <LegalSupplierIdentity />
+          </div>
+          <p>
+            Para qualquer assunto sobre seus dados, escreva para{" "}
+            <a href={buildMailtoUrl(company.supportEmail, "Privacidade e dados pessoais")}>
+              {company.supportEmail}
+            </a>
+            .
+          </p>
+        </div>
+      </section>
+
+      <section className="page-panel privacy-section" aria-labelledby="data-use-title">
+        <div>
+          <p className="eyebrow">Dados pessoais</p>
+          <h2 id="data-use-title">Quais dados usamos e para quê</h2>
+        </div>
+        <div className="privacy-copy">
+          <p>
+            Pedimos só o necessário para vender, entregar e atender.
+          </p>
+          <dl className="privacy-data-list">
+            {personalData.map((item) => (
+              <div key={item.data}>
+                <dt>{item.data}</dt>
+                <dd>{item.purpose}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>As bases legais para esse uso são:</p>
+          <ul className="privacy-list">
+            {legalBases.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="page-panel privacy-section" aria-labelledby="sharing-title">
+        <div>
+          <p className="eyebrow">Dados pessoais</p>
+          <h2 id="sharing-title">Com quem compartilhamos</h2>
+        </div>
+        <div className="privacy-copy">
+          <p>Os dados só vão para quem precisa deles para concluir a sua compra:</p>
+          <ul className="privacy-list">
+            {sharedWith.map((item) => (
+              <li key={item.name}>
+                <strong>{item.name}</strong>: {item.detail}
+              </li>
+            ))}
+          </ul>
+          <p>
+            Alguns desses serviços podem guardar dados fora do Brasil, seguindo as próprias
+            políticas de privacidade e as regras da LGPD para transferência internacional.
+          </p>
+        </div>
+      </section>
+
+      <section className="page-panel privacy-section" aria-labelledby="retention-title">
+        <div>
+          <p className="eyebrow">Dados pessoais</p>
+          <h2 id="retention-title">Por quanto tempo guardamos</h2>
+        </div>
+        <div className="privacy-copy">
+          <p>
+            Os dados do pedido e da nota fiscal ficam guardados pelo tempo exigido pela legislação
+            fiscal e de defesa do consumidor, e enquanto forem necessários para atender trocas,
+            garantia e dúvidas sobre a compra. Carrinhos não finalizados e sessões de acesso têm os
+            prazos indicados nesta página.
+          </p>
+        </div>
+      </section>
+
+      <section
+        id="seus-direitos"
+        className="page-panel privacy-section"
+        aria-labelledby="rights-title"
+      >
+        <div>
+          <p className="eyebrow">Seus direitos</p>
+          <h2 id="rights-title">O que você pode pedir</h2>
+        </div>
+        <div className="privacy-copy">
+          <p>Pela LGPD, você pode:</p>
+          <ul className="privacy-list">
+            {rights.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p>
+            Para fazer qualquer pedido, envie um e-mail para{" "}
+            <a href={buildMailtoUrl(company.supportEmail, "Privacidade e dados pessoais")}>
+              {company.supportEmail}
+            </a>{" "}
+            a partir do endereço usado na compra, dizendo o que você quer. Podemos pedir uma
+            confirmação para ter certeza de que é você. Alguns dados não podem ser apagados antes
+            do prazo legal, como os da nota fiscal; nesse caso, explicamos o motivo na resposta.
+          </p>
+          <p>
+            As condições da compra estão em <Link href="/termos">condições de venda</Link>.
+          </p>
+        </div>
+      </section>
+
+      <section id="cookies" className="page-panel privacy-section" aria-labelledby="cookies-title">
+        <div>
+          <p className="eyebrow">Cookies</p>
+          <h2 id="cookies-title">Cookies e tecnologias semelhantes</h2>
+        </div>
+        <div className="privacy-copy">
+          <p>
+            As próximas seções mostram o que o site guarda no seu navegador, para quê e por quanto
+            tempo. Os cookies necessários fazem o carrinho, a conta e o pedido funcionarem; os
+            opcionais só são usados se você permitir, em “Preferências de cookies”.
+          </p>
+        </div>
       </section>
 
       {adsItems.length > 0 && (
         <section className="page-panel privacy-section" aria-labelledby="ads-use-title">
           <div>
-            <p className="eyebrow">Estado atual</p>
-            <h2 id="ads-use-title">Publicidade opcional</h2>
+            <p className="eyebrow">Cookies opcionais</p>
+            <h2 id="ads-use-title">Publicidade</h2>
           </div>
           <div className="privacy-copy">
             <p>
@@ -194,9 +418,9 @@ export default function PrivacyPage() {
       {measurementId ? (
         <section className="page-panel privacy-section" aria-labelledby="current-use-title">
           <div>
-            <p className="eyebrow">Estado atual</p>
+            <p className="eyebrow">Cookies opcionais</p>
             <h2 id="current-use-title">
-              {adsItems.length > 0 ? "Medição de audiência opcional" : "Medição de audiência opcional, sem publicidade"}
+              {adsItems.length > 0 ? "Medição de visitas" : "Medição de visitas, sem publicidade"}
             </h2>
           </div>
           <div className="privacy-copy">
@@ -226,19 +450,19 @@ export default function PrivacyPage() {
       ) : adsItems.length === 0 && (
         <section className="page-panel privacy-section" aria-labelledby="current-use-title">
           <div>
-            <p className="eyebrow">Estado atual</p>
-            <h2 id="current-use-title">Sem publicidade ou medição de audiência</h2>
+            <p className="eyebrow">Cookies opcionais</p>
+            <h2 id="current-use-title">Sem publicidade ou medição de visitas</h2>
           </div>
           <div className="privacy-copy">
             <p>
-              Não encontramos scripts de anúncios, pixels, analytics, vídeos incorporados ou
-              ferramentas de mapa de calor na aplicação atual. O JSON-LD usado para dados
-              estruturados é estático e não armazena informações no navegador.
+              Hoje o site não usa anúncios, pixels, ferramentas de medição de visitas, vídeos
+              incorporados nem mapas de calor. Os dados estruturados para buscadores (JSON-LD) são
+              texto fixo e não guardam nada no navegador.
             </p>
             <p>
-              Por isso, recusar opcionais não remove nenhuma função do site, e aceitar também não
-              inicia uma coleta adicional hoje. Uma futura ferramenta opcional exigirá inventário
-              atualizado e uma nova escolha antes de carregar.
+              Por isso, recusar os opcionais não tira nenhuma função do site, e aceitar também não
+              inicia nenhuma coleta extra hoje. Se uma ferramenta opcional for adicionada, ela
+              entra nesta lista e o site pede sua escolha de novo antes de carregá-la.
             </p>
           </div>
         </section>
@@ -246,8 +470,8 @@ export default function PrivacyPage() {
 
       <section className="page-panel privacy-section" aria-labelledby="inventory-title">
         <div>
-          <p className="eyebrow">Inventário verificável</p>
-          <h2 id="inventory-title">Tecnologias necessárias</h2>
+          <p className="eyebrow">Lista completa</p>
+          <h2 id="inventory-title">Cookies necessários</h2>
         </div>
         <div className="privacy-table-wrap">
           <table className="privacy-table">
@@ -263,10 +487,10 @@ export default function PrivacyPage() {
             <tbody>
               {storageItems.map((item) => (
                 <tr key={item.name}>
-                  <th scope="row"><code>{item.name}</code></th>
-                  <td>{item.type}</td>
-                  <td>{item.purpose}</td>
-                  <td>{item.duration}</td>
+                  <th scope="row" data-label="Nome"><code>{item.name}</code></th>
+                  <td data-label="Tipo">{item.type}</td>
+                  <td data-label="Finalidade">{item.purpose}</td>
+                  <td data-label="Duração">{item.duration}</td>
                 </tr>
               ))}
             </tbody>
@@ -277,8 +501,8 @@ export default function PrivacyPage() {
       {optionalItems.length > 0 && (
         <section className="page-panel privacy-section" aria-labelledby="optional-inventory-title">
           <div>
-            <p className="eyebrow">Inventário verificável</p>
-            <h2 id="optional-inventory-title">Tecnologias opcionais</h2>
+            <p className="eyebrow">Lista completa</p>
+            <h2 id="optional-inventory-title">Cookies opcionais</h2>
           </div>
           <div className="privacy-table-wrap">
             <table className="privacy-table">
@@ -296,10 +520,10 @@ export default function PrivacyPage() {
               <tbody>
                 {optionalItems.map((item) => (
                   <tr key={item.name}>
-                    <th scope="row"><code>{item.name}</code></th>
-                    <td>{item.type}</td>
-                    <td>{item.purpose}</td>
-                    <td>{item.duration}</td>
+                    <th scope="row" data-label="Nome"><code>{item.name}</code></th>
+                    <td data-label="Tipo">{item.type}</td>
+                    <td data-label="Finalidade">{item.purpose}</td>
+                    <td data-label="Duração">{item.duration}</td>
                   </tr>
                 ))}
               </tbody>
@@ -334,7 +558,7 @@ export default function PrivacyPage() {
       <section className="page-panel privacy-section" aria-labelledby="choices-title">
         <div>
           <p className="eyebrow">Sua escolha</p>
-          <h2 id="choices-title">Como revisar as preferências</h2>
+          <h2 id="choices-title">Como mudar sua escolha</h2>
         </div>
         <div className="privacy-copy">
           <p>
@@ -356,13 +580,14 @@ export default function PrivacyPage() {
       <section className="page-panel privacy-section" aria-labelledby="services-title">
         <div>
           <p className="eyebrow">Serviços externos</p>
-          <h2 id="services-title">Integrações não são scripts de rastreamento</h2>
+          <h2 id="services-title">Serviços usados pelo site não rastreiam você</h2>
         </div>
         <div className="privacy-copy">
           <p>
-            O servidor pode consultar ViaCEP, Mercado Pago, Melhor Envio, Focus NFe e Resend para
-            executar endereço, pagamento, frete, nota fiscal e e-mails. Esses serviços não são
-            carregados como pixels ou scripts de publicidade nas páginas.
+            Para buscar o endereço pelo CEP, cobrar, cotar o frete e enviar e-mails, o servidor do
+            site consulta ViaCEP, Mercado Pago, Melhor Envio e Resend. A nota fiscal é emitida
+            pela nossa equipe no emissor fiscal, com os dados do pedido. Nenhum desses serviços é
+            carregado nas páginas como pixel ou script de publicidade.
           </p>
           <p>
             O checkout do Mercado Pago só abre quando você escolhe pagar. A partir daí, aquela
@@ -375,14 +600,19 @@ export default function PrivacyPage() {
       <section className="page-panel privacy-section" aria-labelledby="contact-title">
         <div>
           <p className="eyebrow">Contato</p>
-          <h2 id="contact-title">Dúvidas ou solicitações sobre dados</h2>
+          <h2 id="contact-title">Dúvidas sobre seus dados</h2>
         </div>
         <div className="privacy-copy">
           <p>
-            Para pedir acesso, correção ou exclusão de dados, entre em contato pelo canal oficial.
-            A resposta dependerá dos dados envolvidos e das obrigações aplicáveis à operação.
+            Para dúvidas ou pedidos sobre seus dados pessoais (acesso, correção, exclusão e os
+            demais direitos listados acima), escreva para o nosso atendimento. A resposta depende
+            dos dados envolvidos e das obrigações legais que se aplicam a eles.
           </p>
-          <a href={`mailto:${brand.email}?subject=Privacidade e dados pessoais`}>{brand.email}</a>
+          <p>
+            <a href={buildMailtoUrl(company.supportEmail, "Privacidade e dados pessoais")}>
+              {company.supportEmail}
+            </a>
+          </p>
         </div>
       </section>
     </div>

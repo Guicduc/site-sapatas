@@ -73,7 +73,7 @@ test("o nome operacional das categorias fica separado do rotulo publico", () => 
   assert.deepEqual(
     categoriesDocument.categories.map((category) => [category.slug, category.name]),
     [
-      ["ponteira-interna-tubo", "Sapata interna tubos"],
+      ["ponteira-interna-tubo", "Ponteira interna para tubo"],
       ["sapata-base-lisa", "Sapata lisa"],
       ["sapata-com-parafuso", "Sapata com parafuso"],
       ["sapata-esferica", "Sapata esférica"],

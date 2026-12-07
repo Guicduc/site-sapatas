@@ -26,11 +26,11 @@ As pastas `site/` e `pricing-lab/` foram removidas do versionamento nesta reorga
 - `/medidas` e `/medidas/[slug]`: paginas de medida popular (metalon 20x20, tubo 7/8, oblongo 16x30...). Dados e precos em `lib/measure-pages.js`, calculados pelo motor do servidor; cada pagina leva ao configurador ja preenchido. Para adicionar uma medida, acrescente uma entrada em `definitions` e rode `node --test test/measure-pages.test.js`.
 - `/feeds/google-merchant.xml`: feed do Google Merchant Center gerado de `lib/measure-pages.js` por `lib/merchant-feed.js` (preco fixo por item igual ao da pagina). Imagem principal = foto `product` do formato, sem `g:mpn` (`identifier_exists=no`). O `view_item` do configurador pre-preenchido sai de `lib/configurator-view-item.js` com o mesmo preco e SKU. Ver `docs/ops/merchant-center.md`.
 - `/familias/[slug]`: paginas SEO de familias de produto. Exibem a galeria da propria familia no topo e no maximo 3 familias relacionadas (mesma categoria primeiro, via `getRelatedFamilies`).
-- `/como-funciona`, `/processo`, `/projeto-especial`, `/faq`: paginas institucionais.
+- `/como-funciona`, `/projeto-especial`, `/faq`: paginas institucionais. `/processo` foi fundida em `/como-funciona#material-tpu` (redirect permanente em `next.config.mjs`).
 - `/privacidade`: inventario publico de cookies, armazenamento local e scripts, com acesso ao centro de preferencias.
 - `/robots.txt` e `/sitemap.xml`: gerados por `app/robots.js` e `app/sitemap.js`. O sitemap inclui `images` absolutas nas entradas de familia e configurador e nao declara `lastModified` (sem fonte confiavel). O robots bloqueia apenas `/admin`, `/api` e `/demonstracao`; `/carrinho`, `/conta`, `/pedido-confirmado` e `/admin` (via `app/admin/layout.js`) declaram `robots: { index: false, follow: true }` no metadata.
 
-Links internos para SEO: os cards do catalogo, o configurador (formato atual) e o rodape (secao "Produtos", derivada de `families`) apontam para `/familias/[slug]`; o rodape tambem liga `/como-funciona` e `/processo`. `test/seo-internal-links.test.js` garante que todo formato ativo tem pagina de familia e que o sitemap cobre todas.
+Links internos para SEO: os cards do catalogo, o configurador (formato atual) e o rodape (secao "Produtos", derivada de `families`) apontam para `/familias/[slug]`; o rodape tambem liga `/como-funciona`. `test/seo-internal-links.test.js` garante que todo formato ativo tem pagina de familia e que o sitemap cobre todas.
 
 ## Rotas administrativas
 
@@ -101,7 +101,7 @@ Use `lib/site-data.js` para conteudo editorial e SEO:
 
 O FAQ publicado vive em `app/faq/page.js` (conteudo local a pagina), nao em `lib/site-data.js`.
 
-O preco "A partir de" das familias (`priceFromBrl`) e o teto (`priceToBrl`) nao sao digitados: `calculatePublishedPriceRange` em `lib/site-data.js` os calcula com o motor de preco do configurador dentro das medidas validas de todas as variantes publicas. Pagina de familia, `components/family-card.jsx` e JSON-LD usam esses mesmos campos.
+Os precos das familias nao sao digitados. `priceFromBrl` ("A partir de" publicado) e o preco de 1 unidade numa medida real de referencia (`familyPriceReferences` em `lib/site-data.js`, rotulo em `priceFromLabel`); `priceMinBrl` e o minimo teorico e `priceToBrl` o teto, ambos de `calculatePublishedPriceRange` com o motor de preco do configurador. Pagina de familia, `components/family-card.jsx` e JSON-LD (`lowPrice`) usam `priceFromBrl`; `Produtos/scripts/audit-pricing-workflow.mjs` confere `priceMinBrl`.
 
 ## SEO: dados estruturados e imagens sociais
 

@@ -48,9 +48,26 @@ test("aceita fracoes e equivalentes decimais alinhados ao passo imperial", () =>
 test("limita a apresentacao em milimetros a uma casa decimal", () => {
   assert.equal(MILLIMETER_DECIMAL_PLACES, 1);
   assert.equal(toDisplayMeasurement(31.75, "mm", MEASUREMENT_SYSTEMS.METRIC), 31.8);
-  assert.equal(formatMeasurementValue(31.75, "mm", MEASUREMENT_SYSTEMS.METRIC), "31.8");
+  assert.equal(formatMeasurementValue(31.75, "mm", MEASUREMENT_SYSTEMS.METRIC), "31,8");
   assert.equal(formatMeasurementValue(50, "mm", MEASUREMENT_SYSTEMS.METRIC), "50");
-  assert.equal(formatMeasurement(28.575, "mm", MEASUREMENT_SYSTEMS.METRIC), "28.6 mm");
+  assert.equal(formatMeasurement(28.575, "mm", MEASUREMENT_SYSTEMS.METRIC), "28,6 mm");
+});
+
+test("exibe milimetros com virgula decimal e aceita virgula, ponto e unidade digitada", () => {
+  const wall = { min: 0.8, max: 8, step: 0.1, unit: "mm" };
+
+  assert.deepEqual(getDisplayRange(wall, MEASUREMENT_SYSTEMS.METRIC), { min: "0,8", max: "8", step: 0.1, unit: "mm" });
+  assert.equal(normalizeMeasurementInput("1,5", wall, MEASUREMENT_SYSTEMS.METRIC), "1.5");
+  assert.equal(normalizeMeasurementInput("1.5", wall, MEASUREMENT_SYSTEMS.METRIC), "1.5");
+  assert.equal(normalizeMeasurementInput("28 mm", parameter, MEASUREMENT_SYSTEMS.METRIC), "28");
+  assert.equal(normalizeMeasurementInput("1 1/4 pol", parameter, MEASUREMENT_SYSTEMS.IMPERIAL), "31.75");
+  assert.match(parseMeasurementInput("9", wall, MEASUREMENT_SYSTEMS.METRIC).error, /entre 0,8 e 8 mm/);
+});
+
+test("em mm grava o mesmo decimo de milimetro que a tela mostra", () => {
+  assert.equal(normalizeMeasurementInput("22,23", parameter, MEASUREMENT_SYSTEMS.METRIC), "22.2");
+  assert.equal(formatMeasurementValue("22.2", "mm", MEASUREMENT_SYSTEMS.METRIC), "22,2");
+  assert.equal(normalizeMeasurementInput("22,25", parameter, MEASUREMENT_SYSTEMS.METRIC), "22.3");
 });
 
 test("usa somente fracoes de 1/16 contidas nos limites fabricaveis", () => {
@@ -72,7 +89,7 @@ test("usa somente fracoes de 1/16 contidas nos limites fabricaveis", () => {
 });
 
 test("rejeita fracoes fora do passo comercial sem arredondar silenciosamente", () => {
-  assert.equal(normalizeMeasurementInput("30,37", parameter, MEASUREMENT_SYSTEMS.METRIC), "30.37");
+  assert.equal(normalizeMeasurementInput("30,37", parameter, MEASUREMENT_SYSTEMS.METRIC), "30.4");
   assert.equal(normalizeMeasurementInput("1/2", parameter, MEASUREMENT_SYSTEMS.IMPERIAL), "12.7");
   assert.equal(normalizeMeasurementInput("1/3", parameter, MEASUREMENT_SYSTEMS.IMPERIAL), "");
   assert.equal(normalizeMeasurementInput("1.3", parameter, MEASUREMENT_SYSTEMS.IMPERIAL), "");
@@ -108,7 +125,7 @@ test("alternancia repetida muda somente a apresentacao", () => {
   }
 
   assert.equal(system, MEASUREMENT_SYSTEMS.METRIC);
-  assert.equal(formatMeasurementValue(canonicalValues.diametro, "mm", system), "31.8");
+  assert.equal(formatMeasurementValue(canonicalValues.diametro, "mm", system), "31,8");
   assert.deepEqual(canonicalValues, { diametro: 31.75, alturaBase: 6 });
 });
 

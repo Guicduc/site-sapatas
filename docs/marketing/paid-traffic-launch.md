@@ -173,8 +173,10 @@ os nomes vão literalmente para a URL.
 - Local Brasil, opção "Presença" (restrição regional: **Decisão do responsável**); idioma português.
 - Correspondência **frase** (`"..."`) e **exata** (`[...]`); sem ampla no lançamento.
 - Um anúncio responsivo por grupo, com o termo do grupo no título.
-- Recursos: sitelinks para `/como-funciona`, `/processo`, `/faq`, `/catalogo` e
-  `/projeto-especial`; frases de destaque "Sem pedido mínimo", "TPU", "4 cores", "Preço e prazo
+- Recursos: sitelinks para `/como-funciona`, `/medidas`, `/faq`, `/catalogo` e
+  `/projeto-especial` (o antigo `/processo` foi fundido em `/como-funciona#material-tpu` em
+  2026-12 e redireciona para lá; um sitelink que ainda aponte para `/processo` deve ser trocado
+  na conta de Ads); frases de destaque "Sem pedido mínimo", "TPU", "4 cores", "Preço e prazo
   na hora"; snippet estruturado "Tipos": tubo redondo, metalon, oblongo, ponteira bola.
 
 ### 3.2 Estrutura

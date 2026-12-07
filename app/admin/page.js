@@ -34,7 +34,7 @@ export default async function AdminLoginPage({ searchParams }) {
       <p className="eyebrow">Admin</p>
       <h1>Acesso operacional.</h1>
       <p className="lead">
-        Entre com o token administrativo para iniciar uma sessao segura neste navegador.
+        Entre com o token administrativo para iniciar uma sessão segura neste navegador.
       </p>
 
       <form className="cad-form" action={loginAdmin}>
@@ -51,7 +51,7 @@ export default async function AdminLoginPage({ searchParams }) {
         </label>
         {error === "invalid_token" && (
           <p className="form-error" role="alert">
-            Token invalido. Confira o valor de ADMIN_ACCESS_TOKEN.
+            Token inválido. Confira o valor de ADMIN_ACCESS_TOKEN.
           </p>
         )}
         <button className="button button-primary" type="submit">
@@ -60,7 +60,7 @@ export default async function AdminLoginPage({ searchParams }) {
       </form>
 
       <p className="admin-note">
-        O token nao fica na URL apos o login. A sessao permanece ativa neste navegador por 180 dias
+        O token não fica na URL após o login. A sessão permanece ativa neste navegador por 180 dias
         e se renova com o uso. Em computador compartilhado, use Sair ao terminar.
       </p>
       <Link className="button button-secondary" href="/">

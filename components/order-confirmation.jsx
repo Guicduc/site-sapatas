@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { useCart } from "@/components/cart-provider";
+import { getCartItemMeasurements, getCartItemName } from "@/lib/client-cart";
 import { formatCurrency } from "@/lib/format";
 import { getOrderStatusLabel, getPaymentStatusLabel } from "@/lib/order-status";
 import { readDemoOrders } from "@/components/demo-account";
@@ -134,21 +135,32 @@ export function OrderConfirmation({ initialOrderId = "", initialPaymentResult = 
 
   if (loading) {
     return (
-      <section className="empty-cart">
+      <section className="empty-cart confirmation-empty">
         <p className="eyebrow">Pedido</p>
-        <h1>Carregando status do pedido.</h1>
+        <h1>Carregando o pedido...</h1>
       </section>
     );
   }
 
   if (!order || error) {
     return (
-      <section className="empty-cart">
-        <p className="eyebrow">Pedido</p>
-        <h1>{error || "Nenhum pedido recente encontrado."}</h1>
-        <Link className="button button-primary" href="/">
-          Abrir catálogo
-        </Link>
+      <section className="empty-cart confirmation-empty">
+        <div>
+          <p className="eyebrow">Pedido</p>
+          <h1>{error || "Nenhum pedido recente por aqui"}</h1>
+          <p>
+            Seus pedidos ficam na sua conta: entre com o e-mail da compra para ver status, pagamento
+            e entrega.
+          </p>
+        </div>
+        <div className="action-row">
+          <Link className="button button-primary" href="/conta">
+            Ver meus pedidos
+          </Link>
+          <Link className="button button-secondary" href="/catalogo">
+            Ver catálogo
+          </Link>
+        </div>
       </section>
     );
   }
@@ -171,8 +183,8 @@ export function OrderConfirmation({ initialOrderId = "", initialPaymentResult = 
           </p>
         )}
         <p>
-          Este é o resumo do pedido registrado na Baseforma. Para acompanhar produção, pagamento
-          e envio, acesse sua conta.
+          Recebemos seu pedido. Para acompanhar produção, pagamento e entrega, acesse sua conta com
+          o e-mail da compra.
         </p>
         <div className="summary-stats">
           <article>
@@ -218,7 +230,7 @@ export function OrderConfirmation({ initialOrderId = "", initialPaymentResult = 
       {order.technicalReviews?.length > 0 && (
         <article className="surface-card">
           <p className="eyebrow">Revisão técnica</p>
-          <h2>Este pedido precisa de conferência antes de produção.</h2>
+          <h2>Vamos conferir as medidas antes da produção.</h2>
           <p>Nossa equipe vai revisar as medidas e entrar em contato se precisar de algum ajuste.</p>
         </article>
       )}
@@ -226,28 +238,7 @@ export function OrderConfirmation({ initialOrderId = "", initialPaymentResult = 
       {order.items.length > 0 && (
         <div className="cart-list">
           {order.items.map((item) => (
-            <article className="cart-item" key={item.id}>
-              <p className="eyebrow">{item.categoryName}</p>
-              <h2>{item.formatName}</h2>
-              <p>{item.sku}</p>
-              <dl>
-                {Object.entries(item.values || {}).map(([key, value]) => (
-                  <div key={key}>
-                    <dt>{formatKey(key)}</dt>
-                    <dd>{value} mm</dd>
-                  </div>
-                ))}
-                <div>
-                  <dt>Cor</dt>
-                  <dd>{item.color}</dd>
-                </div>
-                <div>
-                  <dt>Acabamento</dt>
-                  <dd>{item.finish}</dd>
-                </div>
-              </dl>
-              <strong>{formatCurrency(item.totalPriceBrl)}</strong>
-            </article>
+            <ConfirmationItem key={item.id} item={item} />
           ))}
         </div>
       )}
@@ -255,19 +246,21 @@ export function OrderConfirmation({ initialOrderId = "", initialPaymentResult = 
       {order.commerce && (
         <article className="surface-card order-commerce">
           <p className="eyebrow">Valores</p>
-          <h2>Resumo comercial</h2>
+          <h2>Resumo do pedido</h2>
           <dl className="checkout-totals">
             <div>
               <dt>Produtos</dt>
               <dd>{formatCurrency(order.commerce.itemsSubtotalBrl)}</dd>
             </div>
-            <div>
-              <dt>Desconto</dt>
-              <dd>{order.commerce.discount?.applied ? `-${formatCurrency(order.commerce.discount.amountBrl)}` : formatCurrency(0)}</dd>
-            </div>
+            {order.commerce.discount?.applied && order.commerce.discount.amountBrl > 0 && (
+              <div>
+                <dt>Desconto</dt>
+                <dd>-{formatCurrency(order.commerce.discount.amountBrl)}</dd>
+              </div>
+            )}
             <div>
               <dt>Frete</dt>
-              <dd>{formatCurrency(order.commerce.shipping?.amountBrl || 0)}</dd>
+              <dd>{order.commerce.shipping?.amountBrl ? formatCurrency(order.commerce.shipping.amountBrl) : "Grátis"}</dd>
             </div>
             <div className="checkout-totals__total">
               <dt>Total</dt>
@@ -292,7 +285,7 @@ export function OrderConfirmation({ initialOrderId = "", initialPaymentResult = 
         >
           Ver minha conta
         </Link>
-        <Link className="button button-secondary" href="/">
+        <Link className="button button-secondary" href="/catalogo">
           Fazer novo pedido
         </Link>
       </div>
@@ -344,13 +337,45 @@ function clearStoredPendingCheckout() {
   }
 }
 
-function formatKey(key) {
-  return key
-    .replace(/([A-Z])/g, " $1")
-    .replace(/^./, (letter) => letter.toUpperCase())
-    .replace("Interno", "interno")
-    .replace("Inserção", "inserção")
-    .replace("Apoio", "apoio")
-    .replace("Aparente", "aparente");
+// Item do pedido com os rotulos do catalogo: sem SKU, sem "false mm" e sem
+// "Acabamento: nao se aplica" (opcoes booleanas aparecem como "Sim" quando ligadas).
+function ConfirmationItem({ item }) {
+  const measurements = getCartItemMeasurements(item);
+  const finish = String(item.finish || "").trim();
+  const showFinish = finish && !/^n[aã]o se aplica$/i.test(finish);
+  const quantity = Number(item.quantity || 1);
+
+  return (
+    <article className="cart-item confirmation-item">
+      <div className="confirmation-item__head">
+        <h2>{getCartItemName(item)}</h2>
+        <strong>{formatCurrency(item.totalPriceBrl)}</strong>
+      </div>
+      <p className="confirmation-item__meta">
+        {quantity === 1 ? "1 peça" : `${quantity} peças`}
+        {item.unitPriceBrl ? ` × ${formatCurrency(item.unitPriceBrl)}` : ""}
+      </p>
+      <dl className="confirmation-item__details">
+        {measurements.map((measurement) => (
+          <div key={measurement.key}>
+            <dt>{measurement.label}</dt>
+            <dd>{measurement.value}</dd>
+          </div>
+        ))}
+        {item.color && (
+          <div>
+            <dt>Cor</dt>
+            <dd>{item.color}</dd>
+          </div>
+        )}
+        {showFinish && (
+          <div>
+            <dt>Acabamento</dt>
+            <dd>{finish}</dd>
+          </div>
+        )}
+      </dl>
+    </article>
+  );
 }
 
