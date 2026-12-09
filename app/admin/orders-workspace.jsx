@@ -7,6 +7,7 @@ import { AdminStageTabs } from "@/components/admin-stage-tabs";
 import { AdminSubmitButton } from "@/components/admin-submit-button";
 import { AdminTopBar } from "@/components/admin-top-bar";
 import { CopyJsonButton } from "@/components/copy-json-button";
+import { CopyOrderNumberButton } from "@/components/copy-order-number-button";
 import { adminHref, assertAdminAccess, getAdminAccess, renewAdminSession } from "@/lib/admin-session";
 import {
   ADMIN_OVERRIDE_INVOICE_OPTIONS,
@@ -409,7 +410,10 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
     >
       <summary className="aw-row">
         <span className="aw-row__order">
-          <strong className="aw-mono">{order.orderNumber}</strong>
+          <span className="aw-row__number">
+            <strong className="aw-mono">{order.orderNumber}</strong>
+            <CopyOrderNumberButton orderNumber={order.orderNumber} />
+          </span>
           <small>{productSummary}</small>
           <OrderColorSummary items={order.items} />
         </span>
