@@ -498,6 +498,41 @@ body:has(.admin-ws) .site-main {
   font-weight: 700;
 }
 
+.aw-row__number {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.aw-copy-number {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--aw-faint);
+  cursor: pointer;
+}
+
+.aw-copy-number:hover {
+  border-color: var(--aw-line-strong);
+  background: var(--aw-surface);
+  color: var(--aw-ink);
+}
+
+.aw-copy-number--copied {
+  color: var(--aw-success);
+}
+
+.aw-copy-number--failed {
+  color: var(--aw-danger);
+}
+
 .aw-row small {
   overflow: hidden;
   color: var(--aw-soft);
