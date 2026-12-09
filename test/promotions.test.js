@@ -98,6 +98,37 @@ test("the flyer coupon only applies once to customers with an approved order", a
   assert.equal(reused.applied, false);
 });
 
+test("the 15% single-use coupon has no minimum, accepts returning customers and applies once", async () => {
+  const customer = { ...testCustomer(), id: "customer-quinze15", email: "quinze15@example.com", document: "39053344705" };
+  const evaluate = (subtotalBrl) => evaluatePromotion({
+    couponCode: "quinze15",
+    subtotalBrl,
+    shipping: { status: "estimated" },
+    customer
+  });
+
+  const smallOrder = await evaluate(20);
+  assert.equal(smallOrder.applied, true);
+  assert.equal(smallOrder.amountBrl, 3);
+
+  const previousOrder = await createOrder(testDraft("quinze15-previous", customer, null));
+  await recordMercadoPagoUpdate({
+    orderId: previousOrder.id,
+    paymentId: "payment-quinze15-previous",
+    status: "approved",
+    amountBrl: previousOrder.totalBrl,
+    raw: {}
+  });
+
+  const returning = await evaluate(1000);
+  assert.equal(returning.applied, true);
+  assert.equal(returning.amountBrl, 75);
+
+  await createOrder(testDraft("quinze15-use", customer, returning.claim));
+  const reused = await evaluate(200);
+  assert.equal(reused.applied, false);
+});
+
 test("order validation ignores browser totals and recalculates the final charge", async () => {
   const draft = await buildOrderDraft({
     ...checkoutPayload(),
