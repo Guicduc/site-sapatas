@@ -56,6 +56,10 @@ const FORMAT_SELECTOR_LABELS = {
   "sapata-com-parafuso": {
     redonda: "Redonda",
     quadrada: "Quadrada ou retangular"
+  },
+  "sapata-u": {
+    u: "Tubo redondo",
+    quadrada: "Tubo quadrado ou retangular"
   }
 };
 

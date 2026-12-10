@@ -77,19 +77,19 @@
       "slug": "sapata-u",
       "name": "Sapata U",
       "publicName": "Sapata U para base trenó",
-      "seoTitle": "Sapata U para cadeira base trenó e tubo redondo",
-      "heading": "Sapata U para base trenó e tubo redondo",
-      "lead": "Abraça por pressão o tubo redondo horizontal de cadeiras base trenó (não serve para borda de chapa de MDF). Informe o diâmetro externo do tubo, o comprimento e a espessura da sapata.",
-      "eyebrow": "Encaixe por pressão em tubo redondo",
-      "description": "Sapata em U (meia-cana) que encaixa por pressão no tubo horizontal da cadeira base trenó. Tubo redondo de 5 a 60 mm, com ou sem pino central.",
-      "baseType": "tubo redondo",
-      "primaryFixation": "encaixe por pressão",
+      "seoTitle": "Sapata U base trenó: tubo redondo ou quadrado",
+      "heading": "Sapata U para base trenó, tubo redondo ou quadrado",
+      "lead": "Encaixa por baixo do tubo horizontal de cadeiras base trenó, redondo, quadrado ou retangular (não serve para borda de chapa de MDF). Escolha o formato do tubo e informe a medida externa, o comprimento e a espessura da sapata.",
+      "eyebrow": "Encaixe no tubo da base trenó",
+      "description": "Sapata em U que encaixa no tubo horizontal da cadeira base trenó. Meia-cana para tubo redondo de 5 a 60 mm, com ou sem pino central, ou canal reto para tubo quadrado ou retangular de 10 a 60 mm, com até 2 pinos.",
+      "baseType": "tubo redondo ou quadrado",
+      "primaryFixation": "encaixe no tubo",
       "cardVisualProductId": "sapata-u",
       "image": {
         "src": "/products/final/sapata-u-family-v2.png",
         "alt": "Sapata U Baseforma para o tubo redondo de cadeiras base trenó"
       },
-      "applications": ["estruturas metálicas", "mobiliário", "tubos redondos"]
+      "applications": ["estruturas metálicas", "mobiliário", "tubos redondos", "tubos quadrados e retangulares"]
     }
   ]
 }
