@@ -11737,36 +11737,12 @@ summary {
   line-height: 1.5;
 }
 
-.shop-hero__price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 6px;
-  margin: clamp(18px, 1.8vw, 24px) 0 0;
-  color: var(--ink);
-  font-size: 1.08rem;
-}
-
-.shop-hero__price strong {
-  color: var(--ink);
-  font-family: var(--font-brand-heading), Arial, Helvetica, sans-serif;
-  font-size: 1.3em;
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.shop-hero__price-reference {
-  flex-basis: 100%;
-  color: var(--ink-soft);
-  font-size: 0.86rem;
-}
 
 
 .shop-hero__actions {
   align-items: center;
   gap: 8px 24px;
-  margin-top: 16px;
+  margin-top: clamp(20px, 2vw, 28px);
 }
 
 .shop-hero__link {
@@ -11840,15 +11816,6 @@ summary {
     line-height: 1.45;
   }
 
-  .shop-hero__price {
-    margin-top: 12px;
-    font-size: 0.98rem;
-  }
-
-  .shop-hero__price-reference {
-    flex-basis: 100%;
-    font-size: 0.82rem;
-  }
 
   .shop-hero__actions {
     flex-direction: column;

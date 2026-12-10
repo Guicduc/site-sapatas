@@ -75,7 +75,6 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
   // No /catalogo o 1o card fica acima da dobra e costuma ser o LCP.
   const priorityCardSlug = catalogOnly ? categories[0]?.slug : null;
   const heroImage = homeHeroImages[0];
-  const lowestPrice = getLowestPrice(categories, priceFromByCategory);
 
   return (
     <section className={`shop-shell${catalogOnly ? " shop-shell--catalog" : ""}`}>
@@ -88,15 +87,6 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
                 Fabricadas sob encomenda em TPU flexível, tipo borracha, que protege o piso. Informe a
                 medida em milímetros e veja na hora o preço e o prazo de produção.
               </p>
-              {lowestPrice && (
-                <p className="shop-hero__price">
-                  A partir de <strong>{formatCurrency(lowestPrice.priceBrl)}</strong> por unidade
-                  <span className="shop-hero__price-reference">
-                    Ex.: {lowestPrice.name.toLowerCase()}
-                    {lowestPrice.label ? ` para ${lowestPrice.label}` : ""}
-                  </span>
-                </p>
-              )}
               <div className="shop-hero__actions">
                 <a className="button button-primary" href="#products-heading">
                   Escolher modelo
@@ -207,21 +197,6 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
       </section>
     </section>
   );
-}
-
-// Menor preco "a partir de" entre as categorias, com o produto e a medida que o sustentam,
-// para a ancora de preco da capa bater com o card correspondente do catalogo.
-function getLowestPrice(categories, priceFromByCategory) {
-  let lowest = null;
-
-  for (const category of categories) {
-    const entry = priceFromByCategory?.[category.slug];
-    const price = Number(entry?.priceBrl);
-    if (!(price > 0) || (lowest && lowest.priceBrl <= price)) continue;
-    lowest = { priceBrl: price, label: entry.label, name: category.publicName || category.name };
-  }
-
-  return lowest;
 }
 
 // Links rastreaveis para as paginas de familia de cada formato da categoria.
