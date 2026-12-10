@@ -20,6 +20,7 @@ const steps = [
     ]
   },
   {
+    id: "como-medir",
     title: "Meça o móvel",
     description:
       "Meça direto no pé do móvel. Uma régua ou trena milimetrada bem apoiada resolve; se tiver paquímetro, a medida sai ainda mais exata. Em tubos, anote a medida de fora e a espessura da parede. Em pés planos, meça a base que encosta no chão."
@@ -89,7 +90,7 @@ export default function ComoFuncionaPage() {
         </h2>
         <ol className="how-steps">
           {steps.map((step, index) => (
-            <li key={step.title} className="how-step">
+            <li key={step.title} id={step.id} className="how-step">
               <span className="how-step__number" aria-hidden="true">
                 {index + 1}
               </span>

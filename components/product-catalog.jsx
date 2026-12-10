@@ -2,56 +2,56 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
 import { ProductImageCarousel } from "@/components/product-image-carousel";
 import { formatCurrency } from "@/lib/format";
 import { getCategoryCardGallery, homeHeroImages } from "@/lib/product-visuals";
 
 // Selos de beneficio (informativos, nao clicaveis). So promessas que o site ja sustenta:
-// medida em mm no configurador, TPU, sem pedido minimo e producao em ate 7 dias uteis.
+// medida em mm no configurador, sem pedido minimo, producao em ate 7 dias uteis e Mercado Pago.
 const moodTerms = [
   {
-    icon: "fit",
-    emphasis: "Na medida do seu móvel",
-    text: "você informa em milímetros"
-  },
-  {
     icon: "shield",
-    emphasis: "Não risca o piso",
+    emphasis: "Protege o piso",
     text: "TPU flexível, tipo borracha"
   },
   {
-    icon: "batch",
-    emphasis: "A partir de 1 unidade",
-    text: "sem pedido mínimo"
+    icon: "single",
+    emphasis: "A partir de 1 peça",
+    text: "Ou lotes para oficinas"
   },
   {
     icon: "clock",
-    emphasis: "Preço na hora",
-    text: "produção em até 7 dias úteis"
+    emphasis: "Produção em até 7 dias úteis",
+    text: "Mais o frete, pelo CEP"
+  },
+  {
+    icon: "card",
+    emphasis: "Mercado Pago",
+    text: "Pix, cartão ou boleto"
   }
 ];
 
+
 const moodIcons = {
-  fit: (
-    <>
-      <path d="M7 7h7v7H7z" />
-      <path d="M14 10h5v9h-9v-5" />
-    </>
-  ),
   shield: (
     <>
       <path d="M12 3l7 3v5c0 4.2-2.7 7.3-7 9-4.3-1.7-7-4.8-7-9V6l7-3z" />
       <path d="M9 12l2 2 4-5" />
     </>
   ),
-  batch: (
+  single: (
     <>
-      <path d="M6 7h12" />
-      <path d="M6 12h12" />
-      <path d="M6 17h7" />
-      <path d="M17 16l2 2 3-4" />
+      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+      <path d="M4 7.5l8 4.5 8-4.5" />
+      <path d="M12 12v9" />
+    </>
+  ),
+  card: (
+    <>
+      <rect x="3" y="6" width="18" height="12" rx="2" />
+      <path d="M3 10h18" />
+      <path d="M7 15h4" />
     </>
   ),
   clock: (
@@ -72,39 +72,9 @@ const moodIcons = {
 const HERO_IMAGE_SIZES = "(max-width: 980px) 100vw, (max-width: 1540px) 50vw, 740px";
 
 export function ProductCatalog({ categories, catalogOnly = false, priceFromByCategory = {} }) {
-  const [heroIndex, setHeroIndex] = useState(0);
-  // So a 1a foto do hero entra no HTML inicial (LCP); as demais sao montadas depois do load.
-  const [heroQueueReady, setHeroQueueReady] = useState(false);
   // No /catalogo o 1o card fica acima da dobra e costuma ser o LCP.
   const priorityCardSlug = catalogOnly ? categories[0]?.slug : null;
-
-  useEffect(() => {
-    if (catalogOnly || homeHeroImages.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return undefined;
-    }
-
-    let queueTimer;
-    const mountQueue = () => {
-      queueTimer = window.setTimeout(() => setHeroQueueReady(true), 1500);
-    };
-
-    if (document.readyState === "complete") {
-      mountQueue();
-    } else {
-      window.addEventListener("load", mountQueue, { once: true });
-    }
-
-    const timer = window.setInterval(() => {
-      setHeroQueueReady(true);
-      setHeroIndex((current) => (current + 1) % homeHeroImages.length);
-    }, 6500);
-
-    return () => {
-      window.clearInterval(timer);
-      window.clearTimeout(queueTimer);
-      window.removeEventListener("load", mountQueue);
-    };
-  }, [catalogOnly]);
+  const heroImage = homeHeroImages[0];
 
   return (
     <section className={`shop-shell${catalogOnly ? " shop-shell--catalog" : ""}`}>
@@ -112,40 +82,34 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
         <>
           <div className="shop-hero">
             <div className="shop-hero__copy">
-              <h1>Ponteiras e sapatas sob medida para pés de móveis</h1>
+              <h1>Ponteiras e sapatas sob medida para móveis e tubos</h1>
               <p className="lead">
-                Chega de ponteira que cai ou de cadeira riscando o piso. Ponteira interna para tubo
-                redondo, metalon e tubo oblongo e sapatas para pé de mesa, cadeira, sofá e poltrona, feitas
-                na medida do seu móvel em TPU flexível, a partir de 1 unidade.
+                Fabricadas sob encomenda em TPU flexível, tipo borracha, que protege o piso. Informe a
+                medida em milímetros e veja na hora o preço e o prazo de produção.
               </p>
               <div className="shop-hero__actions">
                 <a className="button button-primary" href="#products-heading">
-                  Ver modelos e preços
+                  Escolher modelo
                 </a>
-                <Link className="button button-secondary" href="/medidas">
-                  Medidas populares
+                <Link className="shop-hero__link" href="/como-funciona#como-medir">
+                  Como tirar a medida
                 </Link>
               </div>
             </div>
-            <div className="shop-hero__media" aria-label="Imagens de produtos Baseforma">
-              {homeHeroImages.map((image, index) =>
-                index === heroIndex || heroQueueReady ? (
-                  <Image
-                    className={`shop-hero__image${index === heroIndex ? " is-active" : ""}`}
-                    key={image.src}
-                    src={image.src}
-                    style={{ "--hero-image-position": image.objectPosition }}
-                    alt={image.alt}
-                    aria-hidden={index === heroIndex ? undefined : "true"}
-                    fill
-                    sizes={HERO_IMAGE_SIZES}
-                    preload={index === 0}
-                    fetchPriority={index === 0 ? "high" : undefined}
-                    loading={index === 0 ? undefined : "lazy"}
-                  />
-                ) : null
-              )}
-            </div>
+            {heroImage && (
+              <div className="shop-hero__media">
+                <Image
+                  className="shop-hero__image is-active"
+                  src={heroImage.src}
+                  style={{ "--hero-image-position": heroImage.objectPosition }}
+                  alt={heroImage.alt}
+                  fill
+                  sizes={HERO_IMAGE_SIZES}
+                  preload
+                  fetchPriority="high"
+                />
+              </div>
+            )}
           </div>
 
           <ul className="brand-mood brand-mood--seals" aria-label="Por que comprar na Baseforma">
@@ -179,7 +143,7 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
           ) : (
             <>
               <p className="eyebrow">Catálogo</p>
-              <h2 id="products-heading">Ponteiras e sapatas por tipo de encaixe</h2>
+              <h2 id="products-heading">Escolha pelo tipo de encaixe</h2>
             </>
           )}
         </div>
