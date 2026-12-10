@@ -92,7 +92,7 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
                   Escolher modelo
                 </a>
                 <Link className="shop-hero__link" href="/como-funciona#como-medir">
-                  Como medir o pé ou o tubo
+                  Como tirar a medida
                 </Link>
               </div>
             </div>
