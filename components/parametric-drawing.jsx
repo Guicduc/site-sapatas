@@ -1225,7 +1225,6 @@ function BaseURect({ format, values, activeKey, onSelect }) {
   });
   // A folga real (decimos de mm) some na escala; desenhada exagerada, so para ser vista.
   const gap = fitAllowanceMm > 0 ? 3 : 0;
-  const rim = clamp(tubeHeight * 0.12, 7, 14);
   const pinWidth = clamp(pinDiameterMm * sectionScale, 8, 15);
   const pinHeight = clamp(pinHeightMm * sectionScale, 10, 18);
   const tubeCorner = cornerRadius(tubeWidth, tubeHeight, { max: 7, ratio: 0.12 });
@@ -1234,7 +1233,8 @@ function BaseURect({ format, values, activeKey, onSelect }) {
   const innerFloorY = floorY - wall;
   const tubeBottom = innerFloorY;
   const tubeTop = tubeBottom - tubeHeight;
-  const wallTop = tubeTop - rim;
+  // As paredes laterais terminam rente a face superior do tubo.
+  const wallTop = tubeTop;
   const outerRadius = Math.min(4, wall);
 
   const sectionCx = 250;
@@ -1275,7 +1275,6 @@ function BaseURect({ format, values, activeKey, onSelect }) {
   const dimensionY = floorY + 44;
   const viewTitleY = floorY + 84;
   const thicknessDimensionY = tubeTop + tubeHeight * 0.55;
-  const cavityNoteY = wallTop - 12;
   const pinNoteY = wallTop - 26;
 
   return (
@@ -1302,19 +1301,10 @@ function BaseURect({ format, values, activeKey, onSelect }) {
       <path className="section-hatch-fill" d={sectionPath} />
       <line className="technical-outline-heavy" x1={outerLeft + outerRadius} x2={outerRight - outerRadius} y1={floorY} y2={floorY} />
 
-      {gap > 0 && (
-        <DrawingNote
-          x={sectionCx}
-          y={cavityNoteY - 6}
-          text={`vão interno = tubo + ${formatDecimalLabel(fitAllowanceMm)} mm`}
-          anchor="middle"
-          leader={`M ${innerLeft} ${cavityNoteY} V ${wallTop - 3} M ${innerRight} ${cavityNoteY} V ${wallTop - 3} M ${innerLeft} ${cavityNoteY} H ${innerRight}`}
-        />
-      )}
       <line className="technical-projection" x1={tubeLeft} x2={tubeLeft} y1={tubeBottom} y2={dimensionY - 5} />
       <line className="technical-projection" x1={tubeRight} x2={tubeRight} y1={tubeBottom} y2={dimensionY - 5} />
       <Dimension x1={tubeLeft} y1={dimensionY} x2={tubeRight} y2={dimensionY} label={`${sizeXValue} mm`} paramKey="tamanhoBaseX" activeKey={activeKey} onSelect={onSelect} />
-      <line className="technical-projection" x1={outerLeft - 34} x2={tubeLeft} y1={tubeTop} y2={tubeTop} />
+      <line className="technical-projection" x1={outerLeft - 34} x2={outerLeft} y1={tubeTop} y2={tubeTop} />
       <line className="technical-projection" x1={outerLeft - 34} x2={outerLeft} y1={tubeBottom} y2={tubeBottom} />
       <Dimension x1={outerLeft - 26} y1={tubeTop} x2={outerLeft - 26} y2={tubeBottom} label={`${sizeYValue} mm`} paramKey="tamanhoBaseY" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={innerRight} y1={thicknessDimensionY} x2={outerRight} y2={thicknessDimensionY} label={`${thicknessValue} mm`} paramKey="espessura" activeKey={activeKey} onSelect={onSelect} />
@@ -1330,7 +1320,6 @@ function BaseURect({ format, values, activeKey, onSelect }) {
       />
       <rect className="part" x={sideLeft} y={wallTop} width={sideLength} height={floorY - wallTop} rx={outerRadius} />
       <line className="technical-hidden" x1={sideLeft} x2={sideRight} y1={innerFloorY} y2={innerFloorY} />
-      <line className="technical-hidden" x1={sideLeft} x2={sideRight} y1={tubeTop} y2={tubeTop} />
       {pinPositions.map((pinX) => (
         <g key={`pin-${pinX}`}>
           <line className="technical-centerline" x1={pinX} x2={pinX} y1={innerFloorY - pinHeight - 10} y2={floorY + 10} />
@@ -1381,10 +1370,6 @@ function tubeBreakPath(x, fromY, toY) {
   const quarter = Math.abs(toY - fromY) / 4;
 
   return `C ${x + 7} ${middle - direction * quarter}, ${x - 7} ${middle + direction * quarter}, ${x} ${toY}`;
-}
-
-function formatDecimalLabel(value) {
-  return String(Number(value)).replace(".", ",");
 }
 
 // Valor de um parametro que esta ativo (sem dependsOn ou com o toggle ligado); senao null.

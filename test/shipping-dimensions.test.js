@@ -56,3 +56,34 @@ test("usa o hemisfério e o encaixe da sapata esférica no frete", () => {
     }
   }
 });
+
+test("usa o perfil externo da sapata treno quadrada no frete", () => {
+  const previousPadding = process.env.SHIPPING_PRODUCT_PADDING_CM;
+  process.env.SHIPPING_PRODUCT_PADDING_CM = "0";
+
+  try {
+    assert.deepEqual(shippingDimensionsForItem({
+      categorySlug: "sapata-u",
+      formatSlug: "quadrada",
+      values: {
+        tamanhoBaseX: 40,
+        tamanhoBaseY: 30,
+        comprimento: 80,
+        espessura: 2,
+        pinos: true,
+        quantidadePinos: 2,
+        diametroFuro: 6
+      }
+    }), {
+      widthCm: 4.4,
+      lengthCm: 8,
+      heightCm: 3.2
+    });
+  } finally {
+    if (previousPadding === undefined) {
+      delete process.env.SHIPPING_PRODUCT_PADDING_CM;
+    } else {
+      process.env.SHIPPING_PRODUCT_PADDING_CM = previousPadding;
+    }
+  }
+});
