@@ -36,8 +36,11 @@ const geometryRenderers = Object.freeze({
   "base-rect": BaseRect,
   "base-rect-screw": BaseRectScrew,
   "screw-square": BaseRectScrew,
-  "base-u": BaseU
+  "base-u": BaseU,
+  "base-u-rect": BaseURect
 });
+// Vistas lado a lado ficam inteiras no desenho compacto; nas outras, so a vista com a cota ativa.
+const SIDE_BY_SIDE_GEOMETRIES = new Set(["base-u", "base-u-rect", "base-oblong"]);
 
 export function getGeometryRenderer(type) {
   return geometryRenderers[type] || null;
@@ -77,8 +80,7 @@ export function ParametricDrawing({
         .map(boxOf)
         .filter(Boolean)
         .map((box) => box.y + box.height / 2);
-      // Vistas lado a lado (sapata U, oblonga) ficam inteiras; nas outras, a vista com a cota ativa.
-      const stacked = type !== "base-u" && type !== "base-oblong";
+      const stacked = !SIDE_BY_SIDE_GEOMETRIES.has(type);
       const region = !stacked
         ? "whole"
         : activeCenters.some((center) => center >= REGION_SPLIT_Y) || activeCenters.length === 0
@@ -1187,6 +1189,203 @@ function BaseU({ format, values, activeKey, onSelect }) {
       <Dimension x1={sectionCx} y1={innerBottom} x2={sectionCx} y2={sectionBottom} label={`${thicknessValue} mm`} paramKey="espessura" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={sideLeft} y1={lengthDimensionY} x2={sideRight} y2={lengthDimensionY} label={`${lengthValue} mm`} paramKey="comprimento" activeKey={activeKey} onSelect={onSelect} />
     </>
+  );
+}
+
+// Perfil U de fundo reto para tubo quadrado/retangular (base treno). A cavidade e o tubo mais a
+// folga fixa; os pinos ficam no fundo do canal. Folga e pinos vem de technicalDefaults da variante.
+function BaseURect({ format, values, activeKey, onSelect }) {
+  const sizeXValue = Number(values.tamanhoBaseX || 20);
+  const sizeYValue = Number(values.tamanhoBaseY || 20);
+  const lengthValue = Number(values.comprimento || 50);
+  const thicknessValue = Number(values.espessura || 2);
+  const technical = format?.variants?.find((variant) => variant.cad?.technicalDefaults)?.cad.technicalDefaults || {};
+  const fitAllowanceMm = Number(technical.fitAllowanceMm ?? 0);
+  const pinCount = Math.max(0, Math.round(Number(technical.pinCount ?? 0)));
+  const pinDiameterMm = Number(technical.pinDiameterMm ?? 0);
+  const pinHeightMm = Number(technical.pinHeightMm ?? 0);
+  const { width: tubeWidth, height: tubeHeight, scale: sectionScale } = scalePlanDimensions(sizeXValue, sizeYValue, {
+    maxWidth: 172,
+    maxHeight: 164,
+    maxWidthValue: parameterMax(format, "tamanhoBaseX", 60),
+    maxHeightValue: parameterMax(format, "tamanhoBaseY", 60),
+    minReadableSize: 58,
+    readableCurve: 34
+  });
+  const wall = scaleReadableAxis(thicknessValue, {
+    maxValue: parameterMax(format, "espessura", 4),
+    maxSize: 20,
+    minSize: 8,
+    curve: 2.2
+  });
+  // A folga real (decimos de mm) some na escala; desenhada exagerada, so para ser vista.
+  const gap = fitAllowanceMm > 0 ? 3 : 0;
+  const rim = clamp(tubeHeight * 0.12, 7, 14);
+  const pinWidth = clamp(pinDiameterMm * sectionScale, 8, 15);
+  const pinHeight = clamp(pinHeightMm * sectionScale, 10, 18);
+  const tubeCorner = cornerRadius(tubeWidth, tubeHeight, { max: 7, ratio: 0.12 });
+  const tubeWallInset = clamp(Math.min(tubeWidth, tubeHeight) * 0.07, 4, 7);
+  const floorY = 336;
+  const innerFloorY = floorY - wall;
+  const tubeBottom = innerFloorY;
+  const tubeTop = tubeBottom - tubeHeight;
+  const wallTop = tubeTop - rim;
+  const outerRadius = Math.min(4, wall);
+
+  const sectionCx = 250;
+  const tubeLeft = sectionCx - tubeWidth / 2;
+  const tubeRight = sectionCx + tubeWidth / 2;
+  const innerLeft = tubeLeft - gap;
+  const innerRight = tubeRight + gap;
+  const outerLeft = innerLeft - wall;
+  const outerRight = innerRight + wall;
+  const sectionPath = [
+    `M ${outerLeft} ${wallTop}`,
+    `V ${floorY - outerRadius}`,
+    `Q ${outerLeft} ${floorY} ${outerLeft + outerRadius} ${floorY}`,
+    `H ${outerRight - outerRadius}`,
+    `Q ${outerRight} ${floorY} ${outerRight} ${floorY - outerRadius}`,
+    `V ${wallTop}`,
+    `H ${innerRight}`,
+    `V ${innerFloorY}`,
+    `H ${innerLeft}`,
+    `V ${wallTop}`,
+    "Z"
+  ].join(" ");
+
+  const sideLength = scaleReadableAxis(lengthValue, {
+    maxValue: parameterMax(format, "comprimento", 100),
+    maxSize: 206,
+    minSize: 104,
+    curve: 40
+  });
+  const sideLeft = 462;
+  const sideRight = sideLeft + sideLength;
+  const sideCx = (sideLeft + sideRight) / 2;
+  const tubeOverhang = 26;
+  const pinPositions = Array.from({ length: pinCount }, (_, index) => {
+    return sideLeft + (sideLength * (index + 1)) / (pinCount + 1);
+  });
+
+  const dimensionY = floorY + 36;
+  const viewTitleY = floorY + 78;
+  const thicknessDimensionY = tubeTop + tubeHeight * 0.55;
+  const cavityNoteY = wallTop - 12;
+  const pinNoteY = wallTop - 26;
+
+  return (
+    <>
+      <ViewTitle x={sectionCx} y={viewTitleY} lines={["Vista", "de seção"]} />
+      <ViewTitle x={sideCx} y={viewTitleY} lines={["Vista", "lateral"]} />
+
+      <line className="technical-centerline" x1={sectionCx} x2={sectionCx} y1={wallTop - 2} y2={floorY + 16} />
+      <rect className="void" x={tubeLeft} y={tubeTop} width={tubeWidth} height={tubeHeight} rx={tubeCorner} />
+      <rect
+        className="technical-projection"
+        fill="none"
+        x={tubeLeft + tubeWallInset}
+        y={tubeTop + tubeWallInset}
+        width={Math.max(4, tubeWidth - tubeWallInset * 2)}
+        height={Math.max(4, tubeHeight - tubeWallInset * 2)}
+        rx={Math.max(0, tubeCorner - tubeWallInset / 2)}
+      />
+      <DrawingNote x={sectionCx} y={tubeTop + tubeHeight / 2 + 5} text="tubo" anchor="middle" muted />
+      {pinCount > 0 && (
+        <path className="part" d={barbedPinPath(sectionCx, innerFloorY, pinWidth, pinHeight)} />
+      )}
+      <path className="technical-section base-section" d={sectionPath} />
+      <path className="section-hatch-fill" d={sectionPath} />
+      <line className="technical-outline-heavy" x1={outerLeft + outerRadius} x2={outerRight - outerRadius} y1={floorY} y2={floorY} />
+
+      {gap > 0 && (
+        <DrawingNote
+          x={sectionCx}
+          y={cavityNoteY - 6}
+          text={`vão interno = tubo + ${formatDecimalLabel(fitAllowanceMm)} mm`}
+          anchor="middle"
+          leader={`M ${innerLeft} ${cavityNoteY} V ${wallTop - 3} M ${innerRight} ${cavityNoteY} V ${wallTop - 3} M ${innerLeft} ${cavityNoteY} H ${innerRight}`}
+        />
+      )}
+      <line className="technical-projection" x1={tubeLeft} x2={tubeLeft} y1={tubeBottom} y2={dimensionY - 5} />
+      <line className="technical-projection" x1={tubeRight} x2={tubeRight} y1={tubeBottom} y2={dimensionY - 5} />
+      <Dimension x1={tubeLeft} y1={dimensionY} x2={tubeRight} y2={dimensionY} label={`${sizeXValue} mm`} paramKey="tamanhoBaseX" activeKey={activeKey} onSelect={onSelect} />
+      <line className="technical-projection" x1={outerLeft - 34} x2={tubeLeft} y1={tubeTop} y2={tubeTop} />
+      <line className="technical-projection" x1={outerLeft - 34} x2={outerLeft} y1={tubeBottom} y2={tubeBottom} />
+      <Dimension x1={outerLeft - 26} y1={tubeTop} x2={outerLeft - 26} y2={tubeBottom} label={`${sizeYValue} mm`} paramKey="tamanhoBaseY" activeKey={activeKey} onSelect={onSelect} />
+      <Dimension x1={innerRight} y1={thicknessDimensionY} x2={outerRight} y2={thicknessDimensionY} label={`${thicknessValue} mm`} paramKey="espessura" activeKey={activeKey} onSelect={onSelect} />
+
+      {/* O tubo continua alem da sapata; dentro dela fica escondido pela parede lateral. */}
+      <path
+        className="void"
+        d={`M ${sideLeft} ${tubeTop} H ${sideLeft - tubeOverhang} ${tubeBreakPath(sideLeft - tubeOverhang, tubeTop, tubeBottom)} H ${sideLeft}`}
+      />
+      <path
+        className="void"
+        d={`M ${sideRight} ${tubeTop} H ${sideRight + tubeOverhang} ${tubeBreakPath(sideRight + tubeOverhang, tubeTop, tubeBottom)} H ${sideRight}`}
+      />
+      <rect className="part" x={sideLeft} y={wallTop} width={sideLength} height={floorY - wallTop} rx={outerRadius} />
+      <line className="technical-hidden" x1={sideLeft} x2={sideRight} y1={innerFloorY} y2={innerFloorY} />
+      <line className="technical-hidden" x1={sideLeft} x2={sideRight} y1={tubeTop} y2={tubeTop} />
+      {pinPositions.map((pinX) => (
+        <g key={`pin-${pinX}`}>
+          <line className="technical-centerline" x1={pinX} x2={pinX} y1={innerFloorY - pinHeight - 10} y2={floorY + 10} />
+          <path className="technical-hidden" d={barbedPinPath(pinX, innerFloorY, pinWidth, pinHeight)} />
+        </g>
+      ))}
+      <line className="technical-outline-heavy" x1={sideLeft + outerRadius} x2={sideRight - outerRadius} y1={floorY} y2={floorY} />
+      {pinCount > 0 && (
+        <DrawingNote
+          x={sideLeft}
+          y={pinNoteY}
+          text={`${pinCount} pinos Ø${formatDecimalLabel(pinDiameterMm)} mm`}
+          anchor="start"
+          leader={`M ${pinPositions[0]} ${innerFloorY - pinHeight} V ${pinNoteY + 6}`}
+        />
+      )}
+      <Dimension x1={sideLeft} y1={dimensionY} x2={sideRight} y2={dimensionY} label={`${lengthValue} mm`} paramKey="comprimento" activeKey={activeKey} onSelect={onSelect} />
+    </>
+  );
+}
+
+// Pino com farpa: haste reta e cabeca conica mais larga, apoiado no fundo do canal.
+function barbedPinPath(cx, baseY, width, height) {
+  const stem = width / 2;
+  const barb = stem + Math.min(3, width * 0.22);
+  const barbY = baseY - height * 0.55;
+  const tipY = baseY - height;
+
+  return [
+    `M ${cx - stem} ${baseY}`,
+    `V ${barbY}`,
+    `L ${cx - barb} ${barbY}`,
+    `L ${cx - stem * 0.45} ${tipY}`,
+    `H ${cx + stem * 0.45}`,
+    `L ${cx + barb} ${barbY}`,
+    `L ${cx + stem} ${barbY}`,
+    `V ${baseY}`
+  ].join(" ");
+}
+
+// Linha de ruptura em S na ponta do tubo, que continua alem da sapata.
+function tubeBreakPath(x, fromY, toY) {
+  const middle = (fromY + toY) / 2;
+  const direction = toY > fromY ? 1 : -1;
+  const quarter = Math.abs(toY - fromY) / 4;
+
+  return `C ${x + 7} ${middle - direction * quarter}, ${x - 7} ${middle + direction * quarter}, ${x} ${toY}`;
+}
+
+function formatDecimalLabel(value) {
+  return String(Number(value)).replace(".", ",");
+}
+
+// Anotacao fixa do desenho (folga, pinos): nao e cota editavel.
+function DrawingNote({ x, y, text, anchor = "start", leader, muted = false }) {
+  return (
+    <g className={`drawing-note${muted ? " is-muted" : ""}`}>
+      {leader && <path className="technical-projection" d={leader} fill="none" />}
+      <text x={x} y={y} style={{ textAnchor: anchor }}>{text}</text>
+    </g>
   );
 }
 

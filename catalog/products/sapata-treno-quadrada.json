@@ -1,0 +1,48 @@
+{
+  "productId": "sapata-treno-quadrada",
+  "status": "draft",
+  "name": "Sapata trenó quadrada",
+  "description": "Para o tubo quadrado ou retangular da base trenó, fixada por dois pinos de encaixe.",
+  "category": { "slug": "sapata-u", "formatSlug": "quadrada" },
+  "seo": { "familySlug": "sapata-treno-quadrada" },
+  "skuPrefix": "BF-SU-QD",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": ["tamanhoBaseX", "tamanhoBaseY", "espessura", "comprimento"],
+    "parameterCodes": { "tamanhoBaseX": "BX", "tamanhoBaseY": "BY", "espessura": "ES", "comprimento": "CO" },
+    "colorCodes": { "Preto": "PR", "Branco": "BR", "Cinza": "CZ", "Marrom": "MR" }
+  },
+  "material": "TPU",
+  "colors": ["Preto", "Branco", "Cinza", "Marrom"],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "base-u-rect",
+  "ui": {
+    "fixation": "pinos de encaixe no tubo",
+    "summaryName": "Sapata trenó para tubo quadrado ou retangular",
+    "applications": ["cadeiras base trenó", "mesas base trenó", "tubos quadrados e retangulares"]
+  },
+  "visuals": [],
+  "notes": ["Informe as medidas externas reais do tubo. Os dois pinos entram em furos feitos na face de baixo do tubo."],
+  "parameters": [
+    { "key": "tamanhoBaseX", "label": "Largura externa do tubo", "type": "dimension", "unit": "mm", "min": 10, "max": 60, "step": 0.1, "default": 20, "role": "primary-width" },
+    { "key": "tamanhoBaseY", "label": "Altura externa do tubo", "type": "dimension", "unit": "mm", "min": 10, "max": 60, "step": 0.1, "default": 20, "role": "secondary-width" },
+    { "key": "comprimento", "label": "Comprimento da sapata", "type": "dimension", "unit": "mm", "min": 20, "max": 100, "step": 1, "default": 50, "role": "secondary-width" },
+    { "key": "espessura", "label": "Espessura da sapata", "type": "dimension", "unit": "mm", "min": 1.5, "max": 4, "step": 0.1, "default": 2, "role": "wall-thickness" }
+  ],
+  "variants": [
+    {
+      "id": "com-pinos",
+      "code": "CP",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Sapata_Treno_Quadrada.gh",
+        "modelVersion": "sled-square-gh-v1",
+        "sliderOrder": ["tamanhoBaseX", "tamanhoBaseY", "comprimento", "espessura"],
+        "technicalDefaults": { "fitAllowanceMm": 0.3, "pinCount": 2, "pinDiameterMm": 4.8, "pinHeightMm": 3.5, "filletRadiusMm": 1 }
+      },
+      "pricing": { "surfaceId": "sapata-u:quadrada:com-pinos", "strategy": "sliced_dataset", "saleMultiplier": 4 }
+    }
+  ]
+}
