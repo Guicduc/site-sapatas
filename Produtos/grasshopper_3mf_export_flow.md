@@ -146,6 +146,12 @@ npm run export:gh
 
 O modo direcionado exporta somente assinaturas requeridas que ainda nao existem no dataset.
 
+Para a Sapata treno quadrada (`sapata-u:quadrada:com-pinos`), o plano de 480
+amostras inclui os 16 cantos dos limites publicos e a configuracao padrao.
+Variam apenas `tamanhoBaseX`, `tamanhoBaseY`, `comprimento` e `espessura`.
+Os controles tecnicos e o painel `Escala ponta pino` ficam com os valores do
+arquivo `.gh`.
+
 Padrao recomendado para os arquivos `.gh`:
 
 - expor a geometria final em uma saida chamada `EXPORT_3MF`;

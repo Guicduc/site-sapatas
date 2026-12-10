@@ -5,6 +5,7 @@
 
 import csv
 import datetime
+import itertools
 import os
 import re
 import traceback
@@ -474,6 +475,31 @@ PRODUCT_CONFIGS = [
             "diametro": parameter(5, 60, 17.8, 0.1),
             "comprimento": parameter(5, 100, 29.4, 0.1),
             "espessura": parameter(0.5, 3, 1.5, 0.1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Sapata_Treno_Quadrada.gh",
+        "product_family": "sapata-treno-quadrada",
+        "category_slug": "sapata-u",
+        "format_slug": "quadrada",
+        "variant_slug": "com-pinos",
+        "has_neck": False,
+        # Somente os quatro sliders publicos variam. Os controles tecnicos
+        # preservam os valores gravados no Grasshopper.
+        "slider_order": ["tamanhoBaseX", "tamanhoBaseY", "comprimento", "espessura"],
+        "sampling": {
+            "force_axis_keys": ["espessura"],
+            "target_count": 480,
+            "required_samples": [
+                {"tamanhoBaseX": x, "tamanhoBaseY": y, "comprimento": length, "espessura": thickness}
+                for x, y, length, thickness in itertools.product((10, 60), (10, 60), (20, 100), (1.5, 4))
+            ],
+        },
+        "parameters": {
+            "tamanhoBaseX": parameter(10, 60, 20, 0.1),
+            "tamanhoBaseY": parameter(10, 60, 20, 0.1),
+            "comprimento": parameter(20, 100, 50, 1),
+            "espessura": parameter(1.5, 4, 2, 0.1),
         },
     },
 ]
@@ -1729,13 +1755,20 @@ def write_dataset(rows):
         rows = preserved_rows + rows
 
     mode = "ab" if APPEND_DATASET and not REPLACE_EXISTING and os.path.isfile(DATASET_PATH) else "wb"
+    headers = CANONICAL_HEADERS
+    if mode == "ab":
+        with open(DATASET_PATH, "rb") as handle:
+            headers = next(csv.reader(handle))
+        missing_headers = set(CANONICAL_HEADERS) - set(headers)
+        if missing_headers:
+            raise ValueError("Colunas ausentes no dataset: {}".format(", ".join(sorted(missing_headers))))
     with open(DATASET_PATH, mode) as handle:
-        writer = csv.DictWriter(handle, fieldnames=CANONICAL_HEADERS)
+        writer = csv.DictWriter(handle, fieldnames=headers)
         if mode == "wb":
             writer.writeheader()
         for row in rows:
             normalized = {}
-            for header in CANONICAL_HEADERS:
+            for header in headers:
                 normalized[header] = row.get(header, "")
             writer.writerow(normalized)
 
