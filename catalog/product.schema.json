@@ -133,6 +133,22 @@
             "minimumWallMm": { "type": "number", "exclusiveMinimum": 0 }
           },
           "description": "O rebaixo acompanha o diâmetro configurado e preserva a parede mínima dos dois lados."
+        },
+        "pinPlacement": {
+          "type": "object",
+          "required": ["toggleKey", "countKey", "diameterKey", "tubeWidthKey", "lengthKey", "barbExtraMm", "maxTubeWallMm", "minPinGapMm"],
+          "additionalProperties": false,
+          "properties": {
+            "toggleKey": { "type": "string" },
+            "countKey": { "type": "string" },
+            "diameterKey": { "type": "string" },
+            "tubeWidthKey": { "type": "string" },
+            "lengthKey": { "type": "string" },
+            "barbExtraMm": { "type": "number", "minimum": 0 },
+            "maxTubeWallMm": { "type": "number", "minimum": 0 },
+            "minPinGapMm": { "type": "number", "minimum": 0 }
+          },
+          "description": "Pinos com farpa no fundo do canal, igualmente espaçados no comprimento (1 no centro; 2 em 1/3 e 2/3). Só vale com o toggle ligado. Inválido se diâmetro + farpa > largura do tubo − 2 × parede máxima, ou, com 2+ pinos, se comprimento / (pinos + 1) < diâmetro + folga mínima entre pinos."
         }
       }
     },
@@ -203,6 +219,7 @@
               "neck-width",
               "wall-thickness",
               "fastener-diameter",
+              "fastener-count",
               "toggle"
             ],
             "description": "Papel semântico do parâmetro; usado por bindings de desenho e CAD."

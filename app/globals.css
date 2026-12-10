@@ -1347,6 +1347,24 @@ section {
   stroke-width: 1;
 }
 
+.drawing-note text {
+  fill: #314044;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fbfcfa;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.drawing-note.is-muted text {
+  fill: #6d7976;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 .dimension {
   cursor: pointer;
 }
@@ -10085,6 +10103,11 @@ summary {
   .configurator-workbench .dimension text,
   .compact-drawing .dimension text {
     font-size: 23px;
+  }
+
+  .configurator-workbench .drawing-note text,
+  .compact-drawing .drawing-note text {
+    font-size: 17px;
   }
 
   .configurator-workbench .dimension.is-active text,

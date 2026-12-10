@@ -47,3 +47,23 @@ Fluxo resumido: **draft → slice validado → active**.
 e auditoria. As variantes `com-parafuso` atuais são públicas e aparecem no
 configurador da categoria correspondente. A chave `pescoco` segue como entrada do
 toggle que resolve `sem-haste`/`haste` (declarado em `variants[].condition`).
+
+## Restrições de fabricação
+
+O bloco `manufacturing` declara regras cruzadas entre medidas. Elas valem no
+configurador, no preço do cliente e no servidor (`lib/product-constraints.js`). Uma
+combinação inválida fica sem preço e não entra no carrinho. A mensagem diz qual
+medida mudar.
+
+- `tubeInnerSpan`: vão interno mínimo dos tubos (tamanho externo − 2 × parede).
+- `screwClearance`: material mínimo ao redor do rebaixo do parafuso.
+- `pinPlacement`: pinos com farpa no fundo de um canal, igualmente espaçados no
+  comprimento (1 pino no centro; 2 pinos em 1/3 e 2/3). Só vale com o toggle
+  `toggleKey` ligado. Uma combinação é inválida quando:
+  - `diâmetro + barbExtraMm > largura do tubo − 2 × maxTubeWallMm` (a farpa não cabe
+    dentro do tubo);
+  - com 2 ou mais pinos, `comprimento / (pinos + 1) < diâmetro + minPinGapMm` (pinos
+    perto demais).
+
+  Na Sapata trenó quadrada: farpa +2 mm, parede do tubo até 2 mm e 4 mm entre pinos.
+  O amostrador de preço precisa aplicar exatamente as mesmas regras.

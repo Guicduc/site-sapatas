@@ -1,0 +1,90 @@
+{
+  "productId": "sapata-treno-quadrada",
+  "status": "draft",
+  "name": "Sapata trenó quadrada",
+  "description": "Para o tubo quadrado ou retangular da base trenó, com pinos de encaixe opcionais.",
+  "category": { "slug": "sapata-u", "formatSlug": "quadrada" },
+  "seo": { "familySlug": "sapata-treno-quadrada" },
+  "skuPrefix": "BF-SU-QD",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": ["tamanhoBaseX", "tamanhoBaseY", "espessura", "comprimento", "quantidadePinos", "diametroFuro"],
+    "parameterCodes": {
+      "tamanhoBaseX": "BX",
+      "tamanhoBaseY": "BY",
+      "espessura": "ES",
+      "comprimento": "CO",
+      "quantidadePinos": "QP",
+      "diametroFuro": "DF"
+    },
+    "colorCodes": { "Preto": "PR", "Branco": "BR", "Cinza": "CZ", "Marrom": "MR" }
+  },
+  "material": "TPU",
+  "colors": ["Preto", "Branco", "Cinza", "Marrom"],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "manufacturing": {
+    "pinPlacement": {
+      "toggleKey": "pinos",
+      "countKey": "quantidadePinos",
+      "diameterKey": "diametroFuro",
+      "tubeWidthKey": "tamanhoBaseX",
+      "lengthKey": "comprimento",
+      "barbExtraMm": 2,
+      "maxTubeWallMm": 2,
+      "minPinGapMm": 4
+    }
+  },
+  "drawingType": "base-u-rect",
+  "ui": {
+    "fixation": "encaixe no tubo, com pinos opcionais",
+    "summaryName": "Sapata trenó para tubo quadrado ou retangular",
+    "applications": ["cadeiras base trenó", "mesas base trenó", "tubos quadrados e retangulares"]
+  },
+  "visuals": [
+    { "role": "family", "src": "/products/final/sapata-treno-quadrada-family.png", "alt": "Sapatas trenó de fundo plano em diferentes medidas, com um pino, dois pinos ou sem pinos" },
+    { "role": "product", "variantId": "com-pinos", "src": "/products/final/sapata-treno-quadrada-com-pinos.png", "alt": "Sapata trenó quadrada de TPU grafite com dois pinos alinhados no fundo do canal" },
+    { "role": "product", "variantId": "sem-pinos", "src": "/products/final/sapata-treno-quadrada-sem-pinos.png", "alt": "Sapata trenó quadrada de TPU grafite com fundo plano e paredes retas, sem pinos" },
+    { "role": "manual", "src": "/products/final/manual-sapata-treno-quadrada.png", "alt": "Perfure a face inferior do tubo no diâmetro dos pinos, alinhe os pinos aos furos e pressione a sapata para cima até encaixar" },
+    { "role": "usage", "src": "/products/final/uso-sapata-treno-quadrada.png", "alt": "Sapata apoiada no piso e encaixada sob o tubo quadrado da cadeira base trenó, com as paredes rentes ao topo do tubo" }
+  ],
+  "notes": ["Informe as medidas externas reais do tubo. Com pinos, informe o diâmetro dos furos feitos na face de baixo do tubo."],
+  "parameters": [
+    { "key": "tamanhoBaseX", "label": "Largura externa do tubo", "type": "dimension", "unit": "mm", "min": 10, "max": 60, "step": 0.1, "default": 20, "role": "primary-width" },
+    { "key": "tamanhoBaseY", "label": "Altura externa do tubo", "type": "dimension", "unit": "mm", "min": 10, "max": 60, "step": 0.1, "default": 20, "role": "secondary-width" },
+    { "key": "comprimento", "label": "Comprimento da sapata", "type": "dimension", "unit": "mm", "min": 20, "max": 100, "step": 1, "default": 50, "role": "secondary-width" },
+    { "key": "espessura", "label": "Espessura da sapata", "type": "dimension", "unit": "mm", "min": 1.5, "max": 4, "step": 0.1, "default": 2, "role": "wall-thickness" },
+    { "key": "pinos", "label": "Pinos de encaixe (tubo com furos)", "type": "boolean", "default": true, "role": "toggle" },
+    { "key": "quantidadePinos", "label": "Quantidade de pinos", "type": "dimension", "unit": "un", "min": 1, "max": 2, "step": 1, "default": 2, "role": "fastener-count", "dependsOn": "pinos" },
+    { "key": "diametroFuro", "label": "Diâmetro do furo no tubo", "type": "dimension", "unit": "mm", "min": 4, "max": 10, "step": 0.1, "default": 4.8, "role": "fastener-diameter", "dependsOn": "pinos" }
+  ],
+  "variants": [
+    {
+      "id": "com-pinos",
+      "code": "CP",
+      "public": true,
+      "condition": { "pinos": true },
+      "cad": {
+        "script": "Produtos/Scripts-GH/Sapata_Treno_Quadrada.gh",
+        "modelVersion": "sled-square-gh-v2",
+        "sliderOrder": ["tamanhoBaseX", "tamanhoBaseY", "comprimento", "espessura", "quantidadePinos", "diametroFuro"],
+        "technicalDefaults": { "fitAllowanceMm": 0.3, "pinHeightMm": 3.5, "filletRadiusMm": 1 }
+      },
+      "pricing": { "surfaceId": "sapata-u:quadrada:com-pinos", "strategy": "sliced_dataset", "saleMultiplier": 4 }
+    },
+    {
+      "id": "sem-pinos",
+      "code": "SP",
+      "public": true,
+      "condition": { "pinos": false },
+      "cad": {
+        "script": "Produtos/Scripts-GH/Sapata_Treno_Quadrada-sem-pinos.gh",
+        "modelVersion": "sled-square-gh-v2",
+        "sliderOrder": ["tamanhoBaseX", "tamanhoBaseY", "comprimento", "espessura"],
+        "technicalDefaults": { "fitAllowanceMm": 0.3, "quantidadePinos": 0, "filletRadiusMm": 1 }
+      },
+      "pricing": { "surfaceId": "sapata-u:quadrada:sem-pinos", "strategy": "sliced_dataset", "saleMultiplier": 4 }
+    }
+  ]
+}

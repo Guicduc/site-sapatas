@@ -1010,6 +1010,13 @@ function FormatIcon({ type }) {
       {type === "base-u" && (
         <path d="M12 13 C5 21 6 34 14 41 C20 46 29 46 36 40 C44 32 43 20 36 13 Q33.5 11 31 18 C35 23 36 30 31 35 C27 39 22 38 19 35 C14 31 14 23 18 18 Q15 11 12 13 Z" />
       )}
+      {type === "base-u-rect" && (
+        <>
+          <path d="M8 12 V40 H40 V12 H35 V35 H13 V12 Z" />
+          <rect x="15" y="15" width="18" height="18" rx="2" />
+          <path d="M24 35 V30" />
+        </>
+      )}
     </svg>
   );
 }
