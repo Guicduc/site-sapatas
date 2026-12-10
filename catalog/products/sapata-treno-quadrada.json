@@ -1,6 +1,6 @@
 {
   "productId": "sapata-treno-quadrada",
-  "status": "draft",
+  "status": "active",
   "name": "Sapata trenó quadrada",
   "description": "Para o tubo quadrado ou retangular da base trenó, com pinos de encaixe opcionais.",
   "category": { "slug": "sapata-u", "formatSlug": "quadrada" },

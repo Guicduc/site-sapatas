@@ -27,10 +27,10 @@ function withValues(overrides) {
   return { ...defaults, ...overrides };
 }
 
-test("sapata treno quadrada continua draft e fora do catalogo publico", () => {
-  assert.equal(product?.status, "draft");
-  assert.ok(draftFormat, "formato draft ausente do registry completo");
-  assert.equal(getCategoryBySlug("sapata-u")?.formats.some((format) => format.slug === "quadrada"), false);
+test("sapata treno quadrada esta ativa no catalogo publico", () => {
+  assert.equal(product?.status, "active");
+  assert.ok(draftFormat, "formato ausente do registry completo");
+  assert.equal(getCategoryBySlug("sapata-u")?.formats.some((format) => format.slug === "quadrada"), true);
   assert.equal(isKnownConfiguratorGeometry(product.drawingType), true);
 });
 
@@ -136,7 +136,7 @@ test("combinacao invalida bloqueia configuracao e preco no cliente e no servidor
   assert.equal(server.pricingAvailable, false);
 });
 
-test("sem dados de slice, a sapata treno quadrada fica sem preco e sem fallback geometrico", () => {
+test("com os dados de slice publicados, servidor e preview cobram o mesmo preco por variante", () => {
   for (const [values, surfaceId] of [
     [defaults, "sapata-u:quadrada:com-pinos"],
     [withValues({ pinos: false }), "sapata-u:quadrada:sem-pinos"]
@@ -144,12 +144,16 @@ test("sem dados de slice, a sapata treno quadrada fica sem preco e sem fallback 
     const server = calculatePriceBreakdown(draftFormat, values, 1);
     const client = calculateClientPricePreview(draftFormat, values, 1);
 
-    assert.equal(server.pricingAvailable, false);
-    assert.equal(server.unitPriceBrl, 0);
-    assert.equal(client.pricingAvailable, false);
-    assert.equal(client.unitPriceBrl, 0);
+    assert.equal(server.pricingAvailable, true);
+    assert.ok(server.unitPriceBrl > 0);
+    assert.equal(client.pricingAvailable, true);
+    assert.equal(client.unitPriceBrl, server.unitPriceBrl);
     assert.equal(client.surfaceId, surfaceId);
   }
+
+  const withoutPins = calculatePriceBreakdown(draftFormat, withValues({ pinos: false }), 1).unitPriceBrl;
+  const twoPins = calculatePriceBreakdown(draftFormat, defaults, 1).unitPriceBrl;
+  assert.ok(twoPins >= withoutPins, "2 pinos nao pode sair mais barato que sem pinos");
 });
 
 function payloadFor(values, sku) {
