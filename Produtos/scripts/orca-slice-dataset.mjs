@@ -54,6 +54,8 @@ const canonicalHeaders = [
   "pescoco",
   "comprimento",
   "espessura",
+  "quantidadePinos",
+  "diametroFuro",
   "object_type",
   "area_model_units2",
   "volume_model_units3",
@@ -88,7 +90,9 @@ const parameterHeaders = [
   "paredeTubo",
   "pescoco",
   "comprimento",
-  "espessura"
+  "espessura",
+  "quantidadePinos",
+  "diametroFuro"
 ];
 
 const args = new Set(process.argv.slice(2));
