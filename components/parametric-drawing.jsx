@@ -1267,8 +1267,8 @@ function BaseURect({ format, values, activeKey, onSelect }) {
     return sideLeft + (sideLength * (index + 1)) / (pinCount + 1);
   });
 
-  const dimensionY = floorY + 36;
-  const viewTitleY = floorY + 78;
+  const dimensionY = floorY + 44;
+  const viewTitleY = floorY + 84;
   const thicknessDimensionY = tubeTop + tubeHeight * 0.55;
   const cavityNoteY = wallTop - 12;
   const pinNoteY = wallTop - 26;
@@ -1289,7 +1289,7 @@ function BaseURect({ format, values, activeKey, onSelect }) {
         height={Math.max(4, tubeHeight - tubeWallInset * 2)}
         rx={Math.max(0, tubeCorner - tubeWallInset / 2)}
       />
-      <DrawingNote x={sectionCx} y={tubeTop + tubeHeight / 2 + 5} text="tubo" anchor="middle" muted />
+      <DrawingNote x={sectionCx} y={tubeTop + tubeHeight * 0.4 + 4} text="tubo" anchor="middle" muted />
       {pinCount > 0 && (
         <path className="part" d={barbedPinPath(sectionCx, innerFloorY, pinWidth, pinHeight)} />
       )}
