@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { defaultOgImage, defaultSiteTitle, siteOpenGraph } from "@/lib/page-metadata";
 import { brand, siteUrl } from "@/lib/site-data";
-import { Barlow_Condensed } from "next/font/google";
+import { Barlow_Condensed, Manrope } from "next/font/google";
 import { DemoBanner } from "@/components/demo-banner";
 
 import "./globals.css";
@@ -16,6 +16,14 @@ const brandDisplay = Barlow_Condensed({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   variable: "--font-brand-display",
+  display: "swap"
+});
+
+// Titulos da vitrine (capa e catalogo); o restante do site segue em Arial.
+const brandHeading = Manrope({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-brand-heading",
   display: "swap"
 });
 
@@ -54,7 +62,7 @@ export const metadata = {
 export default async function RootLayout({ children }) {
   return (
     <html lang="pt-BR" data-scroll-behavior="smooth">
-      <body className={brandDisplay.variable}>
+      <body className={`${brandDisplay.variable} ${brandHeading.variable}`}>
         <CartProvider>
           <div className="page-background" aria-hidden="true" />
           <div className="site-shell">
