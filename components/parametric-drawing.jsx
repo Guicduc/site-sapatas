@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 
+import { resolveVariant } from "@/lib/client-configurator-data";
 import { MEASUREMENT_SYSTEMS, formatMeasurement } from "@/lib/measurement-units";
 
 const canvasWidth = 720;
@@ -1193,17 +1194,21 @@ function BaseU({ format, values, activeKey, onSelect }) {
 }
 
 // Perfil U de fundo reto para tubo quadrado/retangular (base treno). A cavidade e o tubo mais a
-// folga fixa; os pinos ficam no fundo do canal. Folga e pinos vem de technicalDefaults da variante.
+// folga fixa; os pinos ficam no fundo do canal, igualmente espacados no comprimento. Quantidade e
+// diametro vem das medidas (quando o toggle esta ligado) ou de technicalDefaults da variante.
 function BaseURect({ format, values, activeKey, onSelect }) {
   const sizeXValue = Number(values.tamanhoBaseX || 20);
   const sizeYValue = Number(values.tamanhoBaseY || 20);
   const lengthValue = Number(values.comprimento || 50);
   const thicknessValue = Number(values.espessura || 2);
-  const technical = format?.variants?.find((variant) => variant.cad?.technicalDefaults)?.cad.technicalDefaults || {};
+  const technical = resolveVariant(format, values)?.cad?.technicalDefaults || {};
   const fitAllowanceMm = Number(technical.fitAllowanceMm ?? 0);
-  const pinCount = Math.max(0, Math.round(Number(technical.pinCount ?? 0)));
-  const pinDiameterMm = Number(technical.pinDiameterMm ?? 0);
+  const pinCount = Math.max(0, Math.round(Number(
+    activeParameterValue(format, values, "quantidadePinos") ?? technical.quantidadePinos ?? 0
+  ) || 0));
+  const pinDiameterMm = Number(activeParameterValue(format, values, "diametroFuro") ?? technical.diametroFuro ?? 0) || 0;
   const pinHeightMm = Number(technical.pinHeightMm ?? 0);
+  const pinParamKeys = ["diametroFuro", "quantidadePinos"];
   const { width: tubeWidth, height: tubeHeight, scale: sectionScale } = scalePlanDimensions(sizeXValue, sizeYValue, {
     maxWidth: 172,
     maxHeight: 164,
@@ -1334,12 +1339,15 @@ function BaseURect({ format, values, activeKey, onSelect }) {
       ))}
       <line className="technical-outline-heavy" x1={sideLeft + outerRadius} x2={sideRight - outerRadius} y1={floorY} y2={floorY} />
       {pinCount > 0 && (
-        <DrawingNote
+        <PinCallout
           x={sideLeft}
           y={pinNoteY}
-          text={`${pinCount} pinos Ø${formatDecimalLabel(pinDiameterMm)} mm`}
-          anchor="start"
           leader={`M ${pinPositions[0]} ${innerFloorY - pinHeight} V ${pinNoteY + 6}`}
+          count={pinCount}
+          diameter={pinDiameterMm}
+          paramKeys={pinParamKeys}
+          activeKey={activeKey}
+          onSelect={onSelect}
         />
       )}
       <Dimension x1={sideLeft} y1={dimensionY} x2={sideRight} y2={dimensionY} label={`${lengthValue} mm`} paramKey="comprimento" activeKey={activeKey} onSelect={onSelect} />
@@ -1379,7 +1387,44 @@ function formatDecimalLabel(value) {
   return String(Number(value)).replace(".", ",");
 }
 
-// Anotacao fixa do desenho (folga, pinos): nao e cota editavel.
+// Valor de um parametro que esta ativo (sem dependsOn ou com o toggle ligado); senao null.
+function activeParameterValue(format, values, key) {
+  const parameter = format?.parameters?.find((item) => item.key === key);
+  if (!parameter || (parameter.dependsOn && !values?.[parameter.dependsOn])) {
+    return null;
+  }
+  const raw = values?.[key] ?? parameter.defaultValue;
+  return raw === "" || raw === null || raw === undefined ? null : raw;
+}
+
+// Chamada dos pinos (quantidade e diametro do furo): editavel, leva ao campo do diametro.
+function PinCallout({ x, y, leader, count, diameter, paramKeys, activeKey, onSelect }) {
+  const measurementSystem = useContext(MeasurementSystemContext);
+  const decorative = useContext(DecorativeContext);
+  const displayDiameter = formatMeasurement(diameter, "mm", measurementSystem);
+  const text = `${count} ${count === 1 ? "pino" : "pinos"} Ø${displayDiameter}`;
+  const active = paramKeys.includes(activeKey);
+
+  return (
+    <g
+      className={`dimension dimension--callout${active ? " is-active" : ""}`}
+      role={decorative ? undefined : "button"}
+      tabIndex={decorative ? -1 : 0}
+      aria-label={decorative ? undefined : `Editar pinos: ${text}, para furo de ${displayDiameter}`}
+      onClick={() => onSelect(paramKeys[0])}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          onSelect(paramKeys[0]);
+        }
+      }}
+    >
+      <path className="technical-projection" d={leader} fill="none" />
+      <text x={x} y={y} style={{ textAnchor: "start" }}>{text}</text>
+    </g>
+  );
+}
+
+// Anotacao fixa do desenho (folga, tubo): nao e cota editavel.
 function DrawingNote({ x, y, text, anchor = "start", leader, muted = false }) {
   return (
     <g className={`drawing-note${muted ? " is-muted" : ""}`}>
