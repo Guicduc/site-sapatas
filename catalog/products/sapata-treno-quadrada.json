@@ -71,7 +71,7 @@
         "sliderOrder": ["tamanhoBaseX", "tamanhoBaseY", "comprimento", "espessura", "quantidadePinos", "diametroFuro"],
         "technicalDefaults": { "fitAllowanceMm": 0.3, "pinHeightMm": 3.5, "filletRadiusMm": 1 }
       },
-      "pricing": { "surfaceId": "sapata-u:quadrada:com-pinos", "strategy": "sliced_dataset", "saleMultiplier": 4 }
+      "pricing": { "surfaceId": "sapata-u:quadrada:com-pinos", "strategy": "sliced_dataset", "saleMultiplier": 3 }
     },
     {
       "id": "sem-pinos",
@@ -84,7 +84,7 @@
         "sliderOrder": ["tamanhoBaseX", "tamanhoBaseY", "comprimento", "espessura"],
         "technicalDefaults": { "fitAllowanceMm": 0.3, "quantidadePinos": 0, "filletRadiusMm": 1 }
       },
-      "pricing": { "surfaceId": "sapata-u:quadrada:sem-pinos", "strategy": "sliced_dataset", "saleMultiplier": 4 }
+      "pricing": { "surfaceId": "sapata-u:quadrada:sem-pinos", "strategy": "sliced_dataset", "saleMultiplier": 3 }
     }
   ]
 }
