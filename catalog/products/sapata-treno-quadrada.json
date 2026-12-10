@@ -42,7 +42,13 @@
     "summaryName": "Sapata trenó para tubo quadrado ou retangular",
     "applications": ["cadeiras base trenó", "mesas base trenó", "tubos quadrados e retangulares"]
   },
-  "visuals": [],
+  "visuals": [
+    { "role": "family", "src": "/products/final/sapata-treno-quadrada-family.png", "alt": "Sapatas trenó de fundo plano em diferentes medidas, com um pino, dois pinos ou sem pinos" },
+    { "role": "product", "variantId": "com-pinos", "src": "/products/final/sapata-treno-quadrada-com-pinos.png", "alt": "Sapata trenó quadrada de TPU grafite com dois pinos alinhados no fundo do canal" },
+    { "role": "product", "variantId": "sem-pinos", "src": "/products/final/sapata-treno-quadrada-sem-pinos.png", "alt": "Sapata trenó quadrada de TPU grafite com fundo plano e paredes retas, sem pinos" },
+    { "role": "manual", "src": "/products/final/manual-sapata-treno-quadrada.png", "alt": "Perfure a face inferior do tubo no diâmetro dos pinos, alinhe os pinos aos furos e pressione a sapata para cima até encaixar" },
+    { "role": "usage", "src": "/products/final/uso-sapata-treno-quadrada.png", "alt": "Sapata apoiada no piso e encaixada sob o tubo quadrado da cadeira base trenó, com as paredes rentes ao topo do tubo" }
+  ],
   "notes": ["Informe as medidas externas reais do tubo. Com pinos, informe o diâmetro dos furos feitos na face de baixo do tubo."],
   "parameters": [
     { "key": "tamanhoBaseX", "label": "Largura externa do tubo", "type": "dimension", "unit": "mm", "min": 10, "max": 60, "step": 0.1, "default": 20, "role": "primary-width" },
