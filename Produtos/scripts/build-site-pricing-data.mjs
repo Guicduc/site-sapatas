@@ -29,7 +29,9 @@ const parameterKeys = [
   "paredeTubo",
   "pescoco",
   "comprimento",
-  "espessura"
+  "espessura",
+  "quantidadePinos",
+  "diametroFuro"
 ];
 
 async function main() {

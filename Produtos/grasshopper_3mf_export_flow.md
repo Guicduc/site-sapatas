@@ -146,6 +146,25 @@ npm run export:gh
 
 O modo direcionado exporta somente assinaturas requeridas que ainda nao existem no dataset.
 
+A sapata trenó quadrada usa dois arquivos Grasshopper e duas superfícies de preço:
+
+- `sapata-u:quadrada:com-pinos` usa `Sapata_Treno_Quadrada.gh`. O plano Halton
+  completa 1.400 amostras válidas para cada quantidade de pinos, incluindo as
+  amostras válidas do CSV com a mesma geometria. O diâmetro do furo varia de 4 a
+  10 mm em passos de 0,1 mm. O exportador descarta a amostra antes de resolver
+  a geometria se `diametroFuro + 2 > tamanhoBaseX - 4` ou se, com dois pinos,
+  `comprimento / 3 < diametroFuro + 4`. Os 4 mm descontados da largura
+  correspondem a duas paredes de até 2 mm.
+- `sapata-u:quadrada:sem-pinos` usa `Sapata_Treno_Quadrada-sem-pinos.gh` e
+  completa 480 amostras válidas. O arquivo mantém `quantidadePinos` igual a
+  zero e preserva o valor salvo de `diametroFuro`.
+
+As duas superfícies variam X e Y de 10 a 60 mm, comprimento de 20 a 100 mm e
+espessura de 1,5 a 4 mm. O plano inclui a configuração padrão e os cantos
+fabricáveis. Preserve a folga de perfil de 0,30 mm, a altura de pino de
+3,5 mm, o raio de filete de 1 mm e a expressão `3/10` do painel
+`Escala ponta pino` gravados nos arquivos.
+
 Padrao recomendado para os arquivos `.gh`:
 
 - expor a geometria final em uma saida chamada `EXPORT_3MF`;

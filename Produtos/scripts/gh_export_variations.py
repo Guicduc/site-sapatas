@@ -5,6 +5,7 @@
 
 import csv
 import datetime
+import itertools
 import os
 import re
 import traceback
@@ -56,6 +57,8 @@ PARAMETER_COLUMNS = [
     "pescoco",
     "comprimento",
     "espessura",
+    "quantidadePinos",
+    "diametroFuro",
 ]
 
 SLICE_COLUMNS = [
@@ -106,6 +109,36 @@ def parameter(minimum, maximum, default_value, step=1):
         "default": float(default_value),
         "step": float(step),
     }
+
+
+TRENO_QUADRADA_DIMENSIONS = {
+    "tamanhoBaseX": parameter(10, 60, 20, 0.1),
+    "tamanhoBaseY": parameter(10, 60, 20, 0.1),
+    "comprimento": parameter(20, 100, 50, 1),
+    "espessura": parameter(1.5, 4, 2, 0.1),
+}
+TRENO_QUADRADA_ORDER = ["tamanhoBaseX", "tamanhoBaseY", "comprimento", "espessura"]
+TRENO_QUADRADA_PIN_CLEARANCE = {
+    "wall_thickness_mm": 2,
+    "barb_allowance_mm": 2,
+    "spacing_allowance_mm": 4,
+}
+
+
+def treno_quadrada_corners(pin_count=0):
+    corners = []
+    clearance = TRENO_QUADRADA_PIN_CLEARANCE
+    for diameter in ((4, 10) if pin_count else (0,)):
+        min_x = max(10, diameter + clearance["barb_allowance_mm"] + 2 * clearance["wall_thickness_mm"])
+        min_length = 20
+        if pin_count == 2:
+            min_length = max(min_length, 3 * (diameter + clearance["spacing_allowance_mm"]))
+        for x, y, length, thickness in itertools.product((min_x, 60), (10, 60), (min_length, 100), (1.5, 4)):
+            values = dict(zip(TRENO_QUADRADA_ORDER, (x, y, length, thickness)))
+            if pin_count:
+                values.update(quantidadePinos=pin_count, diametroFuro=diameter)
+            corners.append(values)
+    return corners
 
 
 PRODUCT_CONFIGS = [
@@ -476,6 +509,47 @@ PRODUCT_CONFIGS = [
             "espessura": parameter(0.5, 3, 1.5, 0.1),
         },
     },
+    {
+        "source_gh": "Produtos/Scripts-GH/Sapata_Treno_Quadrada.gh",
+        "product_family": "sapata-treno-quadrada",
+        "category_slug": "sapata-u",
+        "format_slug": "quadrada",
+        "variant_slug": "com-pinos",
+        "has_neck": False,
+        "slider_order": TRENO_QUADRADA_ORDER + ["quantidadePinos", "diametroFuro"],
+        "sampling": {
+            "halton_groups": [{"quantidadePinos": 1}, {"quantidadePinos": 2}],
+            "target_per_group": 1400,
+            "required_samples": [
+                {"quantidadePinos": 1},
+                {},
+                {"diametroFuro": 10},
+            ] + treno_quadrada_corners(1) + treno_quadrada_corners(2),
+        },
+        "manufacturing": {"pin_clearance": TRENO_QUADRADA_PIN_CLEARANCE},
+        "sample_strategy": "product_halton_by_pin_count",
+        "parameters": dict(
+            TRENO_QUADRADA_DIMENSIONS,
+            quantidadePinos=parameter(1, 2, 2),
+            diametroFuro=parameter(4, 10, 4.8, 0.1),
+        ),
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Sapata_Treno_Quadrada-sem-pinos.gh",
+        "product_family": "sapata-treno-quadrada",
+        "category_slug": "sapata-u",
+        "format_slug": "quadrada",
+        "variant_slug": "sem-pinos",
+        "has_neck": False,
+        "slider_order": TRENO_QUADRADA_ORDER,
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 480,
+            "required_samples": [{}] + treno_quadrada_corners(),
+        },
+        "sample_strategy": "product_halton",
+        "parameters": TRENO_QUADRADA_DIMENSIONS,
+    },
 ]
 
 
@@ -623,13 +697,38 @@ def add_planned_variation(plan, seen, values):
     plan.append(dict(values))
 
 
+def radical_inverse(index, base):
+    result = 0.0
+    place = 1.0 / base
+    while index:
+        index, digit = divmod(index, base)
+        result += digit * place
+        place /= base
+    return result
+
+
+def halton_variations(product_config, group, count):
+    parameters = product_config["parameters"]
+    keys = [key for key in product_config["slider_order"] if key not in group]
+    prime_bases = (2, 3, 5, 7, 11)
+    for index in range(1, count + 1):
+        values = dict(group)
+        for axis, key in enumerate(keys):
+            param = parameters[key]
+            steps = int(round((param["max"] - param["min"]) / param["step"]))
+            step_index = int(radical_inverse(index, prime_bases[axis]) * (steps + 1))
+            values[key] = round_input_number(param["min"] + step_index * param["step"])
+        yield values
+
+
 def product_variation_plan(product_config):
     if not product_config:
         return []
 
     sampling = product_config.get("sampling", {})
     force_axis_keys = sampling.get("force_axis_keys", []) or []
-    if sampling.get("mode") != "dense_xy_axis" and not force_axis_keys:
+    halton_groups = sampling.get("halton_groups", [])
+    if sampling.get("mode") != "dense_xy_axis" and not force_axis_keys and not halton_groups:
         return []
 
     parameters = product_config.get("parameters", {})
@@ -642,6 +741,13 @@ def product_variation_plan(product_config):
         add_planned_variation(plan, seen, values)
 
     if TARGETED_SAMPLES_ONLY:
+        return plan
+
+    if halton_groups:
+        count = max_attempt_count(sampling["target_per_group"])
+        for group in halton_groups:
+            for values in halton_variations(product_config, group, count):
+                add_planned_variation(plan, seen, values)
         return plan
 
     add_planned_variation(plan, seen, defaults)
@@ -1433,6 +1539,17 @@ def tube_inner_span(product_config, slider_values):
 
 
 def slicer_unsafe_sample_reason(base_name, slider_values, product_config=None):
+    pin_constraint = (product_config or {}).get("manufacturing", {}).get("pin_clearance")
+    if pin_constraint:
+        diameter = numeric_slider_value(slider_values, "diametroFuro", 0)
+        inner_width = numeric_slider_value(slider_values, "tamanhoBaseX", 0) - 2 * pin_constraint["wall_thickness_mm"]
+        if diameter + pin_constraint["barb_allowance_mm"] > inner_width + 0.0001:
+            return "pin_barb_exceeds_inner_width"
+        pin_count = numeric_slider_value(slider_values, "quantidadePinos", 0)
+        pin_spacing = numeric_slider_value(slider_values, "comprimento", 0) / 3.0
+        if pin_count == 2 and pin_spacing + 0.0001 < diameter + pin_constraint["spacing_allowance_mm"]:
+            return "pin_spacing_below_minimum"
+
     span_constraint = (product_config or {}).get("manufacturing", {}).get("tube_inner_span")
     inner_span = tube_inner_span(product_config, slider_values)
     if span_constraint and inner_span is not None:
@@ -1561,15 +1678,16 @@ def existing_product_signatures(product_config):
     return signatures
 
 
-def existing_sample_count_for_family(family_slug):
+def existing_sample_offset_for_family(family_slug):
     if not APPEND_DATASET or REPLACE_EXISTING:
         return 0
     prefix = "{}__v".format(family_slug)
-    count = 0
+    offset = 0
     for row in existing_dataset_rows():
-        if (row.get("sample_id") or "").startswith(prefix):
-            count += 1
-    return count
+        sample_id = row.get("sample_id") or ""
+        if sample_id.startswith(prefix) and sample_id[len(prefix):].isdigit():
+            offset = max(offset, int(sample_id[len(prefix):]))
+    return offset
 
 
 def empty_slice_values():
@@ -1605,6 +1723,18 @@ def process_file(Grasshopper, gh_path):
 
     variation_plan = product_variation_plan(product_config)
     existing_signatures = existing_product_signatures(product_config)
+    sampling = (product_config or {}).get("sampling", {})
+    groups = [] if TARGETED_SAMPLES_ONLY else sampling.get("halton_groups", [])
+    remaining_by_group = []
+    if groups:
+        existing_rows = existing_product_rows(product_config)
+        for group in groups:
+            existing_count = sum(
+                1 for row in existing_rows
+                if all(value_matches(row, key, value) for key, value in group.items())
+                and not slicer_unsafe_sample_reason(base_name, row, product_config)
+            )
+            remaining_by_group.append(max(0, sampling["target_per_group"] - existing_count))
     if TARGETED_SAMPLES_ONLY:
         plan_signatures = [
             public_parameter_signature(product_config, values)
@@ -1613,6 +1743,9 @@ def process_file(Grasshopper, gh_path):
         target_valid = len([signature for signature in plan_signatures if signature not in existing_signatures])
         max_attempts = len(variation_plan)
         log("Plano de amostragem direcionado: {} variacoes, {} novas no append".format(len(variation_plan), target_valid))
+    elif groups:
+        target_valid = sum(remaining_by_group)
+        max_attempts = len(variation_plan)
     elif variation_plan:
         plan_signatures = [
             public_parameter_signature(product_config, values)
@@ -1634,13 +1767,21 @@ def process_file(Grasshopper, gh_path):
         log("Assinaturas existentes no dataset: {}".format(len(existing_signatures)))
     sample_offset = SAMPLE_OFFSET
     if APPEND_DATASET and SAMPLE_OFFSET == 0:
-        sample_offset = existing_sample_count_for_family(family_slug)
+        sample_offset = existing_sample_offset_for_family(family_slug)
 
     for attempt_index in range(max_attempts):
         if len(rows) >= target_valid:
             break
-        clear_doc()
         planned_values = variation_plan[attempt_index] if attempt_index < len(variation_plan) else None
+        group_index = None
+        if groups:
+            group_index = next(
+                index for index, group in enumerate(groups)
+                if all(planned_values[key] == value for key, value in group.items())
+            )
+            if not remaining_by_group[group_index]:
+                continue
+        clear_doc()
         slider_values = apply_variation(sliders, attempt_index, max_attempts, product_config, planned_values) if sliders else {}
         signature = public_parameter_signature(product_config, slider_values)
         if signature and signature in seen_parameter_signatures:
@@ -1657,11 +1798,13 @@ def process_file(Grasshopper, gh_path):
         sample_id = "{}__v{:02d}".format(family_slug, sample_number)
         geometries = collect_geometries(export_component, only_export_output)
         if not geometries:
-            log("Sem solidos exportaveis no {}: {} tentativa {}".format(selection_source, base_name, attempt_index + 1))
+            log("Sem solidos exportaveis no {}: {} tentativa {} ({})".format(
+                selection_source, base_name, attempt_index + 1, format_slider_values(slider_values)))
             continue
 
         geom = final_export_geometry(geometries, selection_source, sample_id)
         if geom is None:
+            log("Sem geometria final em {} ({})".format(sample_id, format_slider_values(slider_values)))
             continue
         geom = add_base_shoe_neck_if_missing(geom, product_config, slider_values, sample_id)
         object_id = add_geometry(geom)
@@ -1698,6 +1841,8 @@ def process_file(Grasshopper, gh_path):
         row.update(metric_values)
         row.update(empty_slice_values())
         rows.append(row)
+        if group_index is not None:
+            remaining_by_group[group_index] -= 1
         log("Exportado {}".format(output_path))
     if len(rows) < target_valid:
         log("AVISO: {} gerou apenas {} de {} amostras validas no {}".format(base_name, len(rows), target_valid, selection_source))
@@ -1729,13 +1874,20 @@ def write_dataset(rows):
         rows = preserved_rows + rows
 
     mode = "ab" if APPEND_DATASET and not REPLACE_EXISTING and os.path.isfile(DATASET_PATH) else "wb"
+    headers = CANONICAL_HEADERS
+    if mode == "ab":
+        with open(DATASET_PATH, "rb") as handle:
+            headers = next(csv.reader(handle))
+        missing_headers = set(CANONICAL_HEADERS) - set(headers)
+        if missing_headers:
+            raise ValueError("Colunas ausentes no dataset: {}".format(", ".join(sorted(missing_headers))))
     with open(DATASET_PATH, mode) as handle:
-        writer = csv.DictWriter(handle, fieldnames=CANONICAL_HEADERS)
+        writer = csv.DictWriter(handle, fieldnames=headers)
         if mode == "wb":
             writer.writeheader()
         for row in rows:
             normalized = {}
-            for header in CANONICAL_HEADERS:
+            for header in headers:
                 normalized[header] = row.get(header, "")
             writer.writerow(normalized)
 
