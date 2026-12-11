@@ -18,7 +18,7 @@ As pastas `site/` e `pricing-lab/` foram removidas do versionamento nesta reorga
 ## Rotas publicas
 
 - `/` e `/catalogo`: renderizam o catalogo configuravel com `ProductCatalog`. O `/catalogo` acrescenta o guia `CatalogChooser` (`components/catalog-chooser.jsx`, dados em `lib/catalog-guide.js`): links visiveis, tambem no mobile, para as familias agrupadas por onde a peca encaixa. Novas familias precisam entrar em `catalogGuideGroups` (o teste de `seo-internal-links` cobra). FAQ e `/como-funciona` usam `getFamilyLink`/`getCatalogGuideHref` para links contextuais.
-- `/configurar/[categoria]`: abre o configurador de uma categoria de produto. Aceita `?formato=` e as medidas do formato na URL (`?formato=quadrado&tamanhoBaseX=20&tamanhoBaseY=20`), validadas por `parsePrefillValues` em `lib/configurator-prefill.js`; medida invalida e ignorada. O canonical continua sem query.
+- `/configurar/[categoria]`: abre o configurador de uma categoria de produto. Aceita `?formato=` e as medidas do formato na URL (`?formato=quadrado&tamanhoBaseX=20&tamanhoBaseY=20`), validadas por `parsePrefillValues` em `lib/configurator-prefill.js`; medida invalida e ignorada. Opcoes booleanas entram como `1`/`0` (`pescoco=1`), e `cor` e `quantidade` sao lidas por `parsePrefillOptions`. O botao "Copiar configuracao para enviar" (painel de cor e quantidade) monta esse link com `lib/configurator-share.js` e copia um texto curto com medidas, cor, quantidade e o link. O canonical continua sem query.
 - `/carrinho`: exibe itens salvos no carrinho local do navegador.
 - `/pedido-confirmado`: mostra o resultado do pedido/pagamento.
 - `/demonstracao/[token]`: ativa por cookie o ambiente de testes isolado, sem persistencia operacional.

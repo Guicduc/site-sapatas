@@ -11891,3 +11891,58 @@ summary {
     text-wrap: balance;
   }
 }
+
+/* Copiar configuracao: acao discreta abaixo de cor e quantidade, no celular e no desktop. */
+.configurator-share {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.configurator-share__button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary-dark);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.configurator-share__button.is-copied {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.configurator-share__button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.configurator-share__status {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.configurator-share__status:empty {
+  display: none;
+}
+
+@media (min-width: 981px) {
+  .configurator-share__button {
+    min-height: 32px;
+    font-size: 0.84rem;
+  }
+}

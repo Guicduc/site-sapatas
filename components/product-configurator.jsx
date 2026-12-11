@@ -25,8 +25,10 @@ import {
 import { getConfiguratorVisuals } from "@/lib/product-visuals";
 import { clampCartQuantity, MAX_CART_ITEM_QUANTITY } from "@/lib/client-cart";
 import { calculateClientPricePreview } from "@/lib/client-pricing-preview";
-import { trackAddToCart, trackViewItem } from "@/lib/analytics";
-import { buildConfiguratorViewItem, withPrefill } from "@/lib/configurator-view-item";
+import { trackAddToCart, trackShareConfiguration, trackViewItem } from "@/lib/analytics";
+import { copyTextToClipboard } from "@/lib/clipboard";
+import { buildConfiguratorViewItem, prefillColor, withPrefill } from "@/lib/configurator-view-item";
+import { buildConfigurationSharePath, buildConfigurationShareText } from "@/lib/configurator-share";
 import {
   buildConfigurationSku,
   calculateLeadTime,
@@ -63,20 +65,25 @@ const FORMAT_SELECTOR_LABELS = {
   }
 };
 
-export function ProductConfigurator({ category, initialFormatSlug, initialValues }) {
+export function ProductConfigurator({ category, initialFormatSlug, initialValues, initialColor, initialQuantity }) {
   const router = useRouter();
   const firstFormat = getFormat(category, initialFormatSlug) || category.formats[0];
   const [formatSlug, setFormatSlug] = useState(firstFormat.slug);
   const format = getFormat(category, formatSlug) || category.formats[0];
-  // Medidas vindas da URL (validadas no servidor por parsePrefillValues). Valem so para o
-  // formato inicial e sao descartadas quando o cliente troca de formato.
-  const prefillRef = useRef({ formatSlug: firstFormat.slug, values: initialValues || {} });
+  // Medidas e cor vindas da URL (validadas no servidor por parsePrefillValues e
+  // parsePrefillOptions). Valem so para o formato inicial e sao descartadas quando o cliente
+  // troca de formato.
+  const prefillRef = useRef({
+    formatSlug: firstFormat.slug,
+    values: initialValues || {},
+    color: initialColor || null
+  });
   const [values, setValues] = useState(() => withPrefill(format, prefillRef.current));
   const [activeKey, setActiveKey] = useState(format.parameters[0]?.key || "");
-  const [color, setColor] = useState(category.colors[0]);
+  const [color, setColor] = useState(() => prefillColor(category, format, prefillRef.current));
   const [finish, setFinish] = useState(category.finishes[0] || "não se aplica");
-  const [quantity, setQuantity] = useState(1);
-  const [quantityDraft, setQuantityDraft] = useState("1");
+  const [quantity, setQuantity] = useState(initialQuantity || 1);
+  const [quantityDraft, setQuantityDraft] = useState(String(initialQuantity || 1));
   const [added, setAdded] = useState(false);
   // Erro visivel em cada campo de medida (texto digitado fora da faixa ou invalido).
   const [inputErrors, setInputErrors] = useState({});
@@ -102,7 +109,7 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
     const nextFormat = getFormat(category, formatSlug) || category.formats[0];
     setValues(withPrefill(nextFormat, prefillRef.current));
     setActiveKey(nextFormat.parameters[0]?.key || "");
-    setColor(category.colors[0]);
+    setColor(prefillColor(category, nextFormat, prefillRef.current));
     setFinish(category.finishes[0] || "não se aplica");
     setAdded(false);
     setInputErrors({});
@@ -184,10 +191,13 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
     // trocar o formato nao pode apagar a origem da visita antes do aceite de cookies.
     const params = new URLSearchParams(window.location.search);
     params.set("formato", nextSlug);
-    // As medidas pre-preenchidas eram do formato anterior.
+    // As medidas pre-preenchidas (e a cor/quantidade de um link compartilhado) eram do
+    // formato anterior.
     for (const parameter of format.parameters) {
       params.delete(parameter.key);
     }
+    params.delete("cor");
+    params.delete("quantidade");
     window.history.replaceState(null, "", `/configurar/${category.slug}?${params.toString()}`);
   }
 
@@ -279,7 +289,9 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
     setQuantityDraft(String(nextQuantity));
   }
 
-  function handleAddToCart() {
+  // Medidas que valem agora, incluindo o que esta digitado e ainda nao confirmado. Devolve
+  // null (e leva ate o campo) quando alguma medida precisa de correcao.
+  function collectFinalValues() {
     // Campo ainda em edicao (comum no iPhone, sem Enter): sair dele confirma ou mostra o erro
     // antes de qualquer decisao. O resultado chega pelo draftsRef de forma sincrona.
     const activeElement = typeof document === "undefined" ? null : document.activeElement;
@@ -305,12 +317,21 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
 
     if (firstInvalidKey) {
       focusField(firstInvalidKey);
-      return;
+      return null;
     }
 
     const finalIssues = validateConfiguration(format, finalValues);
     if (finalIssues.length > 0) {
       focusField(visibleParameters[0]?.key);
+      return null;
+    }
+
+    return finalValues;
+  }
+
+  function handleAddToCart() {
+    const finalValues = collectFinalValues();
+    if (!finalValues) {
       return;
     }
 
@@ -350,6 +371,40 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
     });
     setAdded(true);
     router.push("/carrinho");
+  }
+
+  // "Copiar configuracao": texto curto com as medidas e um link que reabre tudo igual.
+  async function handleCopyConfiguration() {
+    const finalValues = collectFinalValues();
+    if (!finalValues) {
+      return "invalid";
+    }
+
+    const finalQuantity = commitQuantityDraft();
+    const path = buildConfigurationSharePath({
+      categorySlug: category.slug,
+      format,
+      values: finalValues,
+      color,
+      defaultColor: category.colors[0],
+      quantity: finalQuantity
+    });
+    const text = buildConfigurationShareText({
+      productName: getSummaryProductName(format),
+      categorySlug: category.slug,
+      format,
+      values: finalValues,
+      measurementUnit: measurementSystem === MEASUREMENT_SYSTEMS.IMPERIAL ? "in" : "mm",
+      color,
+      quantity: finalQuantity,
+      url: `${window.location.origin}${path}`
+    });
+
+    const copied = await copyTextToClipboard(text);
+    if (copied) {
+      trackShareConfiguration({ categorySlug: category.slug, formatSlug: format.slug });
+    }
+    return copied ? "copied" : "failed";
   }
 
   function handlePrimaryAction() {
@@ -498,6 +553,7 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
               onCommit={commitQuantityDraft}
               onStep={stepQuantity}
             />
+            <ShareConfigurationButton onCopy={handleCopyConfiguration} />
             </div>
 
             <ConfigurationSummary
@@ -668,6 +724,59 @@ function MobileBuyBar({
 
 // Botao principal compartilhado pela barra mobile e pelo resumo do desktop. Com medida a
 // corrigir ele diz isso e leva ate o campo; sem preco automatico vira pedido de orcamento.
+function ShareConfigurationButton({ onCopy }) {
+  const [state, setState] = useState("idle");
+  const timer = useRef(null);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  async function copy() {
+    const result = await onCopy();
+    window.clearTimeout(timer.current);
+
+    if (result === "invalid") {
+      setState("idle");
+      return;
+    }
+
+    setState(result);
+    timer.current = window.setTimeout(() => setState("idle"), result === "copied" ? 2400 : 4000);
+  }
+
+  return (
+    <div className="configurator-share">
+      <button className={`configurator-share__button is-${state}`} type="button" onClick={copy}>
+        {state === "copied" ? <ShareCheckIcon /> : <ShareCopyIcon />}
+        <span>{state === "copied" ? "Configuração copiada" : "Copiar configuração para enviar"}</span>
+      </button>
+      <p className="configurator-share__status" role="status">
+        {state === "copied"
+          ? "Cole no WhatsApp ou e-mail. O link abre estas medidas, cor e quantidade."
+          : state === "failed"
+            ? "Não foi possível copiar. Copie o endereço desta página."
+            : ""}
+      </p>
+    </div>
+  );
+}
+
+function ShareCopyIcon() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+      <path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5" />
+    </svg>
+  );
+}
+
+function ShareCheckIcon() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75">
+      <path d="M3 8.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function PrimaryAction({ problem, pricingAvailable, onPrimaryAction, block = false }) {
   const blockClass = block ? " button-block summary-panel__cta" : "";
 

@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ProductConfigurator } from "@/components/product-configurator";
 import { buildCatalogTrail } from "@/lib/breadcrumbs";
 import { getCategoryBySlug, getFormat, productCategories } from "@/lib/configurator-data";
-import { parsePrefillValues } from "@/lib/configurator-prefill";
+import { parsePrefillOptions, parsePrefillValues } from "@/lib/configurator-prefill";
 import { buildPageMetadata, getConfiguratorOgImage } from "@/lib/page-metadata";
 
 export function generateStaticParams() {
@@ -40,6 +40,8 @@ export default async function ConfigurePage({ params, searchParams }) {
   const initialFormat = getFormat(category, initialFormatSlug) || category.formats[0];
   // Medidas na URL (paginas /medidas, feed do Merchant Center, anuncios de medida exata).
   const initialValues = parsePrefillValues(initialFormat, resolvedSearchParams);
+  // Cor e quantidade do link de "Copiar configuracao".
+  const initialOptions = parsePrefillOptions(category, resolvedSearchParams);
 
   return (
     <>
@@ -48,6 +50,8 @@ export default async function ConfigurePage({ params, searchParams }) {
         category={category}
         initialFormatSlug={initialFormat.slug}
         initialValues={initialValues}
+        initialColor={initialOptions.color}
+        initialQuantity={initialOptions.quantity}
       />
     </>
   );
