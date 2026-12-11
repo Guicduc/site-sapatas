@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { copyTextToClipboard } from "@/lib/clipboard";
+
 // Botao compacto para copiar o numero do pedido. Fica dentro do <summary> da
 // linha do pedido, entao o clique nao pode abrir/fechar o <details>.
 export function CopyOrderNumberButton({ orderNumber }) {
@@ -13,13 +15,7 @@ export function CopyOrderNumberButton({ orderNumber }) {
   async function copy(event) {
     event.preventDefault();
     event.stopPropagation();
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(orderNumber);
-      ok = true;
-    } catch {
-      ok = copyWithTextarea(orderNumber);
-    }
+    const ok = await copyTextToClipboard(orderNumber);
     setState(ok ? "copied" : "failed");
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState("idle"), 1800);
@@ -43,23 +39,6 @@ export function CopyOrderNumberButton({ orderNumber }) {
       <span className="aw-visually-hidden" aria-live="polite">{state === "copied" ? "Copiado" : state === "failed" ? "Falhou" : ""}</span>
     </button>
   );
-}
-
-function copyWithTextarea(text) {
-  try {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand("copy");
-    textarea.remove();
-    return ok;
-  } catch {
-    return false;
-  }
 }
 
 function CopyIcon() {
