@@ -14,7 +14,7 @@ Eventos atuais:
 
 - `payment_customer_email`: comprovante ou falha de pagamento.
 - `payment_review_email`: alerta interno para pagamento tardio ou divergente.
-- `focus_nfe_invoice`: etapa fiscal apos pagamento aprovado. Durante a pausa (`INVOICE_AUTOMATION_ENABLED=false`), registra `manual_pending` e conclui o evento sem chamar a Focus NFe. Com a automacao ativa, solicita a emissao via API.
+- `focus_nfe_invoice`: etapa fiscal apos pagamento aprovado. Durante a pausa (`INVOICE_AUTOMATION_ENABLED=false`), registra `manual_pending`, avisa o gatilho do agente de emissao (`INVOICE_AGENT_WEBHOOK_URL`, best-effort, resultado em `invoiceAgent`) e conclui o evento sem chamar a Focus NFe. Com a automacao ativa, solicita a emissao via API.
 
 ## Integridade do status de pagamento
 

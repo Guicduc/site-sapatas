@@ -12,14 +12,24 @@ Enquanto a pausa durar:
 2. Em `/admin/pedidos?fila=notafiscal` ("NF a emitir") ficam todos os pedidos pagos, nao cancelados e sem revisao de pagamento cuja NF ainda nao foi emitida, cancelada ou marcada como nao requerida. O resumo do admin mostra o total.
 3. Cada pedido da fila mostra "Dados para emissao manual da NF-e": destinatario, CPF/CNPJ, endereco, CFOP/NCM/CSOSN, itens com desconto rateado, frete e total, calculados pelo mesmo montador do payload fiscal (nada e enviado a API). O botao "Copiar dados fiscais (JSON)" copia o conjunto completo. Se faltar dado (ex.: pedido sem CPF/CNPJ), a ficha mostra o motivo.
 4. Antes de emitir manualmente um pedido com tentativa automatica anterior, a operacao consulta a referencia do pedido no painel Focus NFe. Uma solicitacao aceita antes da pausa ainda pode ser autorizada depois dela, sem atualizar o site. Se a nota ja estiver autorizada, registre a existente; se estiver processando, aguarde a resolucao. Emita outra nota apenas depois de confirmar que nao existe NF-e autorizada ou em processamento para a compra. Na secao "Nota fiscal", selecione "NF emitida no emissor", informe numero, serie e chave de 44 digitos e clique em "Salvar nota fiscal". A data do registro e preenchida automaticamente. O salvamento altera somente a NF e o pedido sai da fila.
-5. Notificacoes antigas da Focus em `/api/webhooks/focus-nfe` recebem `200` com `ignored: invoice_automation_paused`, para nao gerar reenvio infinito.
-6. O health check (`/api/integrations/health`) mostra `manual:focus_nfe_pausado`, e `npm run invoice:audit` marca `automation_enabled` para confirmacao.
+5. Com `INVOICE_AGENT_WEBHOOK_URL` configurada, o mesmo evento fiscal avisa o gatilho webhook do T3 (ver "Emissao assistida por agente" abaixo), que abre uma thread do Codex para emitir a nota e registra-la no pedido.
+6. Notificacoes antigas da Focus em `/api/webhooks/focus-nfe` recebem `200` com `ignored: invoice_automation_paused`, para nao gerar reenvio infinito.
+7. O health check (`/api/integrations/health`) mostra `manual:focus_nfe_pausado`, e `npm run invoice:audit` marca `automation_enabled` para confirmacao.
 
 Ao publicar a pausa, conferir no painel do emissor todas as tentativas automaticas ainda `api_pending` ou `api_failed`, inclusive falhas de timeout. A pausa nao cancela solicitacoes ja recebidas pela Focus NFe. Consulta e cancelamento pela API do site tambem ficam indisponiveis, portanto a reconciliacao e feita no painel.
 
 O seletor manual oferece somente "NF a emitir", "NF emitida no emissor", "NF nao requerida" e "NF cancelada". Estados `api_*` ja registrados aparecem como situacao atual automatica e sao preservados em um salvamento sem mudanca de status; o operador nao pode atribuir uma autorizacao da API manualmente. Observacoes ficam recolhidas na propria secao. Se a NF mudar depois de abrir a ficha, o admin pede que os dados atualizados sejam conferidos antes de salvar.
 
 O registro de "NF emitida no emissor" exige numero, serie e chave com 44 digitos. Pedidos cancelados ou reembolsados que ja tinham NF emitida mantem apenas a possibilidade de registrar o cancelamento confirmado no emissor e observacoes; isso nao reabre producao ou expedicao. Com automacao ativa, uma NF `api_pending` nao aceita troca manual de status; uma NF cujo cancelamento pode ser feito pela API usa o comando especifico de cancelamento, sem marcar o resultado apenas localmente.
+
+### Emissao assistida por agente (gatilho T3)
+
+Quando o evento fiscal marca a NF como `manual_pending`, `lib/invoice-agent-webhook.js` envia `POST` para `INVOICE_AGENT_WEBHOOK_URL` com `{ event: "invoice.manual_pending", orderId, orderNumber, sentAt }`. O corpo nao leva dados pessoais nem fiscais; o agente le a ficha no admin.
+
+- O gatilho e a tarefa agendada do tipo webhook "Pedido pago → thread Codex para emitir NF-e" no T3 do DESKTOP-73BRGFA, projeto BaseForma (Settings → Scheduled tasks). Ele filtra `event = invoice.manual_pending`, deduplica por `orderId` e abre uma thread do Codex (GPT 6.2 Sol) com o passo a passo do Emissor NF-e Sebrae: conferir o pedido na fila, evitar nota duplicada, cadastrar produto/cliente, regra da Matriz Fiscal por UF, conferir total, emitir, baixar o DANFE e registrar numero, serie e chave no admin.
+- A emissao roda no navegador do T3 daquela maquina, onde a conta Google do emissor ja esta logada. Se o desktop estiver desligado, o T3 guarda o aviso por ate 24 h.
+- O aviso e best-effort, com timeout de 5 s: falha, timeout ou URL ausente nao reprocessam nem falham o evento fiscal. O resultado fica no evento da fila (`invoiceAgent`: `notified`, `invoice_agent_not_configured`, `invoice_agent_http_<status>`, `invoice_agent_timeout`) em `/api/admin/outbox`, e o pedido continua em "NF a emitir" para emissao manual.
+- A URL contem o token do gatilho: guarde-a somente como variavel Sensitive no Vercel. Para trocar o token, recrie o gatilho no T3 e atualize a variavel.
 
 ### Religar a emissao automatica
 
