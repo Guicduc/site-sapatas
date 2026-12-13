@@ -1,0 +1,147 @@
+{
+  "productId": "protetor-quina-tampo",
+  "status": "draft",
+  "name": "Protetor de quina para tampo",
+  "description": "Clipe que contorna a quina do tampo na espessura e no raio do seu móvel.",
+  "category": {
+    "slug": "casa-organizacao",
+    "formatSlug": "protetor-quina"
+  },
+  "seo": {
+    "familySlug": "protetor-quina-tampo"
+  },
+  "skuPrefix": "BF-CO-PQ",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "espessuraTampo",
+      "aba",
+      "parede",
+      "raioTampo"
+    ],
+    "parameterCodes": {
+      "espessuraTampo": "ET",
+      "aba": "AB",
+      "parede": "PA",
+      "raioTampo": "RT"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "corner-guard",
+  "ui": {
+    "fixation": "clipe nas duas bordas",
+    "summaryName": "Protetor de quina para tampo",
+    "applications": [
+      "mesas",
+      "tampos",
+      "acabamento"
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/protetor-quina-tampo-product.png",
+      "alt": "Clipe grafite em L com abas de encaixe acima e abaixo da abertura para o tampo"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/protetor-quina-tampo-product.png",
+      "alt": "Clipe grafite em L com abas de encaixe acima e abaixo da abertura para o tampo"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/protetor-quina-tampo-uso.png",
+      "alt": "Protetor grafite encaixado na quina de uma mesa de madeira, cobrindo as duas bordas do tampo"
+    }
+  ],
+  "notes": [
+    "Meça a espessura do tampo e o raio do canto (0 para canto vivo)."
+  ],
+  "parameters": [
+    {
+      "key": "espessuraTampo",
+      "label": "Espessura do tampo",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 8,
+      "max": 50,
+      "step": 0.5,
+      "default": 18,
+      "role": "primary-width"
+    },
+    {
+      "key": "aba",
+      "label": "Trecho reto de cada aba",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 20,
+      "max": 60,
+      "step": 1,
+      "default": 30,
+      "role": "secondary-width"
+    },
+    {
+      "key": "parede",
+      "label": "Espessura das paredes",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 2,
+      "max": 6,
+      "step": 0.5,
+      "default": 4,
+      "role": "wall-thickness"
+    },
+    {
+      "key": "raioTampo",
+      "label": "Raio do canto do tampo (0 = canto vivo)",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 0
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Protetor_Quina_Tampo.gh",
+        "modelVersion": "protetor-quina-tampo-gh-v1",
+        "sliderOrder": [
+          "espessuraTampo",
+          "aba",
+          "parede",
+          "raioTampo"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "casa-organizacao:protetor-quina:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4,
+        "parameterKeys": [
+          "espessuraTampo",
+          "aba",
+          "parede"
+        ]
+      }
+    }
+  ]
+}

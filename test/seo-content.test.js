@@ -77,7 +77,13 @@ test("o nome operacional das categorias fica separado do rotulo publico", () => 
       ["sapata-base-lisa", "Sapata lisa"],
       ["sapata-com-parafuso", "Sapata com parafuso"],
       ["sapata-esferica", "Sapata esférica"],
-      ["sapata-u", "Sapata U"]
+      ["sapata-u", "Sapata U"],
+      ["capa-externa", "Capa externa para tubo e perfil"],
+      ["passa-fio", "Passa-fio para painel"],
+      ["batente-painel", "Batente e tampão para painel"],
+      ["reposicao-pe-movel", "Reposição para pé de móvel"],
+      ["montagem-oficina", "Peças para montagem e oficina"],
+      ["casa-organizacao", "Casa e organização"]
     ]
   );
 

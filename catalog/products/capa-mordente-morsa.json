@@ -1,0 +1,146 @@
+{
+  "productId": "capa-mordente-morsa",
+  "status": "draft",
+  "name": "Capa de mordente para morsa",
+  "description": "Protege a peça presa na morsa. O par usa duas unidades.",
+  "category": {
+    "slug": "montagem-oficina",
+    "formatSlug": "mordente"
+  },
+  "seo": {
+    "familySlug": "capa-mordente-morsa"
+  },
+  "skuPrefix": "BF-MO-MM",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "comprimento",
+      "espessuraMordente",
+      "alturaProtecao",
+      "interferencia"
+    ],
+    "parameterCodes": {
+      "comprimento": "CO",
+      "espessuraMordente": "EM",
+      "alturaProtecao": "AP",
+      "interferencia": "IN"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "vise-jaw",
+  "ui": {
+    "fixation": "nervura de pressão",
+    "summaryName": "Capa de mordente para morsa (unidade)",
+    "applications": [
+      "morsas",
+      "bancada",
+      "acabamento"
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/capa-mordente-morsa-product.png",
+      "alt": "Capa grafite de mordente com face de proteção lisa e canal aberto de paredes assimétricas"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/capa-mordente-morsa-product.png",
+      "alt": "Capa grafite de mordente com face de proteção lisa e canal aberto de paredes assimétricas"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/capa-mordente-morsa-uso.png",
+      "alt": "Duas capas grafite revestem os mordentes de uma morsa que segura um bloco de madeira acabada"
+    }
+  ],
+  "notes": [
+    "O preço é de uma capa; o par da morsa usa duas. A aba traseira precisa de 9 mm livres atrás do mordente."
+  ],
+  "parameters": [
+    {
+      "key": "comprimento",
+      "label": "Comprimento do mordente",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 50,
+      "max": 160,
+      "step": 1,
+      "default": 100,
+      "role": "secondary-width"
+    },
+    {
+      "key": "espessuraMordente",
+      "label": "Espessura da chapa do mordente",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 6,
+      "max": 20,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "key": "alturaProtecao",
+      "label": "Altura da face de proteção",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 12,
+      "max": 35,
+      "step": 1,
+      "default": 22,
+      "role": "base-height"
+    },
+    {
+      "key": "interferencia",
+      "label": "Avanço da nervura traseira",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 0.3,
+      "max": 1,
+      "step": 0.1,
+      "default": 0.5
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Capa_Mordente_Morsa.gh",
+        "modelVersion": "capa-mordente-morsa-gh-v1",
+        "sliderOrder": [
+          "comprimento",
+          "espessuraMordente",
+          "alturaProtecao",
+          "interferencia"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "montagem-oficina:mordente:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4,
+        "parameterKeys": [
+          "comprimento",
+          "espessuraMordente",
+          "alturaProtecao"
+        ]
+      }
+    }
+  ]
+}

@@ -37,6 +37,9 @@ test("registry format contracts match the current public catalog", () => {
     const legacy = legacyCategory?.formats.find((item) => item.slug === product.category.formatSlug);
 
     assert.ok(registry, `${product.productId}: registry format missing`);
+    // Produtos novos nascem só no registry (docs/ai-navigation.md); rascunhos sem
+    // formato legado não têm contrato antigo para comparar.
+    if (!legacy && product.status !== "active") continue;
     assert.ok(legacy, `${product.productId}: legacy format missing`);
     assert.deepEqual(
       pickFormatContract(registry),

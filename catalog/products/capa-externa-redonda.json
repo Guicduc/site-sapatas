@@ -1,0 +1,116 @@
+{
+  "productId": "capa-externa-redonda",
+  "status": "draft",
+  "name": "Capa externa redonda",
+  "description": "Veste a ponta do tubo redondo pelo diâmetro externo.",
+  "category": {
+    "slug": "capa-externa",
+    "formatSlug": "redonda"
+  },
+  "seo": {
+    "familySlug": "capa-externa-redonda"
+  },
+  "skuPrefix": "BF-CE-RD",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "diametro",
+      "profundidade"
+    ],
+    "parameterCodes": {
+      "diametro": "DI",
+      "profundidade": "PR"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "cap-round",
+  "ui": {
+    "fixation": "encaixe externo por pressão",
+    "summaryName": "Capa externa para tubo redondo",
+    "applications": [
+      "tubos redondos",
+      "pernas de cadeira",
+      "serralheria"
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/capa-externa-redonda-product.png",
+      "alt": "Capa cilíndrica de TPU grafite com abertura circular e paredes retas"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/capa-externa-redonda-product.png",
+      "alt": "Capa cilíndrica de TPU grafite com abertura circular e paredes retas"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/capa-externa-redonda-uso.png",
+      "alt": "Capa grafite envolvendo a ponta da perna tubular cromada de uma cadeira"
+    }
+  ],
+  "notes": [],
+  "parameters": [
+    {
+      "key": "diametro",
+      "label": "Diâmetro externo do tubo",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 12,
+      "max": 50,
+      "step": 1,
+      "default": 25,
+      "role": "primary-width"
+    },
+    {
+      "key": "profundidade",
+      "label": "Profundidade útil de encaixe",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "default": 18,
+      "role": "base-height"
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Capa_Externa_Redonda.gh",
+        "modelVersion": "capa-externa-redonda-gh-v1",
+        "sliderOrder": [
+          "diametro",
+          "profundidade"
+        ],
+        "technicalDefaults": {
+          "folga": 0
+        }
+      },
+      "pricing": {
+        "surfaceId": "capa-externa:redonda:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}
