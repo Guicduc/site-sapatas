@@ -361,11 +361,8 @@ for (const { data } of manifests) {
 
   if (!format) {
     // Produtos novos nascem só no registry (docs/ai-navigation.md: "produtos novos não devem ser
-    // cadastrados" no array legado). A paridade vale apenas para quem ainda está nos dois lados.
-    if (data.status !== "active" || !category) {
-      continue;
-    }
-    fail(data.productId, "produto sem correspondente no catálogo legado (lib/configurator-data.js)");
+    // cadastrados" no array legado), inclusive depois de ativados. A paridade vale apenas para
+    // quem ainda está nos dois lados; a mesma regra está em test/product-registry.test.js.
     continue;
   }
 

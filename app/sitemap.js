@@ -28,7 +28,10 @@ export default function sitemap() {
     images: toAbsoluteImageUrls(family.images)
   }));
 
-  const configuratorPages = productCategories.map((category) => ({
+  // Só categorias com algum formato ativo: a prévia de rascunhos não entra no sitemap.
+  const configuratorPages = productCategories
+    .filter((category) => category.formats.some((format) => format.status === "active"))
+    .map((category) => ({
     url: `${siteUrl}/configurar/${category.slug}`,
     changeFrequency: "weekly",
     priority: 0.7,

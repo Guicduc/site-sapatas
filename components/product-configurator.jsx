@@ -16,6 +16,7 @@ import {
   formatMeasurementValue,
   getCanonicalMeasurementRange,
   getDisplayRange,
+  getParameterMeasurementSystem,
   measurementSystemReducer,
   parseMeasurementInput,
   snapMeasurementValue,
@@ -452,7 +453,7 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
               <span className="configurator-price-line__note">Preço sob consulta para estas medidas</span>
             )}
           </p>
-          {format.familySlug && (
+          {format.familySlug && format.status !== "draft" && (
             <Link className="configurator-family-link" href={`/familias/${format.familySlug}`}>
               Como medir e dúvidas frequentes
               <span className="visually-hidden"> sobre {getSummaryProductName(format)}</span>
@@ -1130,9 +1131,35 @@ function FormatIcon({ type }) {
           <path d="M24 35 V30" />
         </>
       )}
+      {LINE_2026_12_ICONS[type]}
     </svg>
   );
 }
+
+// Icones simplificados dos formatos da linha 2026-12 (components/drawings/line-2026-12-*.jsx).
+const LINE_2026_12_ICONS = {
+  "cap-round": (<><circle cx="24" cy="24" r="16" /><circle cx="24" cy="24" r="11" /></>),
+  "cap-rect": (<><rect x="8" y="12" width="32" height="24" rx="4" /><rect x="13" y="17" width="22" height="14" rx="2" /></>),
+  "cap-oblong": (<><rect x="6" y="14" width="36" height="20" rx="10" /><rect x="11" y="19" width="26" height="10" rx="5" /></>),
+  "cap-triangle": (<><path d="M24 8 L42 38 H6 Z" /><path d="M24 17 L34 33 H14 Z" /></>),
+  "cap-angle": (<path d="M9 9 H39 V17 H17 V39 H9 Z M12 12 V36 H14 V14 H36 V12 Z" />),
+  "cap-inclined": (<><path d="M14 38 L20 10 H34 L30 38 Z" /><path d="M6 40 H42" /></>),
+  "sled-round-clip": (<><circle cx="24" cy="22" r="11" /><path d="M10 22 C10 34 16 38 24 38 C32 38 38 34 38 22 M8 41 H40" /></>),
+  "grommet-round": (<><circle cx="24" cy="24" r="17" /><circle cx="24" cy="24" r="12" /><circle cx="24" cy="24" r="9" /></>),
+  "grommet-oblong": (<><rect x="4" y="13" width="40" height="22" rx="11" /><rect x="10" y="18" width="28" height="12" rx="6" /></>),
+  "panel-bumper": (<><rect x="12" y="10" width="24" height="8" rx="3" /><path d="M20 18 V26 L16 34 H32 L28 26 V18" /></>),
+  "panel-plug": (<><rect x="10" y="12" width="28" height="6" rx="2" /><path d="M15 18 V34 H33 V18" /></>),
+  "glide-cap": (<><path d="M10 14 V38 H38 V14" /><path d="M10 14 H14 M34 14 H38 M16 22 H32 V30 H16 Z" /></>),
+  "leveler-sole": (<><path d="M6 28 V36 H42 V28" /><path d="M14 28 H34 M24 12 V28 M18 24 H30" /></>),
+  "felt-base": (<><rect x="8" y="16" width="32" height="14" rx="3" /><path d="M12 30 V34 H36 V30 M24 16 V24" /></>),
+  "flange-bushing": (<><path d="M8 32 H40 V38 H8 Z" /><path d="M16 32 V10 H32 V32 M21 10 V32 M27 10 V32" /></>),
+  "nut-foot": (<><path d="M12 12 H36 L40 38 H8 Z" /><path d="M19 30 L21 26 H27 L29 30 L27 34 H21 Z" /></>),
+  "vise-jaw": (<path d="M10 10 H38 V16 H16 V38 H10 Z" />),
+  "door-wedge": (<><path d="M5 38 L36 20 H43 V38 Z" /><circle cx="36" cy="30" r="3" /></>),
+  "corner-guard": (<><path d="M10 10 H38 V16 H16 V38 H10 Z" /><path d="M16 16 H38 V38 H16 Z" /></>),
+  "cable-organizer": (<><rect x="5" y="20" width="38" height="16" rx="3" /><circle cx="14" cy="22" r="4" /><circle cx="24" cy="22" r="4" /><circle cx="34" cy="22" r="4" /></>),
+  "pot-riser": (<><circle cx="24" cy="24" r="17" /><path d="M24 7 V41 M7 24 H41" /></>)
+};
 
 function ConfiguratorFields({
   format,
@@ -1232,6 +1259,7 @@ function ConfiguratorFields({
         }
 
         const isBoolean = parameter.type === "boolean";
+        const parameterSystem = getParameterMeasurementSystem(parameter, measurementSystem);
         const displayRange = isBoolean ? null : getDisplayRange(parameter, measurementSystem);
         const canonicalDisplayRange = isBoolean
           ? null
@@ -1272,10 +1300,10 @@ function ConfiguratorFields({
               role="slider"
               tabIndex={parameter.dependsOn && !values[parameter.dependsOn] ? -1 : 0}
               aria-label={parameter.label}
-              aria-valuemin={toDisplayMeasurement(Math.min(canonicalDisplayRange.min, Number(values[parameter.key] ?? parameter.min)), parameter.unit, measurementSystem)}
-              aria-valuemax={toDisplayMeasurement(Math.max(canonicalDisplayRange.max, Number(values[parameter.key] ?? parameter.min)), parameter.unit, measurementSystem)}
-              aria-valuenow={toDisplayMeasurement(values[parameter.key] ?? parameter.min, parameter.unit, measurementSystem)}
-              aria-valuetext={formatMeasurement(values[parameter.key] ?? parameter.min, parameter.unit, measurementSystem)}
+              aria-valuemin={toDisplayMeasurement(Math.min(canonicalDisplayRange.min, Number(values[parameter.key] ?? parameter.min)), parameter.unit, parameterSystem)}
+              aria-valuemax={toDisplayMeasurement(Math.max(canonicalDisplayRange.max, Number(values[parameter.key] ?? parameter.min)), parameter.unit, parameterSystem)}
+              aria-valuenow={toDisplayMeasurement(values[parameter.key] ?? parameter.min, parameter.unit, parameterSystem)}
+              aria-valuetext={formatMeasurement(values[parameter.key] ?? parameter.min, parameter.unit, parameterSystem)}
               aria-disabled={parameter.dependsOn && !values[parameter.dependsOn] ? "true" : undefined}
               onFocus={() => onFocus(parameter.key)}
               onKeyDown={(event) => handleRangeKeyDown(event, parameter)}
@@ -1290,7 +1318,7 @@ function ConfiguratorFields({
             <MeasurementInput
               parameter={parameter}
               value={values[parameter.key]}
-              measurementSystem={measurementSystem}
+              measurementSystem={parameterSystem}
               disabled={parameter.dependsOn && !values[parameter.dependsOn]}
               inputRef={(element) => {
                 fieldsRef.current[parameter.key] = element;

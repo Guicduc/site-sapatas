@@ -3,7 +3,7 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 
 import { resolveVariant } from "@/lib/client-configurator-data";
-import { MEASUREMENT_SYSTEMS, formatMeasurement } from "@/lib/measurement-units";
+import { MEASUREMENT_SYSTEMS, formatMeasurement, getParameterMeasurementSystem } from "@/lib/measurement-units";
 import { lineRenderersA, lineSideBySideA } from "@/components/drawings/line-2026-12-a";
 import { lineRenderersB, lineSideBySideB } from "@/components/drawings/line-2026-12-b";
 
@@ -16,6 +16,12 @@ export const baseBottomY = 440;
 const MeasurementSystemContext = createContext(MEASUREMENT_SYSTEMS.METRIC);
 // Copia decorativa (desenho compacto fixo no mobile): fora da ordem de foco e do leitor de tela.
 const DecorativeContext = createContext(false);
+// Parametros do formato: cotas de medidas finas continuam em mm no modo imperial.
+const ParametersContext = createContext([]);
+
+export function useDecorativeDrawing() {
+  return useContext(DecorativeContext);
+}
 // Cotas horizontais mais curtas que isto levam o texto para fora da seta, sem cobrir o traco.
 const SHORT_DIMENSION_LENGTH = 64;
 // Desenho compacto: recorte da vista (superior ou frontal) que contem a cota em edicao, na
@@ -159,6 +165,7 @@ export function ParametricDrawing({
   return (
     <MeasurementSystemContext.Provider value={measurementSystem}>
       <DecorativeContext.Provider value={compact}>
+      <ParametersContext.Provider value={format.parameters || []}>
       <div className={`drawing-panel${compact ? " drawing-panel--compact" : ""}`}>
         <svg
           ref={svgRef}
@@ -196,6 +203,7 @@ export function ParametricDrawing({
         )}
         </svg>
       </div>
+      </ParametersContext.Provider>
       </DecorativeContext.Provider>
     </MeasurementSystemContext.Provider>
   );
@@ -1440,7 +1448,9 @@ export function Dimension({ x1, y1, x2, y2, label, paramKey, activeKey, onSelect
   const active = activeKey === paramKey;
   const measurementSystem = useContext(MeasurementSystemContext);
   const decorative = useContext(DecorativeContext);
-  const displayLabel = formatDimensionLabel(label, measurementSystem);
+  const parameters = useContext(ParametersContext);
+  const parameter = parameters.find((item) => item.key === paramKey);
+  const displayLabel = formatDimensionLabel(label, getParameterMeasurementSystem(parameter, measurementSystem));
   const startX = Number(x1);
   const startY = Number(y1);
   const endX = Number(x2);
@@ -1483,11 +1493,20 @@ export function Dimension({ x1, y1, x2, y2, label, paramKey, activeKey, onSelect
       onClick={() => onSelect(paramKey)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
           onSelect(paramKey);
         }
       }}
     >
-      <line x1={lineX1} y1={lineY1} x2={lineX2} y2={lineY2} markerStart="url(#arrow)" markerEnd="url(#arrow)" />
+      {/* Cota de comprimento zero (ex.: bucha sem aba) fica clicavel pelo texto, sem setas empilhadas. */}
+      <line
+        x1={lineX1}
+        y1={lineY1}
+        x2={lineX2}
+        y2={lineY2}
+        markerStart={length > 0 ? "url(#arrow)" : undefined}
+        markerEnd={length > 0 ? "url(#arrow)" : undefined}
+      />
       <text x={labelX} y={labelY} style={{ textAnchor }}>{displayLabel}</text>
     </g>
   );

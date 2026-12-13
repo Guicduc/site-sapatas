@@ -17,6 +17,12 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy }
 ];
 
+// A previa dos rascunhos do catalogo (lib/product-registry.js) nunca pode ir para producao:
+// os produtos "draft" ainda nao passaram por teste fisico.
+if (process.env.NEXT_PUBLIC_CATALOG_PREVIEW_DRAFTS === "true" && process.env.VERCEL_ENV === "production") {
+  throw new Error("NEXT_PUBLIC_CATALOG_PREVIEW_DRAFTS=true nao e permitido no deploy de producao.");
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Hosts extras para desenvolvimento via Tailscale, sem liberar outras origens.

@@ -201,7 +201,8 @@ export function ProductCatalog({ categories, catalogOnly = false, priceFromByCat
 
 // Links rastreaveis para as paginas de familia de cada formato da categoria.
 function CategoryFamilyLinks({ category }) {
-  const formats = category.formats.filter((format) => format.familySlug);
+  // Rascunhos (previa) ainda nao tem pagina de familia.
+  const formats = category.formats.filter((format) => format.familySlug && format.status !== "draft");
 
   if (formats.length === 0) {
     return null;

@@ -5,8 +5,6 @@
 // escala por desenho. So detalhes de decimos de mm (labio, chanfro) sao desenhados exagerados.
 // Geometria: Produtos/prototipos-benchmark/moveis/*.py e oficina/sola-nivelador.py.
 
-import { useLayoutEffect, useRef, useState } from "react";
-
 import {
   Dimension,
   DrawingNote,
@@ -17,6 +15,7 @@ import {
   parameterMax,
   scaleReadableAxis,
   topViewY,
+  useDecorativeDrawing,
   viewLabelX
 } from "@/components/parametric-drawing";
 
@@ -141,22 +140,11 @@ function CenterCross({ x, y, size }) {
   );
 }
 
-// O desenho compacto (mobile) e uma copia decorativa: fora da ordem de foco e do leitor de tela.
-function useDecorativeCopy(ref) {
-  const [decorative, setDecorative] = useState(false);
-
-  useLayoutEffect(() => {
-    setDecorative(Boolean(ref.current?.closest?.(".drawing-panel--compact")));
-  }, [ref]);
-
-  return decorative;
-}
-
 // Cota angular clicavel. Angulos em graus no sentido matematico (0 = direita, 90 = para cima).
 // O arco e feito de segmentos <line> para herdar o estilo de .dimension (inclusive a cota ativa).
 function AngleDimension({ cx, cy, radius, from, to, label, labelX, labelY, anchor = "start", paramKey, activeKey, onSelect }) {
-  const ref = useRef(null);
-  const decorative = useDecorativeCopy(ref);
+  // O desenho compacto (mobile) e uma copia decorativa: fora da ordem de foco e do leitor de tela.
+  const decorative = useDecorativeDrawing();
   const active = activeKey === paramKey;
   const span = to - from;
   const inset = Math.sign(span) * Math.min(Math.abs(span) / 6, (7 / Math.max(radius, 1)) * (180 / Math.PI));
@@ -172,7 +160,6 @@ function AngleDimension({ cx, cy, radius, from, to, label, labelX, labelY, ancho
 
   return (
     <g
-      ref={ref}
       className={`dimension${active ? " is-active" : ""}`}
       role={decorative ? undefined : "button"}
       tabIndex={decorative ? -1 : 0}
@@ -180,6 +167,7 @@ function AngleDimension({ cx, cy, radius, from, to, label, labelX, labelY, ancho
       onClick={select}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
           select();
         }
       }}

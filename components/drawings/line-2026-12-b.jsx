@@ -553,7 +553,8 @@ function NutFoot({ format, values, activeKey, onSelect }) {
   const thread = measure(format, values, "rosca", 6, 4, 8);
   const diameter = measure(format, values, "diametro", 30, 22, 60);
   const height = measure(format, values, "altura", 18, 14, 40);
-  const size = [4, 6, 8].reduce((best, item) => (Math.abs(item - thread.value) < Math.abs(best - thread.value) ? item : best), 6);
+  // Mesmo desempate do script CAD (pe-equipamento-porca.py): no empate fica a rosca menor (5 -> M4).
+  const size = [4, 6, 8].reduce((best, item) => (Math.abs(item - thread.value) < Math.abs(best - thread.value) ? item : best), 4);
   const nut = NUTS[size];
   const threadLabel = `M${size}`;
   const diameterPx = span(diameter, 130, 210, 30);
