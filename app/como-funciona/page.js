@@ -23,7 +23,7 @@ const steps = [
     id: "como-medir",
     title: "Meça o móvel",
     description:
-      "Meça direto no pé do móvel. Uma régua ou trena milimetrada bem apoiada resolve; se tiver paquímetro, a medida sai ainda mais exata. Em tubos, anote a medida de fora e a espessura da parede. Em pés planos, meça a base que encosta no chão."
+      "Use uma régua milimetrada ou um paquímetro. Para ponteiras, anote a medida externa do tubo e a espessura da parede. Para pés planos, meça a face que toca o chão. Na base trenó, meça o diâmetro do tubo redondo ou a largura e a altura do tubo quadrado."
   },
   {
     title: "Configure e veja o preço",
@@ -112,12 +112,12 @@ export default function ComoFuncionaPage() {
         </ol>
 
         <div className="how-checklist">
-          <h3>Antes de configurar, tenha em mãos</h3>
+          <h3>O que conferir antes de configurar</h3>
           <ul className="feature-list">
-            <li>a medida de fora do tubo ou da base do pé que encosta no chão</li>
-            <li>a espessura da parede, no caso de tubos</li>
-            <li>a quantidade de peças e a cor</li>
-            <li>o CEP de entrega e o CPF ou CNPJ para a nota fiscal</li>
+            <li>Para ponteira interna, meça o tubo sem a peça antiga. Meça uma só parede na borda aberta.</li>
+            <li>Se o tubo mede 20 mm por fora e a parede tem 1,5 mm, sobram 17 mm por dentro. <Link href="/medidas#vao-interno">Calcule o vão do seu tubo</Link>.</li>
+            <li>Para repor uma sapata, confira a altura das outras e se há pino ou parafuso.</li>
+            <li>Escolha a quantidade e a cor. Para a compra, tenha o CEP e o CPF ou CNPJ em mãos.</li>
           </ul>
         </div>
       </section>

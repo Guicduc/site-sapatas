@@ -30,15 +30,21 @@ const faqSections = [
         ]
       },
       {
-        question: "Como devo medir antes de configurar?",
+        question: "Perdi a ponteira da cadeira. Como descubro a medida?",
         answer:
-          "Meça direto no móvel, não pela medida que veio na nota ou no anúncio. Uma régua ou trena milimetrada resolve; com paquímetro a medida fica ainda mais exata. Em tubos, anote a medida de fora e a espessura da parede: o configurador calcula o espaço interno. Em pés planos, meça a base que encosta no chão.",
+          "Meça o pé que ficou sem a peça. Se for um tubo aberto, meça o diâmetro externo ou os dois lados por fora. Na borda, meça a espessura de uma só parede com um paquímetro. Se for um pé plano, meça a face que toca o piso e veja como a sapata está presa nos outros pés.",
         links: [
           getFamilyLink("sapata-tubo-redondo"),
           getFamilyLink("sapata-tubo-quadrado"),
           getFamilyLink("sapata-tubo-oblongo"),
           { href: getCatalogGuideHref("pe-plano"), label: "Sapatas para pé plano" }
         ]
+      },
+      {
+        question: "A ponteira fica solta ou não entra. O que devo conferir?",
+        answer:
+          "Confira a espessura da parede e procure amassados ou rebarbas na abertura. Dois tubos de 20 mm por fora podem ter vãos diferentes. Com parede de 1 mm, o vão é de 18 mm. Com parede de 1,5 mm, cai para 17 mm. No configurador, informe a medida externa e a parede.",
+        link: { href: "/medidas#vao-interno", label: "Calcular o vão interno do tubo" }
       },
       {
         question: "Qual a diferença entre ponteira interna e externa?",
@@ -127,9 +133,9 @@ const faqSections = [
           "Fica entre os dois. O TPU é flexível como borracha, o que ajuda a peça a firmar no tubo e a proteger o piso, mas é moldado com calor como um plástico. É isso que permite imprimir cada ponteira e sapata em 3D na medida exata do pedido."
       },
       {
-        question: "A ponteira risca o piso?",
+        question: "A cadeira está riscando o piso. Trocar a ponteira ajuda?",
         answer:
-          "A ponteira inteira e bem encaixada mantém o metal longe do piso. O que costuma riscar é metal exposto, quando a ponteira cai ou gasta, e areia presa sob o pé."
+          "Vire a cadeira e confira os pontos de contato com o chão. Remova areia ou pedrinhas presas no apoio. Se o metal estiver exposto ou a peça tiver rachado, substitua a ponteira. Confira a altura dos outros apoios para a cadeira ficar estável."
       },
       {
         question: "Quais cores estão disponíveis?",
