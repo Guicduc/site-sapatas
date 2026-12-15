@@ -11,6 +11,22 @@ function getImageLabel(image) {
   return image?.label || image?.title || "Foto do produto";
 }
 
+// O navegador só recebe o vídeo do slide ativo, sem reprodução ou download automático.
+export function InstallationVideo({ image }) {
+  return (
+    <video
+      key={image.videoSrc}
+      className="installation-video"
+      controls
+      playsInline
+      preload="none"
+      poster={image.src}
+      src={image.videoSrc}
+      aria-label={`Instalação: ${image.alt}`}
+    />
+  );
+}
+
 function getNeighborIndexes(index, length) {
   return [index, (index + 1) % length, (index - 1 + length) % length];
 }
@@ -154,7 +170,9 @@ export function ProductImageCarousel({
                 aria-label={isCarousel ? `${index + 1} de ${count}` : undefined}
                 aria-hidden={isCarousel && !isActive ? "true" : undefined}
               >
-                {isMounted ? (
+                {isActive && image.videoSrc ? (
+                  <InstallationVideo image={image} />
+                ) : isMounted ? (
                   <Image
                     className="product-image-carousel__photo"
                     src={image.src}
@@ -198,7 +216,7 @@ export function ProductImageCarousel({
               {activeIndex + 1}/{count}
             </span>
 
-            <span className="product-image-carousel__dots" aria-hidden="true">
+            <span className="product-image-carousel__dots" hidden={Boolean(activeImage.videoSrc)} aria-hidden="true">
               {safeImages.map((image, index) => (
                 <span key={image.src} className={index === activeIndex ? "is-active" : undefined} />
               ))}

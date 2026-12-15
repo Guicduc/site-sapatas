@@ -179,7 +179,8 @@
         "additionalProperties": false,
         "properties": {
           "role": { "enum": ["family", "product", "variations", "manual", "usage"] },
-          "src": { "type": "string", "pattern": "^/products/final/" },
+          "src": { "type": "string", "pattern": "^/products/(final|studio)/" },
+          "videoSrc": { "type": "string", "pattern": "^/products/studio/[a-z0-9-]+[.]mp4$" },
           "alt": { "type": "string", "minLength": 1 },
           "variantId": { "type": "string" },
           "condition": {

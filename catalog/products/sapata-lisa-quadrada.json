@@ -30,12 +30,12 @@
     "applications": ["chapa metálica", "banquinhos", "bases quadradas"]
   },
   "visuals": [
-    { "role": "family", "src": "/products/final/sapata-lisa-quadrada-family.png", "alt": "Sapatas lisas quadradas para pé de móvel em diferentes medidas e cores" },
-    { "role": "variations", "src": "/products/final/sapata-lisa-quadrada-variados.png", "alt": "Sapatas lisas quadradas com e sem pino de encaixe" },
-    { "role": "product", "variantId": "sem-haste", "src": "/products/final/sapata-lisa-quadrada-sem-haste.png", "alt": "Sapata lisa quadrada sem pino, vista do produto" },
-    { "role": "product", "variantId": "haste", "src": "/products/final/sapata-lisa-quadrada-com-haste.png", "alt": "Sapata lisa quadrada com pino de encaixe, vista do produto" },
-    { "role": "manual", "condition": { "pescoco": true }, "src": "/products/final/manual-sapata-lisa-quadrada-com-haste.png", "alt": "Sequência de instalação da sapata lisa quadrada com haste" },
-    { "role": "usage", "condition": { "pescoco": true }, "src": "/products/final/uso-sapata-lisa-quadrada-com-haste.png", "alt": "Sapata lisa quadrada com pino de encaixe aplicada no pé de um móvel" }
+    { "role": "family", "src": "/products/studio/sapata-lisa-quadrada-family.webp", "alt": "Sapata lisa quadrada em diferentes cores" },
+    { "role": "product", "variantId": "sem-haste", "src": "/products/studio/sapata-lisa-quadrada-sem-haste-hero.webp", "alt": "Sapata lisa quadrada sem pino na cor preta" },
+    { "role": "product", "variantId": "haste", "src": "/products/studio/sapata-lisa-quadrada-haste-hero.webp", "alt": "Sapata lisa quadrada com pino na cor preta" },
+    { "role": "usage", "variantId": "sem-haste", "src": "/products/studio/sapata-lisa-quadrada-sem-haste-uso.webp", "videoSrc": "/products/studio/sapata-lisa-quadrada-sem-haste-instalacao.mp4", "alt": "Sapata lisa quadrada sem pino sob um pé de madeira" },
+    { "role": "usage", "variantId": "haste", "src": "/products/studio/sapata-lisa-quadrada-haste-uso.webp", "videoSrc": "/products/studio/sapata-lisa-quadrada-haste-instalacao.mp4", "alt": "Sapata lisa quadrada com pino sob um pé de madeira" },
+    { "role": "manual", "src": "/products/final/manual-sapata-lisa-quadrada-com-haste.png", "alt": "Sequência de instalação da sapata lisa quadrada com haste", "variantId": "haste" }
   ],
   "notes": ["Modelo paramétrico disponível para configuração."],
   "parameters": [

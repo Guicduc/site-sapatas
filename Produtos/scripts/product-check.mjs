@@ -273,6 +273,9 @@ for (const { file, data } of manifests) {
     if (!visual.src || !fs.existsSync(publicPath)) {
       fail(id, `imagem não encontrada: ${visual.src}`);
     }
+    if (visual.videoSrc && (visual.role !== "usage" || !fs.existsSync(path.join(repoRoot, "public", visual.videoSrc)))) {
+      fail(id, "Vídeo de uso inválido ou ausente: " + visual.videoSrc);
+    }
     if (!visual.alt?.trim()) {
       fail(id, `imagem ${visual.src || "sem caminho"} sem texto alternativo`);
     }

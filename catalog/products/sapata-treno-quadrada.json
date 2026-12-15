@@ -43,11 +43,14 @@
     "applications": ["cadeiras base trenó", "mesas base trenó", "tubos quadrados e retangulares"]
   },
   "visuals": [
-    { "role": "family", "src": "/products/final/sapata-treno-quadrada-family.png", "alt": "Sapatas trenó de fundo plano em diferentes medidas, com um pino, dois pinos ou sem pinos" },
-    { "role": "product", "variantId": "com-pinos", "src": "/products/final/sapata-treno-quadrada-com-pinos.png", "alt": "Sapata trenó quadrada de TPU grafite com dois pinos alinhados no fundo do canal" },
-    { "role": "product", "variantId": "sem-pinos", "src": "/products/final/sapata-treno-quadrada-sem-pinos.png", "alt": "Sapata trenó quadrada de TPU grafite com fundo plano e paredes retas, sem pinos" },
-    { "role": "manual", "src": "/products/final/manual-sapata-treno-quadrada.png", "alt": "Perfure a face inferior do tubo no diâmetro dos pinos, alinhe os pinos aos furos e pressione a sapata para cima até encaixar" },
-    { "role": "usage", "src": "/products/final/uso-sapata-treno-quadrada.png", "alt": "Sapata apoiada no piso e encaixada sob o tubo quadrado da cadeira base trenó, com as paredes rentes ao topo do tubo" }
+    { "role": "family", "src": "/products/studio/sapata-treno-quadrada-family.webp", "alt": "Sapata trenó quadrada em diferentes cores" },
+    { "role": "product", "variantId": "com-pinos", "condition": { "quantidadePinos": 2 }, "src": "/products/studio/sapata-treno-quadrada-com-pinos-2-hero.webp", "alt": "Sapata trenó quadrada com dois pinos na cor preta" },
+    { "role": "product", "variantId": "com-pinos", "condition": { "quantidadePinos": 1 }, "src": "/products/studio/sapata-treno-quadrada-com-pinos-1-hero.webp", "alt": "Sapata trenó quadrada com um pino na cor preta" },
+    { "role": "product", "variantId": "sem-pinos", "src": "/products/studio/sapata-treno-quadrada-sem-pinos-hero.webp", "alt": "Sapata trenó quadrada sem pinos na cor preta" },
+    { "role": "usage", "variantId": "com-pinos", "condition": { "quantidadePinos": 2 }, "src": "/products/studio/sapata-treno-quadrada-com-pinos-2-uso.webp", "videoSrc": "/products/studio/sapata-treno-quadrada-com-pinos-2-instalacao.mp4", "alt": "Sapata trenó quadrada com dois pinos apoiada no piso e encaixada sob o tubo quadrado" },
+    { "role": "usage", "variantId": "com-pinos", "condition": { "quantidadePinos": 1 }, "src": "/products/studio/sapata-treno-quadrada-com-pinos-1-uso.webp", "videoSrc": "/products/studio/sapata-treno-quadrada-com-pinos-1-instalacao.mp4", "alt": "Sapata trenó quadrada com um pino apoiada no piso e encaixada sob o tubo quadrado" },
+    { "role": "usage", "variantId": "sem-pinos", "src": "/products/studio/sapata-treno-quadrada-sem-pinos-uso.webp", "videoSrc": "/products/studio/sapata-treno-quadrada-sem-pinos-instalacao.mp4", "alt": "Sapata trenó quadrada sem pinos apoiada no piso e encaixada sob o tubo quadrado" },
+    { "role": "manual", "src": "/products/final/manual-sapata-treno-quadrada.png", "alt": "Perfure a face inferior do tubo no diâmetro dos pinos, alinhe os pinos aos furos e pressione a sapata para cima até encaixar", "variantId": "com-pinos" }
   ],
   "notes": ["Informe as medidas externas reais do tubo. Com pinos, informe o diâmetro dos furos feitos na face de baixo do tubo."],
   "parameters": [

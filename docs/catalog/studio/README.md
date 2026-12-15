@@ -1,6 +1,6 @@
 # Estúdio Baseforma
 
-Proposta para a vitrine Essencial. A loja mantém a capa e as galerias publicadas. A [ficha técnica](index.json) relaciona cada arquivo à variante, ao modelo Grasshopper e à amostra de produção. A revisão humana de geometria, montagem, escala, cor e textos alternativos precede a troca no catálogo.
+A loja usa a capa com três pontos interativos e as galerias das dez famílias. A [ficha técnica](index.json) relaciona cada arquivo à variante, ao modelo Grasshopper e à amostra de produção. Os manifestos ligam a foto de uso ao vídeo pelo campo `videoSrc`. O vídeo tem controles nativos e só aparece no slide ativo, com `preload="none"`. As páginas retangulares de metalon mantêm a referência visual anterior, que inclui peças retangulares.
 
 ![Sapatas montadas em madeira e metal, com ponteiras redonda, esférica e oblonga e sapata U soltas.](../../../public/products/studio/essencial.webp)
 
@@ -46,7 +46,8 @@ O GIF é uma prévia para revisão. Cada vídeo da galeria tem 4 s, 24 quadros/s
 - Os [manifestos](../../../catalog/products/) fornecem os produtos ativos, suas variantes públicas, a versão CAD e os controles do modelo. A [tabela de produção](../../../Produtos/datasets/slicer_pricing_dataset.csv) fornece as 15 configurações fatiadas, as dimensões e o volume de referência. A variante `com-pinos` tem dois exemplos distintos. O [índice](index.json) inclui os identificadores das amostras e SHA-256 de cada [definição Grasshopper](../../../Produtos/Scripts-GH/).
 - Alguns STL locais anteriores à atualização do dataset omitiam a haste das bases lisas. O lote inteiro foi resolvido novamente no Rhino 7 com as definições do repositório e as funções do [exportador de produção](../../../Produtos/scripts/gh_export_variations.py). Nas lisas com haste, o próprio exportador une a haste de 8 × 12 mm ao sólido quando a saída do componente contém só a base. Na U com haste, o script de estúdio normaliza a capitalização de dois controles apenas na sessão em memória.
 - Validação antes de triangular cada sólido fechado no Rhino, em milímetros, com diferença inferior a 0,01 mm em cada dimensão e a 0,1 mm³ no volume em relação à linha do dataset. O Blender verifica se as arestas da malha são compartilhadas por duas faces. Cada peça preserva a escala do CAD.
-- **Conferir a ponteira redonda antes da publicação.** A amostra `Sapata_Interna_Tubo-Redondo__v01` registra 28 mm. A transformação de +10 mm do contrato produz uma base de 38 mm e um corpo de encaixe de 35 mm, com nervuras de 36 mm. A cena usa tubo de 38 mm e parede de 1,5 mm, compatível com a malha. Não usar a imagem como indicação de compatibilidade com um tubo de 28 mm. O contrato comercial e os desenhos ficaram intactos.
+- **Ponteira redonda — ilustração de montagem.** A amostra `Sapata_Interna_Tubo-Redondo__v01` registra 28 mm. A transformação de +10 mm do contrato produz uma base de 38 mm e um corpo de encaixe de 35 mm, com nervuras de 36 mm. A cena usa tubo de 38 mm e parede de 1,5 mm, compatível com a malha. Não usar a imagem como indicação de compatibilidade com um tubo de 28 mm. O contrato comercial e os desenhos ficaram intactos. Antes de fabricar, confirme o diâmetro do encaixe na saída do Grasshopper com a medida externa e a parede do tubo do pedido. O acréscimo também afeta o colo.
+- **Trenó quadrada.** Nos três exemplos de tubo de 20 mm e base de 2 mm, a altura é de 24,3 mm. As laterais passam 2,3 mm acima do tubo.
 - Os tubos, pés de madeira e parafusos são elementos ilustrativos de montagem. O parafuso não acompanha a sapata. O movimento mostra a sequência de encaixe. A abertura temporária das abas da U é ilustrativa. A compressão local de nervuras e farpas não foi simulada. As cores de TPU e a textura de camada de 0,2 mm são representações de estúdio.
 
 ### Reprodução local
@@ -55,7 +56,7 @@ Use a raiz do repositório, Rhino 7 com Grasshopper, Python 3 com Pillow, Blende
 
 1. Execute `python scripts/studio/samples.py` para extrair os parâmetros.
 2. Em uma instância nova do Rhino, abra `RunPythonScript` e selecione [export.py](../../../scripts/studio/export.py). Confira o último lote em `tmp/studio/export.log` até a linha `Finished`. O processo não regrava os arquivos GH, o CSV ou os lotes STL/3MF.
-3. Execute os comandos abaixo na raiz. Para provas rápidas acrescente `proof` ao final do comando do Blender. As provas ficam em `tmp/studio/proof`. Para renderizar um único vídeo, use apenas `motion` seguido da chave em `samples` do índice.
+3. Execute os comandos abaixo na raiz. Para provas rápidas acrescente `proof` ao final do comando do Blender. As provas ficam em `tmp/studio/proof`. Para renderizar uma peça isolada ou um vídeo, use `solos` ou `motion` seguido da chave em `samples` do índice.
 
 ```powershell
 & 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe' -b --factory-startup --python-exit-code 1 -P scripts/studio/render.py -- solos families cover motion

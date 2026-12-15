@@ -36,10 +36,10 @@
     "applications": ["cadeiras tubulares", "mesas", "estruturas metálicas", "reposição"]
   },
   "visuals": [
-    { "role": "family", "src": "/products/final/sapata-esferica-family.png", "alt": "Sapatas esféricas (ponteiras bola) para tubo redondo em diferentes medidas e cores" },
-    { "role": "product", "variantId": "padrao", "src": "/products/final/sapata-esferica-product.png", "alt": "Sapata esférica (ponteira bola) preta para tubo redondo, vista do produto" },
-    { "role": "manual", "src": "/products/final/sapata-esferica-manual.png", "alt": "Sequência de instalação da sapata esférica por encaixe em tubo redondo" },
-    { "role": "usage", "src": "/products/final/sapata-esferica-uso.png", "alt": "Ponteira bola encaixada na ponta de uma estrutura de tubo redondo" }
+    { "role": "family", "src": "/products/studio/sapata-esferica-family.webp", "alt": "Ponteira esférica em diferentes cores" },
+    { "role": "product", "src": "/products/studio/sapata-esferica-hero.webp", "alt": "Ponteira esférica na cor preta" },
+    { "role": "usage", "src": "/products/studio/sapata-esferica-uso.webp", "videoSrc": "/products/studio/sapata-esferica-instalacao.mp4", "alt": "Ponteira esférica encaixada na extremidade de um tubo redondo" },
+    { "role": "manual", "src": "/products/final/sapata-esferica-manual.png", "alt": "Sequência de instalação da sapata esférica por encaixe em tubo redondo" }
   ],
   "notes": ["Informe o diâmetro externo e a parede real do tubo; a esfera acompanha o diâmetro externo."],
   "parameters": [

@@ -202,7 +202,7 @@ def solo(key):
     tilt = 62 if treno or "sapata-u" in key else 36 if "lisa" in key or "parafuso" in key else 29
     obj = part(
         key,
-        grey if "sapata-u" in key or treno else black,
+        black,
         angle=-44 if treno else -49 if "sapata-u" in key else -30,
         invert="parafuso" in key,
     )
@@ -211,7 +211,8 @@ def solo(key):
 
 
 if "solos" in args:
-    for key in samples:
+    selected = [k for k in samples if k in args]
+    for key in selected or samples:
         solo(key)
 
 
@@ -476,7 +477,7 @@ def installation(key):
     u = key.startswith("sapata-u")
     fastener = screw() if "parafuso" in key else None
     w, _, h = samples[key]["boundsMm"]
-    shoe = part(key, grey if treno or u else black, angle=-65 if treno else 22 if u else -29)
+    shoe = part(key, black, angle=-65 if treno else 22 if u else -29)
     leg = furniture(key, shoe)
     seated = leg.location.z
     if u:
