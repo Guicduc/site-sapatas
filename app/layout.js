@@ -22,7 +22,7 @@ const brandDisplay = Barlow_Condensed({
 // Titulos da vitrine (capa e catalogo); o restante do site segue em Arial.
 const brandHeading = Manrope({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: "variable",
   variable: "--font-brand-heading",
   display: "swap"
 });
