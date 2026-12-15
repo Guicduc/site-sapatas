@@ -2,18 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Arrow } from "@/components/catalog-icons";
 import { ColorSwatches } from "@/components/family-card";
 import { MeasureLinks } from "@/components/measure-links";
+import { ProductImageCarousel } from "@/components/product-image-carousel";
 import { StructuredData } from "@/components/structured-data";
 import { formatCurrency } from "@/lib/format";
 import { getMeasurePage, getMeasurePagesForFamily, measurePages } from "@/lib/measure-pages";
 import { buildPageMetadata, getFamilyOgImage } from "@/lib/page-metadata";
 import { brand, colorMap, siteUrl } from "@/lib/site-data";
 import { buildMeasureProductJsonLd } from "@/lib/structured-data";
-
-import { ProductHero, ProductionTime } from "@/app/familias/product-details";
-import styles from "@/app/familias/product.module.css";
 
 export const dynamicParams = false;
 
@@ -57,7 +54,7 @@ export default async function MeasurePage({ params }) {
     notFound();
   }
 
-  const options = getMeasurePagesForFamily(page.familySlug);
+  const siblings = getMeasurePagesForFamily(page.familySlug).filter((item) => item.slug !== page.slug);
   const gallery = page.galleryImages || page.images;
   const colorText = colorInPhrase[page.color] || page.color.toLowerCase();
 
@@ -74,30 +71,41 @@ export default async function MeasurePage({ params }) {
         ]}
       />
 
-      <ProductHero
-        name={page.familyName}
-        eyebrow="Medida de referência"
-        title={page.heading}
-        description={page.lead}
-        images={gallery}
-        guideHref={`${page.familyUrl}#guia-como-medir`}
-        price={
-          <p className="price-from family-hero__price">
-            <strong className="price-from__value">{formatCurrency(page.priceBrl)}</strong>{" "}
-            <span className="price-from__unit">por unidade</span>{" "}
-            <span className="price-from__reference">
-              {page.defaultWallMm ? `com parede de ${formatMm(page.defaultWallMm)} mm, ` : ""}
-              na cor {colorText}
-            </span>
-          </p>
-        }
-      >
-        <Link className="button button-primary" href={page.configuratorHref}>
-          Configurar esta medida <Arrow />
-        </Link>
-      </ProductHero>
+      <section className={`page-panel narrow-panel family-hero${gallery.length ? " family-hero--gallery" : ""}`}>
+        <div className="family-hero__head">
+          <p className="eyebrow">Medida pronta para configurar</p>
+          <h1>{page.heading}</h1>
+        </div>
+        {gallery.length ? (
+          <ProductImageCarousel
+            className="family-hero__gallery"
+            images={gallery}
+            label={`Fotos de ${page.familyName}`}
+            aspectRatio="4 / 3"
+            sizes="(max-width: 980px) 100vw, (max-width: 1540px) 45vw, 660px"
+            priority
+          />
+        ) : null}
+        <div className="family-hero__body">
+          <p className="lead">{page.lead}</p>
+          <div className="family-hero__actions">
+            <p className="price-from family-hero__price">
+              <strong className="price-from__value">{formatCurrency(page.priceBrl)}</strong>{" "}
+              <span className="price-from__unit">por unidade</span>
+              <span className="price-from__reference">
+                {" "}
+                {page.defaultWallMm ? `com parede de ${formatMm(page.defaultWallMm)} mm, ` : ""}
+                na cor {colorText}
+              </span>
+            </p>
+            <Link className="button button-primary" href={page.configuratorHref}>
+              Configurar esta medida
+            </Link>
+          </div>
+        </div>
+      </section>
 
-      <div className={`family-layout ${styles.details}`}>
+      <section className="family-layout">
         <div className="family-content">
           <section className="family-facts" aria-labelledby="especificacao">
             <h2 id="especificacao">A peça nesta medida</h2>
@@ -124,7 +132,10 @@ export default async function MeasurePage({ params }) {
                   <ColorSwatches colors={page.colors} colorMap={colorMap} />
                 </dd>
               </div>
-              <ProductionTime days={page.leadTimeDays} />
+              <div>
+                <dt>Prazo</dt>
+                <dd>Produção em até {page.leadTimeDays} dias úteis após o pagamento</dd>
+              </div>
             </dl>
           </section>
 
@@ -135,16 +146,32 @@ export default async function MeasurePage({ params }) {
           </section>
         </div>
 
-        <section className={styles.compare} aria-labelledby="outras-medidas">
-          <h2 id="outras-medidas">{options.length > 1 ? "Compare as medidas" : "Ajuste a medida"}</h2>
-          {options.length > 1 ? <MeasureLinks pages={options} currentSlug={page.slug} /> : null}
-          <p>{page.compatibilitySummary}</p>
-          <div className={styles.more}>
-            <Link className={styles.link} href={page.familyUrl}>{page.familyName} <Arrow /></Link>
-            <Link className={styles.link} href="/medidas">Todas as medidas populares <Arrow /></Link>
+        <aside className="family-sidebar">
+          <div className="hero-panel sticky-panel family-cta">
+            <strong>Confira as medidas antes de comprar</strong>
+            <p>{page.asideDescription}</p>
+            <div className="action-column">
+              <Link className="button button-primary button-block" href={page.configuratorHref}>
+                Configurar esta medida
+              </Link>
+              <Link className="button button-secondary button-block" href={`${page.familyUrl}#guia-como-medir`}>
+                Como tirar as medidas
+              </Link>
+            </div>
           </div>
-        </section>
-      </div>
+        </aside>
+      </section>
+
+      <section className="page-panel family-block" aria-labelledby="outras-medidas">
+        <div className="family-block__heading">
+          <h2 id="outras-medidas">Outras medidas de {page.familyName.toLowerCase()}</h2>
+        </div>
+        <MeasureLinks pages={siblings} />
+        <p className="family-block__note">
+          {page.compatibilitySummary} Veja a <Link href={page.familyUrl}>página da {page.familyName.toLowerCase()}</Link>{" "}
+          ou <Link href="/medidas">todas as medidas populares</Link>.
+        </p>
+      </section>
     </>
   );
 }

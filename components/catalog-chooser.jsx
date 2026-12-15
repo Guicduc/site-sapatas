@@ -1,69 +1,74 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { Arrow } from "./catalog-icons";
-import styles from "./product-catalog.module.css";
 
-export function PhotoGuide({ photo, spots }) {
-  const [selected, setSelected] = useState(null);
+import { ProductImageCarousel } from "@/components/product-image-carousel";
+import { catalogGuideAnchor, catalogGuideGroups, getGuideGroupFamilies } from "@/lib/catalog-guide";
+import { formatCurrency } from "@/lib/format";
 
+// Guia do /catalogo: do tipo de pé, tubo ou encaixe ate a pagina de cada familia.
+// Cada familia aparece no mesmo card e na mesma grade da home (2 colunas no celular),
+// para a pessoa ver todos os modelos de uma vez; o card inteiro leva a pagina da familia.
+export function CatalogChooser() {
   return (
-    <div className={styles.photo}
-      onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setSelected(null);
-      }}
-      onKeyDown={event => {
-        if (event.key === "Escape") {
-          event.currentTarget.querySelector('[aria-expanded="true"]')?.focus();
-          setSelected(null);
-        }
-      }}>
-      <Image src={photo.src} alt={photo.alt} fill preload sizes="(max-width: 850px) 100vw, (max-width: 1540px) 54vw, 790px" />
-      {spots.map(({ slug, name, href, x, y }) => {
-        const open = selected === slug;
-        return (
-          <div className={styles.spot} key={slug} style={{ left: `${x}%`, top: `${y}%` }}>
-            <button type="button" aria-label={name} aria-expanded={open}
-              onClick={() => setSelected(open ? null : slug)}>
-              <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M1 8h14" />
-                {!open && <path d="M8 1v14" />}
-              </svg>
-            </button>
-            {open && (
-              <Link className={styles.bubble} href={href}
-                style={{ "--offset": `-${x}%` }}>
-                <span>{name}<small>Configurar medidas</small></span>
-                <Arrow />
-              </Link>
-            )}
-          </div>
-        );
-      })}
-    </div>
+    <section className="catalog-chooser" id={catalogGuideAnchor} aria-labelledby="catalog-chooser-heading">
+      <div className="catalog-chooser__heading">
+        <h2 id="catalog-chooser-heading">Todos os modelos, pelo encaixe</h2>
+        <p>Olhe a ponta do pé do seu móvel: onde a peça vai ficar decide o modelo.</p>
+      </div>
+
+      <div className="catalog-chooser__groups">
+        {catalogGuideGroups.map((group) => (
+          <section className="catalog-chooser__group" id={group.id} key={group.id} aria-labelledby={`${group.id}-title`}>
+            <h3 id={`${group.id}-title`}>{group.title}</h3>
+            <p className="catalog-chooser__hint">{group.hint}</p>
+            <div className="category-grid catalog-chooser__grid">
+              {getGuideGroupFamilies(group).map((family) => (
+                <FamilyGridCard family={family} key={family.slug} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <p className="catalog-chooser__note">
+        Medida fora dessas faixas ou formato que não aparece aqui?{" "}
+        <Link href="/projeto-especial">Peça um projeto especial</Link>.
+      </p>
+    </section>
   );
 }
 
-// Os cartões e links são renderizados no servidor. Só a seleção muda no navegador.
-export function CatalogChooser({ groups }) {
-  const [fit, setFit] = useState(null);
+function FamilyGridCard({ family }) {
+  const images = (family.images?.length ? family.images : [family.image]).filter(Boolean).slice(0, 1);
 
   return (
-    <section id="products-heading" className={styles.catalog} aria-labelledby="catalog-title">
-      <div className={styles.head}>
-        <h2 id="catalog-title">Escolha pelo encaixe</h2>
-        <div className={styles.filters} role="group" aria-label="Filtrar por encaixe">
-          {[{ id: null, label: "Todos" }, ...groups].map(group => (
-            <button key={group.id ?? "all"} type="button" aria-pressed={group.id === fit}
-              onClick={() => setFit(group.id)}>{group.label}</button>
-          ))}
-        </div>
+    <article className="category-card">
+      {images.length > 0 ? (
+        <ProductImageCarousel
+          className="category-card__carousel"
+          images={images}
+          label={`Foto de ${family.name}`}
+          aspectRatio="1.65 / 1"
+        />
+      ) : null}
+      <div className="category-card__body">
+        <h4 className="category-card__title">{family.name}</h4>
+        {family.compatibilitySummary ? <p>{family.compatibilitySummary}</p> : null}
+        {family.priceFromBrl > 0 ? (
+          <p className="category-card__price">
+            <span className="category-card__price-label">A partir de</span>{" "}
+            <strong>{formatCurrency(family.priceFromBrl)}</strong>{" "}
+            <span className="category-card__price-unit">por unidade</span>
+            {family.priceFromLabel ? (
+              <span className="category-card__price-reference"> ({family.priceFromLabel})</span>
+            ) : null}
+          </p>
+        ) : null}
       </div>
-      <div className={styles.products} aria-live="polite">
-        {groups.filter(group => !fit || group.id === fit).flatMap(group => group.cards)}
-      </div>
-    </section>
+      {/* No mobile este link cobre o card inteiro, como nos cards da home. */}
+      <Link className="button button-primary category-card__cta" href={family.url}>
+        Ver modelo
+        <span className="visually-hidden"> {family.name}</span>
+      </Link>
+    </article>
   );
 }

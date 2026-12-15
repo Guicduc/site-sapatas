@@ -6,10 +6,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 
-import { Icon } from "@/components/catalog-icons";
 import { ParametricDrawing } from "@/components/parametric-drawing";
 import { useCart } from "@/components/cart-provider";
-import { ProductSuggestions } from "@/components/product-suggestions";
 import { colorMap } from "@/lib/brand-colors";
 import { formatCurrency } from "@/lib/format";
 import { formatBusinessDays } from "@/lib/production-lead-time";
@@ -51,7 +49,7 @@ const ERROR_DELAY_MS = 1100;
 const FORMAT_SELECTOR_LABELS = {
   "ponteira-interna-tubo": {
     redondo: "Tubo redondo",
-    quadrado: "Metalon / quadrado",
+    quadrado: "Metalon / tubo quadrado",
     oblongo: "Tubo oblongo"
   },
   "sapata-base-lisa": {
@@ -158,6 +156,7 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
     () => calculateLeadTime(format, quantity, priceBreakdown.printMinutes),
     [format, quantity, priceBreakdown.printMinutes]
   );
+  const headingDescription = getConfiguratorDescription(category);
   const hasColorChoices = category.colors.length > 1;
   const hasFinishChoices = category.finishes.length > 0;
   const relatedCategories = useMemo(
@@ -438,82 +437,97 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
       onBlurCapture={handleBlurCapture}
     >
       <div className="configurator-heading">
-        <h1>{category.heading || category.publicName || category.name}</h1>
-        {format.familySlug && (
-          <Link className="configurator-family-link" href={`/familias/${format.familySlug}#guia-como-medir`}>
-            <Icon name="ruler" size={20} />
-            Como medir
-            <span className="visually-hidden"> {getSummaryProductName(format)}</span>
-          </Link>
-        )}
-        <p className="configurator-price-line">
-          {pricingAvailable ? (
-            <>
-              <strong>{formatCurrency(unitPrice)}</strong>
-              <span>por unidade</span>
-              <span>Produção em até {formatBusinessDays(leadTime)}</span>
-            </>
-          ) : "Preço sob consulta para estas medidas"}
-        </p>
+        <div>
+          <h1>{category.heading || category.publicName || category.name}</h1>
+          <p className="lead">{headingDescription}</p>
+          {/* Mobile: preco logo abaixo do titulo, atualizado a cada medida (padrao de pagina de produto). */}
+          <p className="configurator-price-line">
+            {pricingAvailable ? (
+              <>
+                <strong>{formatCurrency(unitPrice)}</strong>
+                <span className="configurator-price-line__unit"> por unidade</span>
+                <span className="configurator-price-line__note">
+                  Produção em até {formatBusinessDays(leadTime)} · frete calculado no carrinho
+                </span>
+              </>
+            ) : (
+              <span className="configurator-price-line__note">Preço sob consulta para estas medidas</span>
+            )}
+          </p>
+          {format.familySlug && (
+            <Link className="configurator-family-link" href={`/familias/${format.familySlug}`}>
+              Como medir e dúvidas frequentes
+              <span className="visually-hidden"> sobre {getSummaryProductName(format)}</span>
+            </Link>
+          )}
+        </div>
+        <Link className="button button-secondary configurator-back-link" href="/catalogo">
+          Voltar ao catálogo
+        </Link>
       </div>
 
-      {category.formats.length > 1 && (
-        <FormatSelector
-          category={category}
-          selectedSlug={format.slug}
-          onChange={handleFormatChange}
-        />
-      )}
-
       <div className="configurator-grid">
-        <div className="configurator-workbench">
-          <ConfiguratorFields
-            format={format}
-            values={values}
-            issues={issues}
-            fieldErrors={fieldErrors}
-            activeKey={activeKey}
-            fieldsRef={fieldsRef}
-            panelRef={parameterPanelRef}
-            measurementSystem={measurementSystem}
-            onMeasurementSystemChange={setMeasurementSystem}
-            onChange={handleValueChange}
-            onDraftChange={handleDraftChange}
-            onInputErrorChange={handleInputErrorChange}
-            onFocus={setActiveKey}
-          />
-          <ParametricPreview
-            panelRef={previewRef}
-            format={format}
-            values={values}
-            activeKey={activeKey}
-            visualImages={visualImages}
-            previewMode={previewMode}
-            activeVisualIndex={activeVisualIndex}
-            measurementSystem={measurementSystem}
-            onPreviewModeChange={setPreviewMode}
-            onActiveVisualChange={setActiveVisualIndex}
-            onSelectParameter={handleSelectParameter}
-          />
-        </div>
-        {/* Mobile: desenho reduzido fixo no topo enquanto a pessoa percorre as medidas. Fica
-            depois do desenho principal no DOM para que os marcadores do SVG venham dele. */}
-        <div
-          className={`compact-drawing${showCompactDrawing && !isTyping ? " is-visible" : ""}`}
-          aria-hidden="true"
-        >
-          <ParametricDrawing
-            format={format}
-            values={values}
-            activeKey={activeKey}
-            measurementSystem={measurementSystem}
-            onSelectParameter={handleSelectParameter}
-            variant="compact"
-          />
+        <div className="configurator-main">
+          {category.formats.length > 1 && (
+            <FormatSelector
+              category={category}
+              selectedSlug={format.slug}
+              onChange={handleFormatChange}
+            />
+          )}
+          <div className="configurator-workbench">
+            <ConfiguratorFields
+              format={format}
+              values={values}
+              issues={issues}
+              fieldErrors={fieldErrors}
+              activeKey={activeKey}
+              fieldsRef={fieldsRef}
+              panelRef={parameterPanelRef}
+              measurementSystem={measurementSystem}
+              onMeasurementSystemChange={setMeasurementSystem}
+              onChange={handleValueChange}
+              onDraftChange={handleDraftChange}
+              onInputErrorChange={handleInputErrorChange}
+              onFocus={setActiveKey}
+            />
+            <ParametricPreview
+              panelRef={previewRef}
+              format={format}
+              values={values}
+              activeKey={activeKey}
+              visualImages={visualImages}
+              previewMode={previewMode}
+              activeVisualIndex={activeVisualIndex}
+              measurementSystem={measurementSystem}
+              onPreviewModeChange={setPreviewMode}
+              onActiveVisualChange={setActiveVisualIndex}
+              onSelectParameter={handleSelectParameter}
+            />
+          </div>
+          {/* Mobile: desenho reduzido fixo no topo enquanto a pessoa percorre as medidas. Fica
+              depois do desenho principal no DOM para que os marcadores do SVG venham dele. */}
+          <div
+            className={`compact-drawing${showCompactDrawing && !isTyping ? " is-visible" : ""}`}
+            aria-hidden="true"
+          >
+            <ParametricDrawing
+              format={format}
+              values={values}
+              activeKey={activeKey}
+              measurementSystem={measurementSystem}
+              onSelectParameter={handleSelectParameter}
+              variant="compact"
+            />
+          </div>
         </div>
 
-        <aside className="configurator-side" aria-label="Opções e resumo">
-          <div className={`option-panel${!hasColorChoices && !hasFinishChoices ? " option-panel--compact" : ""}`}>
+        <div className="configurator-order-slot">
+          <aside className="configurator-side">
+            <div className={`option-panel${!hasColorChoices && !hasFinishChoices ? " option-panel--compact" : ""}`}>
+            <h2 className="eyebrow configurator-section-title">
+              {hasColorChoices ? "Cor e quantidade" : hasFinishChoices ? "Acabamento e quantidade" : "Quantidade"}
+            </h2>
             {hasColorChoices ? (
               <ColorSelector colors={category.colors} value={color} onChange={setColor} />
             ) : (
@@ -541,20 +555,22 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
               onCommit={commitQuantityDraft}
               onStep={stepQuantity}
             />
-          </div>
+            <ShareConfigurationButton onCopy={handleCopyConfiguration} />
+            </div>
 
-          <ConfigurationSummary
-            unitPrice={unitPrice}
-            totalPrice={totalPrice}
-            priceBreakdown={priceBreakdown}
-            leadTime={leadTime}
-            problem={problem}
-            hasIssues={issues.length > 0}
-            added={added}
-            onPrimaryAction={handlePrimaryAction}
-          />
-          <ShareConfigurationButton onCopy={handleCopyConfiguration} />
-        </aside>
+            <ConfigurationSummary
+              format={{ ...format, name: getSummaryProductName(format) }}
+              unitPrice={unitPrice}
+              totalPrice={totalPrice}
+              priceBreakdown={priceBreakdown}
+              leadTime={leadTime}
+              problem={problem}
+              hasIssues={issues.length > 0}
+              added={added}
+              onPrimaryAction={handlePrimaryAction}
+            />
+          </aside>
+        </div>
       </div>
 
       <MobileBuyBar
@@ -562,12 +578,13 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
         unitPrice={unitPrice}
         totalPrice={totalPrice}
         pricingAvailable={pricingAvailable}
+        hasIssues={issues.length > 0}
         problem={problem}
         onPrimaryAction={handlePrimaryAction}
       />
 
       {relatedCategories.length > 0 && (
-        <ProductSuggestions title="Produtos semelhantes" categories={relatedCategories} />
+        <RelatedProducts categories={relatedCategories} />
       )}
     </section>
   );
@@ -674,12 +691,13 @@ function QuantityField({ quantity, draft, onDraftChange, onCommit, onStep }) {
 }
 
 // Barra fixa de compra no mobile: total, quantidade e CTA sempre ao alcance enquanto a pessoa
-// edita medidas. Fica oculta acima de 1080px, onde o resumo ja aparece junto da configuracao.
+// edita medidas. Fica oculta acima de 760px, onde o resumo ja aparece junto da configuracao.
 function MobileBuyBar({
   quantity,
   unitPrice,
   totalPrice,
   pricingAvailable,
+  hasIssues,
   problem,
   onPrimaryAction
 }) {
@@ -790,15 +808,62 @@ function PrimaryAction({ problem, pricingAvailable, onPrimaryAction, block = fal
   );
 }
 
+function RelatedProducts({ categories }) {
+  return (
+    <section className="configurator-related" aria-labelledby="configurator-related-title">
+      <div className="configurator-related__heading">
+        <h2 id="configurator-related-title" className="eyebrow configurator-section-title">Produtos semelhantes</h2>
+      </div>
+      <div className="configurator-related__grid">
+        {categories.map((item) => (
+          <article className="category-card configurator-related-card" key={item.slug}>
+            {item.image && (
+              <Image
+                className="category-card__image"
+                src={item.image.src}
+                alt={item.image.alt}
+                width={84}
+                height={84}
+                loading="lazy"
+              />
+            )}
+            <div className="category-card__body">
+              <p className="eyebrow">{item.eyebrow}</p>
+              <h3>{item.publicName || item.name}</h3>
+              <p>{item.description}</p>
+              <div className="meta-list">
+                <span>{item.primaryFixation}</span>
+                {item.formats.length > 1 && (
+                  <span>{item.formats.map((format) => format.name).join(" / ")}</span>
+                )}
+              </div>
+            </div>
+            <Link className="button button-primary" href={`/configurar/${item.slug}`}>
+              Configurar
+            </Link>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function getConfiguratorDescription(category) {
+  return category?.lead || "Configure as medidas conforme a necessidade do seu projeto.";
+}
+
 function getSummaryProductName(format) {
   return format.summaryName || format.name;
 }
 
 function ColorSelector({ colors, value, onChange }) {
+  const [open, setOpen] = useState(false);
+
   return (
     <div className="field color-field">
-      <span>Cor <strong>{value}</strong></span>
-      <div className="color-swatch-list" role="group" aria-label="Cores disponíveis">
+      <span>Cor</span>
+      {/* Mobile: amostras sempre visiveis (um toque). Desktop mantem o seletor recolhido. */}
+      <div className="color-swatch-list color-field__inline" role="group" aria-label="Cores disponíveis">
         {colors.map((item) => (
           <button
             key={item}
@@ -814,6 +879,43 @@ function ColorSelector({ colors, value, onChange }) {
           </button>
         ))}
       </div>
+      <div className={`color-picker${open ? " is-open" : ""}`}>
+        {open && (
+          <div className="color-picker__options" role="group" aria-label="Cores disponíveis">
+            {colors.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={`color-swatch${item === value ? " is-selected" : ""}`}
+                style={{ "--swatch": colorMap[item] || "#808784" }}
+                aria-label={item}
+                aria-pressed={item === value}
+                title={item}
+                onClick={() => {
+                  onChange(item);
+                  setOpen(false);
+                }}
+              >
+                <span className="visually-hidden">{item}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          type="button"
+          className="color-picker__trigger"
+          aria-label={`Cor ${value}. ${open ? "Fechar" : "Abrir"} opções de cor`}
+          aria-expanded={open}
+          onClick={() => setOpen((current) => !current)}
+        >
+          <span
+            className="color-picker__current"
+            style={{ "--swatch": colorMap[value] || "#808784" }}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+      <span className="color-field__value">{value}</span>
     </div>
   );
 }
@@ -840,6 +942,7 @@ function ParametricPreview({
       <div className="preview-panel__toolbar">
         <div>
           <h2 className="eyebrow configurator-section-title">{shouldShowImage ? "Fotos do produto" : "Desenho da sua peça"}</h2>
+          <strong>{format.name}</strong>
         </div>
         <div className="preview-toggle" role="group" aria-label="Visualização do produto">
           <button
@@ -938,6 +1041,8 @@ function ProductVisualPreview({ images, activeImage, activeIndex, onChange }) {
 
 function FormatSelector({ category, selectedSlug, onChange }) {
   const labels = FORMAT_SELECTOR_LABELS[category.slug] || {};
+  // A forma de fixacao so ajuda a escolher quando muda entre os formatos.
+  const showFixation = new Set(category.formats.map((format) => format.fixation)).size > 1;
 
   return (
     <div className="format-selector" role="group" aria-label="Formatos disponíveis">
@@ -951,6 +1056,7 @@ function FormatSelector({ category, selectedSlug, onChange }) {
         >
           <span className="format-selector__copy">
             <strong>{labels[format.slug] || format.name}</strong>
+            {showFixation && <span>{format.fixation}</span>}
           </span>
           <FormatIcon type={format.drawingType} />
         </button>
@@ -1418,6 +1524,7 @@ function getPointerValue(event, parameter, measurementSystem) {
 }
 
 function ConfigurationSummary({
+  format,
   unitPrice,
   totalPrice,
   priceBreakdown,
@@ -1433,6 +1540,10 @@ function ConfigurationSummary({
 
   return (
     <div className="summary-panel">
+      <div className="summary-heading">
+        <p className="eyebrow">Resumo</p>
+        <h2>{format.name}</h2>
+      </div>
       <div className="summary-stats">
         <article>
           <strong>Preço unitário</strong>

@@ -2,14 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Arrow } from "@/components/catalog-icons";
 import { MeasureLinks } from "@/components/measure-links";
 import { TubeCalculator } from "@/components/tube-calculator";
 import { getMeasurePageGroups, getTubeCalculatorFormats } from "@/lib/measure-pages";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { pageSeo } from "@/lib/seo-copy";
-import { getFamilyBySlug } from "@/lib/site-data";
-import styles from "./measurements.module.css";
 
 export const metadata = buildPageMetadata(pageSeo.medidas);
 
@@ -40,36 +37,48 @@ export default function MeasuresIndexPage() {
         ]}
       />
 
-      <section className={`measures-hero ${styles.intro}`}>
+      <section className="page-panel narrow-panel measures-hero">
         <p className="eyebrow">Medidas populares</p>
         <h1>Ponteiras e sapatas por medida</h1>
         <p className="lead">
-          Escolha o modelo e compare os preços por unidade. Você pode ajustar a medida antes de comprar.
+          Escolha a medida do tubo ou do pé do móvel para ver o preço por unidade.
+          O configurador já abre com essa medida e você pode ajustá-la antes de comprar.
         </p>
-        <nav className={styles.models} aria-label="Tipos de ponteira e sapata">
-          {groups.map(({ familySlug, familyName }) => {
-            const photo = getFamilyBySlug(familySlug)?.image;
-            return (
-              <a key={familySlug} href={`#medidas-${familySlug}`}>
-                {photo ? <Image src={photo.src} alt="" width={72} height={60} /> : null}
-                {groupShortNames[familySlug] || familyName}
-              </a>
-            );
-          })}
+        <nav className="measures-jump" aria-label="Tipos de ponteira e sapata">
+          {groups.map((group) => (
+            <a key={group.familySlug} href={`#medidas-${group.familySlug}`}>
+              {groupShortNames[group.familySlug] || group.familyName}
+            </a>
+          ))}
         </nav>
         <TubeCalculator formats={getTubeCalculatorFormats()} />
       </section>
 
-      <div className={styles.groups}>
-        {groups.map(({ familySlug, familyName, familyUrl, pages }) => (
-          <section key={familySlug} className={styles.group} aria-labelledby={`medidas-${familySlug}`}>
-            <h2 id={`medidas-${familySlug}`}>
-              <Link href={familyUrl}>{familyName} <Arrow /></Link>
-            </h2>
-            <MeasureLinks pages={pages} />
+      {groups.map((group) => {
+        const thumbnail = group.pages[0]?.images?.[0];
+
+        return (
+          <section
+            key={group.familySlug}
+            className="page-panel family-block measures-group"
+            aria-labelledby={`medidas-${group.familySlug}`}
+          >
+            <div className="family-block__heading measures-group__heading">
+              {thumbnail ? (
+                <span className="measures-group__thumb" aria-hidden="true">
+                  <Image src={thumbnail.src} alt="" fill sizes="64px" />
+                </span>
+              ) : null}
+              <h2 id={`medidas-${group.familySlug}`}>{group.familyName}</h2>
+            </div>
+            <MeasureLinks pages={group.pages} />
+            <p className="family-block__note">
+              Outra medida? Confira os tamanhos disponíveis na{" "}
+              <Link href={group.familyUrl}>página da {group.familyName.toLowerCase()}</Link>.
+            </p>
           </section>
-        ))}
-      </div>
+        );
+      })}
     </>
   );
 }

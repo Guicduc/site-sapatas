@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FamilyGuide } from "@/components/family-guide";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Arrow } from "@/components/catalog-icons";
-import { FamilyGuide } from "@/components/family-guide";
 import { ColorSwatches, FamilyCard, PriceFrom } from "@/components/family-card";
 import { MeasureLinks } from "@/components/measure-links";
+import { ProductImageCarousel } from "@/components/product-image-carousel";
 import { StructuredData } from "@/components/structured-data";
 import { buildCatalogTrail } from "@/lib/breadcrumbs";
 import { buildMailtoUrl } from "@/lib/format";
@@ -21,9 +21,6 @@ import {
   siteUrl
 } from "@/lib/site-data";
 import { buildFamilyProductJsonLd } from "@/lib/structured-data";
-
-import { ProductHero, ProductionTime } from "../product-details";
-import styles from "../product.module.css";
 
 export function generateStaticParams() {
   return families.map((family) => ({ slug: family.slug }));
@@ -64,7 +61,7 @@ export default async function FamilyPage({ params }) {
   const contactBody = `Olá, quero comprar ${family.name.toLowerCase()} e confirmar o melhor modelo para o meu móvel.`;
   const primaryAction = family.configuratorPath ? (
     <Link className="button button-primary" href={family.configuratorPath}>
-      Configurar e ver o preço <Arrow />
+      Configurar e ver o preço
     </Link>
   ) : (
     <a className="button button-primary" href={buildMailtoUrl(brand.email, contactSubject, contactBody)}>
@@ -78,26 +75,43 @@ export default async function FamilyPage({ params }) {
 
       <Breadcrumbs items={buildCatalogTrail(family.name, family.url)} />
 
-      <ProductHero
-        name={family.name}
-        eyebrow="Produção sob medida"
-        title={family.heroTitle}
-        description={family.heroDescription}
-        images={family.images}
-        guideHref={guide?.sections.some((section) => section.id === "como-medir") ? "#guia-como-medir" : null}
-        price={
-          <PriceFrom
-            className="family-hero__price"
-            priceBrl={family.priceFromBrl}
-            reference={family.priceFromLabel}
-            unit={family.salesUnit}
+      {/* No celular a ordem e: titulo, foto, texto curto, preco e botao. No desktop o texto
+          fica numa coluna e a galeria na outra. */}
+      <section className={`page-panel narrow-panel family-hero${family.images?.length ? " family-hero--gallery" : ""}`}>
+        <div className="family-hero__head">
+          <p className="eyebrow">{family.eyebrow || "Sapata para pé de móvel"}</p>
+          <h1>{family.heroTitle}</h1>
+        </div>
+        {family.images?.length ? (
+          <ProductImageCarousel
+            className="family-hero__gallery"
+            images={family.images}
+            label={`Fotos de ${family.name}`}
+            aspectRatio="4 / 3"
+            sizes="(max-width: 980px) 100vw, (max-width: 1540px) 45vw, 660px"
+            priority
           />
-        }
-      >
-        {primaryAction}
-      </ProductHero>
+        ) : null}
+        <div className="family-hero__body">
+          <p className="lead">{family.heroDescription}</p>
+          <div className="family-hero__actions">
+            <PriceFrom
+              className="family-hero__price"
+              priceBrl={family.priceFromBrl}
+              reference={family.priceFromLabel}
+              unit={family.salesUnit}
+            />
+            {primaryAction}
+          </div>
+          <ul className="family-hero__chips" aria-label="Medidas aceitas">
+            {family.parameterSummary.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      <div className={`family-layout ${styles.details}`}>
+      <section className="family-layout">
         <div className="family-content">
           <section className="family-facts" aria-labelledby="resumo-da-peca">
             <h2 id="resumo-da-peca">Resumo da peça</h2>
@@ -120,10 +134,13 @@ export default async function FamilyPage({ params }) {
                   <ColorSwatches colors={family.availableColors} colorMap={colorMap} />
                 </dd>
               </div>
-              <ProductionTime days={family.leadTimeDays} />
+              <div>
+                <dt>Prazo</dt>
+                <dd>Produção em até {family.leadTimeDays} dias úteis após o pagamento</dd>
+              </div>
               <div>
                 <dt>Quantidade</dt>
-                <dd>A partir de 1 unidade</dd>
+                <dd>A partir de 1 unidade, sem pedido mínimo</dd>
               </div>
             </dl>
           </section>
@@ -136,18 +153,50 @@ export default async function FamilyPage({ params }) {
           )}
         </div>
 
-        <section className={styles.compare} aria-labelledby="medidas-populares">
-          <h2 id="medidas-populares">{measurePages.length > 1 ? "Medidas populares" : "Medida de referência"}</h2>
-          <MeasureLinks pages={measurePages} />
-          <Link className={styles.link} href={`/projeto-especial?family=${family.slug}`}>
-            Pedir medida fora da faixa <Arrow />
-          </Link>
-        </section>
-      </div>
+        <aside className="family-sidebar">
+          <div className="hero-panel sticky-panel family-cta">
+            <strong>{family.asideTitle}</strong>
+            <p>{family.asideDescription}</p>
+            <div className="action-column">
+              {family.configuratorPath ? (
+                <Link className="button button-primary button-block" href={family.configuratorPath}>
+                  Configurar produto
+                </Link>
+              ) : (
+                <a
+                  className="button button-primary button-block"
+                  href={buildMailtoUrl(brand.email, contactSubject, contactBody)}
+                >
+                  Confirmar o modelo por e-mail
+                </a>
+              )}
+              <Link
+                className="button button-secondary button-block"
+                href={`/projeto-especial?family=${family.slug}`}
+              >
+                Pedir medida fora da faixa
+              </Link>
+            </div>
+          </div>
+        </aside>
+      </section>
 
-      <div className={styles.guide}>
-        <FamilyGuide family={family} />
-      </div>
+      {measurePages.length > 0 ? (
+        <section className="page-panel family-block" aria-labelledby="medidas-populares">
+          <div className="family-block__heading">
+            <h2 id="medidas-populares">{measurePages.length === 1 ? "Medida de referência" : "Medidas populares"}</h2>
+            <p>
+              {measurePages[0].defaultWallMm
+                ? `Preço por unidade com parede de ${measurePages[0].defaultWallMm.toLocaleString("pt-BR")} mm. `
+                : "Preço por unidade. "}
+              Abra a medida para ver os detalhes e ajustar o encaixe.
+            </p>
+          </div>
+          <MeasureLinks pages={measurePages} />
+        </section>
+      ) : null}
+
+      <FamilyGuide family={family} />
 
       <section className="faq-section family-faq" aria-labelledby="perguntas-frequentes">
         <div className="faq-section__heading">
