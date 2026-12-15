@@ -3,7 +3,8 @@ import Link from "next/link";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { MeasureLinks } from "@/components/measure-links";
-import { getMeasurePageGroups } from "@/lib/measure-pages";
+import { TubeCalculator } from "@/components/tube-calculator";
+import { getMeasurePageGroups, getTubeCalculatorFormats } from "@/lib/measure-pages";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { pageSeo } from "@/lib/seo-copy";
 
@@ -50,6 +51,7 @@ export default function MeasuresIndexPage() {
             </a>
           ))}
         </nav>
+        <TubeCalculator formats={getTubeCalculatorFormats()} />
       </section>
 
       {groups.map((group) => {
