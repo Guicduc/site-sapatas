@@ -1,6 +1,6 @@
 # Fluxo Canonico De Slice
 
-Este fluxo recomeca a base de dados de precificacao a partir de uma unica tabela:
+O fluxo de fatiamento alimenta a precificação a partir de uma única tabela:
 
 ```text
 Produtos\datasets\slicer_pricing_dataset.csv
@@ -101,7 +101,7 @@ cost_assumption_power_w
 
 Os nomes de parametro devem bater com `catalog/products/*.json`. `npm run product:check` tambem garante paridade com o runtime durante a migracao.
 
-Parametros canonicos atuais:
+Chaves usadas pelos manifestos. Consulte a variante para distinguir controles de seleção, sliders CAD e dimensões usadas no preço.
 
 ```text
 diametro
@@ -113,6 +113,12 @@ alturaPescoco
 diametroPescoco
 paredeTubo
 pescoco
+diametroParafuso
+comprimento
+espessura
+pinos
+quantidadePinos
+diametroFuro
 ```
 
 Exemplo para base quadrada:
@@ -206,33 +212,9 @@ $env:ORCA_SLICE_ONLY_MISSING="true"
 npm run slice:dataset
 ```
 
-## Relacao Com O Site
+## Relação com o site
 
-Enquanto a base canonica nao estiver populada e conectada ao motor publico, o configurador nao deve voltar a estimar preco por volume geometrico. Configuracoes sem cobertura de slice ou fora das restricoes de fabricacao ficam sem preco e nao entram no carrinho.
-
-O custo comercial definitivo deve usar somente:
-
-```text
-material_grams
-print_minutes
-```
-
-vindos do Orca e preservados junto dos parametros reais do produto no CSV canonico.
-
-O site publico consome a versao gerada em:
-
-```text
-lib/slicer-pricing-data.js
-```
-
-Premissas atuais do custo direto:
-
-```text
-TPU: R$ 170/kg
-Energia SP efetiva: R$ 0,95/kWh
-Bambu Lab P2S: 200 W medios durante impressao
-Perda operacional: 5%
-```
+O site consome os dados gerados em `lib/slicer-pricing-data.js`. A [regra de precificação](../docs/catalog/pricing.md) explica como as amostras viram custo e preço e distingue a medida comercial de referência (`priceFromBrl`) do mínimo da faixa (`priceMinBrl`).
 
 ## Validacao da precificacao
 
@@ -246,11 +228,7 @@ npm run pricing:audit
 ```
 
 - `pricing:model-check` detecta parametros impossiveis e geometrias incompletas no CSV canonico; use `node Produtos/scripts/audit-pricing-models.mjs --fix` somente para classificar mecanicamente linhas ja invalidas.
-- `pricing:check` percorre todos os valores de todos os sliders das superficies publicas com o mesmo motor usado pela loja. Alem do contexto padrao, cobre os extremos dos demais parametros e as espessuras de parede 0,8/2/4/6/8 mm (318 varreduras no catalogo atual).
+- `pricing:check` percorre todos os valores de todos os sliders das superficies publicas com o mesmo motor usado pela loja. Alem do contexto padrao, cobre os extremos dos demais parametros e as espessuras de parede 0,8/2/4/6/8 mm.
 - `pricing:audit` confere sincronismo do CSV, precos publicados, configuracoes padrao e duas medidas de cobertura: leave-one-out IDW-8 e validacao cruzada em cinco folds do modelo usado no site. Os limites seguem a referencia operacional: mediana de erro de ate 8% e no maximo 10% das amostras acima de 25% de erro por superficie.
 
 O site ajusta, para cada superficie, um polinomio de grau 3 com coeficientes nao negativos sobre as dimensoes normalizadas. Essa restricao torna o custo nao decrescente quando largura, altura ou diametro aumentam. A parede do tubo usa bases lineares separadas porque seu efeito geometrico pode variar nas duas direcoes. O ajuste e gerado por `pricing:build-data` a partir dos slices reais e nunca deve ser editado manualmente.
-
-As premissas de material, perda, maquina, energia, manutencao e desgaste vivem em `lib/pricing-cost.js`; site, gerador do CSV e auditorias importam a mesma funcao para impedir divergencia silenciosa de formula.
-
-O texto publico "a partir de" significa o menor preco de uma configuracao fabricavel e vendavel. Nos tubos, a auditoria percorre todo o range de parede e ajusta os tamanhos minimos para preservar o vao interno exigido; nas demais familias, usa as menores dimensoes ativas de cada variante.

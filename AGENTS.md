@@ -8,8 +8,8 @@ Antes de alterar checkout, pedidos, pagamento, frete, admin, deploy ou documenta
 
 - `docs/ops/agent-runbook.md`: runbook pratico para agentes, merge, deploy, validacoes minimas e decisoes fixas.
 - `docs/ai-navigation.md`: mapa da estrutura real do projeto.
-- `docs/ops/ecommerce-roadmap.md`: estado operacional e backlog futuro.
-- `docs/ops/shipping-integration.md`: ativacao e homologacao do frete real.
+- [Operação atual](docs/ops/operational-status.md) e [procedimentos de publicação](docs/ops/deployment-checklist.md).
+- [Frete e contingência](docs/ops/shipping-integration.md) e [emissão de NF-e](docs/ops/invoice-agent.md).
 - `.env.example`: variaveis esperadas por ambiente.
 - `PRODUCT.md`: contexto de produto e direcao de UI.
 
@@ -19,7 +19,7 @@ Antes de alterar checkout, pedidos, pagamento, frete, admin, deploy ou documenta
 - O pagamento ativo e Mercado Pago.
 - O checkout proprio deve criar pedido local antes de gerar pagamento.
 - Frete real usa Melhor Envio via `lib/shipping.js`; sem credenciais, preserve fallback manual.
-- Nota fiscal: a integracao Focus NFe (`INVOICE_PROVIDER=focus_nfe`) esta **pausada temporariamente**. Sem `INVOICE_AUTOMATION_ENABLED=true`, o pedido pago fica `manual_pending` na fila "NF a emitir" do admin e a NF-e e emitida manualmente no emissor; o codigo da automacao permanece para religar. O Mercado Pago nao tem API publica de NF-e. Ver `docs/ops/invoice-manual.md`.
+- A Focus NFe foi descontinuada definitivamente. Preserve `INVOICE_AUTOMATION_ENABLED=false`. O agente do T3 recebe o aviso por `INVOICE_AGENT_WEBHOOK_URL` e emite no Sebrae. A fila “NF a emitir” permite acompanhamento e contingência. O Mercado Pago não tem API pública de NF-e.
 - Server Actions administrativas devem validar acesso com `assertAdminAccess`.
 
 ## Validacao minima

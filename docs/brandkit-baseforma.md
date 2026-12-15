@@ -40,15 +40,13 @@ Baseforma é uma marca técnica para sapatas e ponteiras 3D sob demanda para mob
 - Terracota e mineral como sinais de material/acabamento, não como fundo dominante.
 - Bordas secas e raio maximo de 8 px na interface.
 
-## Assets
+## Arquivos de marca e produto
 
-- Logo horizontal: `/brand/baseforma-logo-horizontal.svg`
-- Simbolo: `/brand/baseforma-icon.svg`
-- Hero de produto: `/brand/traco-base-hero.png` (imagem de produto preservada)
-- Categoria ponteira interna: `/brand/categoria-ponteira-interna-tubo.png`
-- Categoria sapata base lisa: `/brand/categoria-sapata-base-lisa.png`
-- Open Graph: `/brand/baseforma-og.png`
+- Logo horizontal em `/brand/baseforma-logo-horizontal.svg` e símbolo em `/brand/baseforma-icon.svg`.
+- Capa da página inicial em `/brand/traco-base-hero-2.png`. A posição e o texto alternativo ficam em [homeHeroImages](../lib/product-visuals.js).
+- A [categoria](../catalog/categories.json) indica o produto de destaque em `cardVisualProductId`. O catálogo usa a imagem `family` do [manifesto do produto](../catalog/products/) na capa do cartão e imagens dos formatos na galeria.
+- O compartilhamento usa `/brand/baseforma-og.png` por padrão. Para famílias e configuradores, [gere as imagens específicas](seo/strategy.md#ao-publicar).
 
-## Direcao de imagem
+## Direção de imagem
 
 Usar imagens com fundo claro, sombras suaves, produto nítido e ausência de texto dentro do render. Evitar imagens muito escuras, genéricas de marcenaria ou mockups que escondam o encaixe real da peça. A composição deve mostrar o componente como peça técnica pequena, não como objeto decorativo.

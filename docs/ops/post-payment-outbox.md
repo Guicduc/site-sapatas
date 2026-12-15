@@ -14,7 +14,7 @@ Eventos atuais:
 
 - `payment_customer_email`: comprovante ou falha de pagamento.
 - `payment_review_email`: alerta interno para pagamento tardio ou divergente.
-- `focus_nfe_invoice`: etapa fiscal apos pagamento aprovado. Durante a pausa (`INVOICE_AUTOMATION_ENABLED=false`), registra `manual_pending`, avisa o gatilho do agente de emissao (`INVOICE_AGENT_WEBHOOK_URL`, best-effort, resultado em `invoiceAgent`) e conclui o evento sem chamar a Focus NFe. Com a automacao ativa, solicita a emissao via API.
+- `focus_nfe_invoice` mantém o nome histórico do evento fiscal. Registra `manual_pending` e avisa o [agente do T3](invoice-agent.md). Confira `invoiceAgent` no resultado. O evento pode terminar com sucesso mesmo se o aviso falhar.
 
 ## Integridade do status de pagamento
 
@@ -38,9 +38,7 @@ Eventos atuais:
   cancelamento e, quando elegível, solicita NF-e e libera produção.
   O cancelamento fiscal após reembolso continua manual.
 
-`idempotency_key` é única. O Resend também recebe sua chave estável e a Focus
-NFe usa a referência estável derivada do pedido quando a automacao esta ativa. Pedidos cujo evento terminou durante a pausa nao sao reenviados automaticamente ao religar; a operacao deve revisar cada pendencia no admin. O processamento é pelo menos
-uma vez, portanto essas proteções do provedor são parte do contrato.
+A fila pode processar um evento mais de uma vez. `idempotency_key` é única, o Resend recebe uma chave estável e o gatilho T3 deduplica pelo `orderId`. Antes de intervir, confira a execução e a nota no emissor.
 
 ## Processamento e visibilidade
 
@@ -82,7 +80,7 @@ que a mesma chave de idempotência do Resend sempre envie o mesmo corpo.
 
 O processador HTTP tem limite de 60 segundos e para de reservar eventos quando
 nao ha tempo para outro envio completo. Reserva o maior prazo entre duas chamadas
-Focus NFe (POST e consulta apos 422) e uma chamada Resend, mais 15 segundos para
+da API legada da Focus NFe (reserva mantida no código) e uma chamada Resend, mais 15 segundos para
 o banco; deixa tambem 5 segundos para responder. `limit` continua sendo o maximo
 de eventos, e respostas com `budgetExhausted: true` podem conter um lote parcial.
 Os demais eventos continuam sem lease e podem ser processados na proxima chamada.

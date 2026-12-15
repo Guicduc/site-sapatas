@@ -34,9 +34,9 @@ Links internos para SEO: os cards do catalogo, o configurador (formato atual) e 
 
 ## Rotas administrativas
 
-- `/admin/pedidos`: lista pedidos, pagamentos, fila de impressao, fila manual de nota fiscal, com automacao Focus NFe pausada e expedicao. A aba "Arquivados" (`?fila=arquivados`) guarda os pedidos retirados das listas.
+- `/admin/pedidos` reúne pedidos, pagamentos, impressão, NF-e e expedição. `?fila=notafiscal` mostra pendências e `?fila=arquivados` reúne os arquivados.
 - `/admin/relatorios`: indicadores basicos de receita, status, pagamentos, origem e pedidos recentes.
-- `/admin/operacao`: fila de producao, capacidade, fila manual de nota fiscal, com automacao Focus NFe pausada, expedicao e observacoes internas.
+- `/admin/operacao` abre o mesmo painel com o filtro de operação por compatibilidade.
 - `/admin`: login operacional. `ADMIN_ACCESS_TOKEN` inicia uma sessao assinada em cookie HttpOnly, valida por 180 dias e renovada com o uso.
 - `lib/admin-session.js`: centraliza validacao de token, sessao e links administrativos. Server Actions devem chamar `assertAdminAccess`; as que gravam pedidos tambem chamam `renewAdminSession`. A assinatura da sessao inclui a impressao digital de `ADMIN_ACCESS_TOKEN`: trocar o token ou `ADMIN_SESSION_SECRET` encerra todas as sessoes abertas.
 
@@ -156,7 +156,7 @@ tres queries extras por pedido.
 
 `lib/outbox-store.js` grava e reserva os efeitos pos-pagamento. O webhook
 persiste pagamento, transicao do pedido e eventos na mesma transacao. O
-processador em `lib/outbox-processor.js` envia e-mail e solicita NF-e depois do
+processador em `lib/outbox-processor.js` envia e-mail e trata a pendência fiscal depois do
 commit.
 
 ## Ajustes comerciais
@@ -172,18 +172,15 @@ commit.
 
 - `lib/fulfillment.js`: estados e normalizacao de producao, nota fiscal operacional, expedicao e capacidade.
 - `lib/invoice-config.js`: configuracao fiscal (provider, CNPJ, NCM, CFOP, ambiente) compartilhada por admin e health check.
-- `lib/focus-nfe.js`: payload fiscal validado, referencia alfanumerica, rateio de desconto e URLs oficiais por ambiente.
-- `lib/invoice-provider.js`: registra NF `manual_pending` apos pagamento aprovado enquanto `INVOICE_AUTOMATION_ENABLED` estiver desligado. Emissao, consulta e cancelamento via Focus NFe permanecem implementados para religamento; o adaptador `mercado_pago` segue dormente.
-- `scripts/audit-focus-nfe.mjs`: auditoria segura de provider, credenciais e gancho, com verificacao de empresa/certificado quando o token expoe esse endpoint, sem imprimir segredos.
+- `lib/invoice-provider.js` registra `manual_pending`. `lib/invoice-agent-webhook.js` avisa o agente do T3, que emite no Sebrae e registra o resultado no pedido.
 - `lib/order-analytics.js`: agregacoes usadas por `/admin/relatorios`, com dois escopos nomeados: `current` (pedidos criados na janela) e `history` (todos os pedidos carregados, ate 500). `lib/report-window.js` define a janela unica (30 dias-calendario de Brasilia) usada por cartoes, status, movimento diario, "Origem das vendas" e cobertura de atribuicao. Ticket medio = receita paga / pedidos pagos (`averageApprovedTicketBrl`); `averageCreatedOrderBrl` e o valor medio de todos os pedidos criados.
 - `lib/campaign-report.js`: "Origem das vendas" (e `buildAttributionCoverage`, so contagens de pedidos pagos com origem, ID GA4 e clique consentido; o ID GA4 mostra elegibilidade, nao evento enviado) em `/admin/relatorios` e CSV de conversoes offline do Google Ads em `GET /api/admin/google-ads-conversions` (sessao admin). Rotina em `docs/marketing/paid-traffic-launch.md`.
-- `docs/ops/ecommerce-roadmap.md`: fonte de verdade para prontidao operacional e backlog futuro.
+- [Operação atual](ops/operational-status.md) e [melhorias futuras](ops/ecommerce-roadmap.md).
 - `docs/ops/print-queue.md`: regra operacional simplificada da fila de impressao.
 - `docs/ops/production-system-transition.md`: limite de responsabilidade, fluxo alvo e criterios de corte para o sistema externo de producao.
 - `lib/print-job.js` e `lib/print-job-store.js`: contrato, idempotencia, persistencia, lease, artefatos e retries dos jobs de geracao de arquivos.
-- `docs/ops/invoice-manual.md`: emissao manual atual, fila "NF a emitir", configuracao fiscal e requisitos para religar a Focus NFe.
-- `docs/ops/shipping-integration.md`: ativacao, variaveis e homologacao de frete real.
-- Frete real tem adaptador Melhor Envio, mas so deve ser ativado com `SHIPPING_PROVIDER=melhor_envio`, `SHIPPING_ORIGIN_POSTAL_CODE` e `MELHOR_ENVIO_ACCESS_TOKEN`. A automacao fiscal Focus NFe esta pausada. Sem `INVOICE_AUTOMATION_ENABLED=true`, a operacao emite a NF-e no emissor e registra numero, serie e chave no admin.
+- [Emissão pelo agente e contingência](ops/invoice-agent.md).
+- [Cotação, contingência e expedição](ops/shipping-integration.md).
 
 - Sem `DATABASE_URL`, pedidos sao persistidos em `.local-data/orders.dev.json`.
 - O armazenamento JSON e exclusivo de desenvolvimento; producao exige `DATABASE_URL`.
@@ -199,12 +196,12 @@ O Mercado Pago fica isolado em `lib/mercado-pago.js`. `lib/mercado-pago-boleto.j
 
 - A preferencia usa `NEXT_PUBLIC_SITE_URL` ou `VERCEL_URL` para callbacks.
 - `MERCADO_PAGO_ENV=sandbox` usa `sandbox_init_point` quando disponivel; `production` usa `init_point`.
-- O webhook valida assinatura quando `MERCADO_PAGO_WEBHOOK_SECRET` esta definido.
+- Em produção o webhook exige `MERCADO_PAGO_WEBHOOK_SECRET` para validar a assinatura.
 - Webhook local aceita payload `type: "local_test"` fora de producao.
 
 ## Precificacao
 
-A base de slice e precificacao foi reiniciada em uma unica tabela:
+Consulte o [guia de precificação](catalog/pricing.md) para custos e preços de referência. Os arquivos abaixo cobrem o cálculo e o diagnóstico.
 
 - `Produtos/datasets/slicer_pricing_dataset.csv`: parametros reais do produto, arquivos exportados e dados Orca.
 - `Produtos/scripts/gh_export_variations.py`: exporta `.3mf`/`.stl` e cria linhas com parametros do configurador.
@@ -226,15 +223,7 @@ Nao recrie CSV bruto separado do Orca como fonte de preco; ele nao contem medida
 - `docs/catalog/product-launch-playbook.md`: ponto de entrada para o lancamento completo de um produto.
 - `docs/catalog/configurator-contract.md`: limites entre manifesto, configurador compartilhado e adaptadores de geometria.
 
-Ao adicionar uma nova familia ou formato, atualize nesta ordem:
-
-1. Adicione ou revise o script em `Produtos/Scripts-GH/`.
-2. Crie ou atualize o manifesto em `catalog/products/` com categoria, formato e parametros.
-3. Registre CAD dentro de `variants[].cad` no manifesto (script, versao, sliders, transformacoes e defaults tecnicos). Passo a passo em `docs/catalog/contracts.md`, secao "Como adicionar um produto ao contrato CAD".
-4. Se houver pagina SEO, atualize `lib/site-data.js`.
-5. Atualize a configuracao de produto dentro de `Produtos/scripts/gh_export_variations.py`.
-6. Rode `npm run export:gh`, `npm run slice:dataset`, `npm run pricing:build-data`, `npm run pricing:check` e `npm run pricing:audit`.
-7. Valide o configurador, o carrinho e o payload manual no admin (`/admin/pedidos`, secao "Dados para Grasshopper").
+Siga o [guia de lançamento](catalog/product-launch-playbook.md) para registrar o manifesto, validar CAD e preços, integrar a família ao guia, cadastrar a medida de referência e atualizar imagens de compartilhamento. Consulte a [estratégia de SEO](seo/strategy.md) para páginas e feed.
 
 ## Cuidados ao alterar
 

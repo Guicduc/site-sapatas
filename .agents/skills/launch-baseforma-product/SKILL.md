@@ -5,7 +5,7 @@ description: Create, update, validate, or activate Baseforma catalog products ac
 
 # Launch Baseforma Product
 
-Coordinate the repository playbook without duplicating product rules. Keep a product in `draft` until every required artifact and validation is complete.
+Coordinate the repository playbook without duplicating product rules. Keep new products in `draft` during preparation. Follow the playbook for local activation and validation before publishing.
 
 ## Load context
 
@@ -17,6 +17,7 @@ Read these files completely before editing:
 - `docs/catalog/configurator-contract.md`
 - `catalog/README.md`
 - `docs/catalog/contracts.md`
+- `docs/catalog/pricing.md`
 - `Produtos/grasshopper_3mf_export_flow.md`
 
 Read `docs/ops/agent-runbook.md` before touching cart, order, admin, payment, shipping, deploy, or operational documentation.
@@ -24,15 +25,15 @@ Read `docs/ops/agent-runbook.md` before touching cart, order, admin, payment, sh
 ## Follow the workflow
 
 1. Inspect `catalog/products/` and choose the closest product with the same geometry.
-2. Create or edit the product manifesto with `status: "draft"`.
+2. Create new manifests with `status: "draft"` and register them in `lib/product-registry.js`.
 3. Reuse an existing `drawingType` when its drawing and geometric constraints match. Add one registered adapter only for a genuinely new geometry. Do not branch the shared configurator by product ID or slug.
 4. Keep parameter keys stable across the manifesto, SKU, CAD sliders, dataset, cart, order, and images. Declare new parameters with type, role, unit, limits, step, default, and dependency.
 5. Register every public variant with one stable ID, CAD model version, script, slider order, technical defaults, pricing surface, and product image.
 6. Add final visual roles under `visuals`: `family`, `product`, `manual`, and `usage`. Use `variantId` and declarative `condition` for variant-specific images. Require human review of geometry, assembly, material, scale, and alt text.
 7. Run `npm run product:check -- <productId>` before external CAD or slice work.
 8. Generate Grasshopper samples and Orca data only in an environment with Rhino, the product `.gh`, and the repository Orca profiles available. Follow the exact commands in the launch playbook. Never invent geometric fallback pricing.
-9. Validate the configurator at minimum, default, and maximum values; exercise dependencies, invalid manufacturing combinations, missing slice coverage, desktop, mobile, keyboard, cart, order recalculation, and admin Grasshopper payload.
-10. Change to `active` only after all required gates pass, then repeat the complete validation.
+9. Prepare family links, reference measures, and feed coverage as described in the playbook. After artifact checks, test the product as `active` locally and regenerate social images as needed. Validate the configurator at minimum, default, and maximum values; exercise dependencies, invalid manufacturing combinations, missing slice coverage, desktop, mobile, keyboard, cart, order recalculation, and admin Grasshopper payload.
+10. Publish only after full validation with the active configuration. Restore new products to `draft` if validation fails.
 
 ## Preserve contracts
 

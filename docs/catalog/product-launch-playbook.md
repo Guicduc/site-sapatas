@@ -1,98 +1,36 @@
-# Lancamento de produto
+# Lançamento de produtos
 
-Este e o ponto de entrada para criar ou alterar produtos. Os documentos especializados continuam sendo a fonte detalhada de cada etapa.
+Mantenha o produto em `draft` durante a preparação. O catálogo público filtra rascunhos. Para testar a experiência completa, ative o produto apenas no ambiente local e valide a versão que será publicada. Se alguma etapa falhar, volte o novo produto para `draft` antes de compartilhar a mudança.
 
-## Regra principal
+## 1. Cadastrar o produto
 
-Criar o produto como `draft`. Alterar para `active` somente depois de todos os gates tecnicos, comerciais e visuais passarem.
+1. Copie um [manifesto](../../catalog/products/) da mesma categoria. Defina identidade, formato, rota, parâmetros, dependências, restrições, SKU e variantes. Confira a [categoria](../../catalog/categories.json).
+2. Importe o manifesto na ordem desejada em [product-registry.js](../../lib/product-registry.js). O registro é explícito.
+3. Reutilize o `drawingType` existente quando a geometria permitir. Siga o [contrato do configurador](configurator-contract.md) para novos desenhos.
+4. Confira o arquivo Grasshopper, a saída `EXPORT_3MF`, a versão do modelo, os sliders e as transformações de cada variante segundo o [contrato CAD](contracts.md). Rode `npm run product:check -- <productId>`.
 
-Fluxo:
+## 2. Gerar e validar amostras
 
-```text
-draft -> CAD -> amostras Grasshopper -> slice Orca -> preco -> imagens -> pagina e configurador -> validacao -> active
-```
+Em uma estação com Rhino, Grasshopper e Orca configurados, siga o [fluxo de fatiamento](../../Produtos/grasshopper_3mf_export_flow.md). O comando `npm run product:prepare-data` agrupa `export:gh`, `slice:dataset` e `pricing:build-data`. Execute essas operações fora do servidor web e da integração contínua.
 
-## 1. Definir o produto
+Verifique o CSV canônico e a cobertura de todas as variantes públicas. Se faltar cobertura, corrija os dados na origem e repita a geração. Veja [como o preço é calculado](pricing.md).
 
-1. Copiar um manifesto da mesma categoria em `catalog/products/`.
-2. Definir identidade, rota, parametros, variantes, SKU, CAD e pricing.
-3. Reutilizar um `drawingType` existente quando a geometria for equivalente.
-4. Criar um adaptador somente quando o desenho ou as restricoes forem realmente novos.
-5. Rodar `npm run product:check -- <productId>`.
+## 3. Preparar conteúdo e imagens
 
-Contrato de interface: `docs/catalog/configurator-contract.md`.
+- Registre as imagens `family`, `product`, `manual` e `usage` com textos alternativos no manifesto. Guarde as imagens finais em `public/products/final/`. Peça revisão humana da geometria, montagem, proporções e materiais conforme o [design](../../DESIGN.md).
+- Para uma nova família, prepare a página e a medida comercial em `familyPriceReferences` no [conteúdo do site](../../lib/site-data.js). Inclua a família uma única vez em `catalogGuideGroups` no [guia do catálogo](../../lib/catalog-guide.js).
+- Cadastre a medida de referência em [measure-pages.js](../../lib/measure-pages.js). Confira a correspondência entre página, configurador e [feed do Merchant Center](../ops/merchant-center.md). Revise os [textos de busca](../../lib/seo-copy.js).
 
-## 2. Preparar o CAD
+## 4. Validar localmente antes de publicar
 
-1. Adicionar ou revisar o `.gh` em `Produtos/Scripts-GH/`.
-2. Usar nomes de sliders iguais as chaves do manifesto sempre que possivel.
-3. Declarar `variants[].cad.sliderOrder` e transformacoes no manifesto.
-4. Confirmar que a saida final do Grasshopper esta identificada como `EXPORT_3MF`.
-
-Detalhes: `docs/catalog/contracts.md`.
-
-## 3. Gerar amostras e slice
-
-Executar na ordem:
+1. Com as etapas anteriores completas, teste o novo manifesto como `active` no ambiente local. Ao criar família ou categoria ou trocar a imagem principal, rode `node scripts/build-og-images.mjs` e confira as imagens geradas e o manifesto social.
+2. Verifique família, guia, página de medida e configurador no celular e no computador. Teste teclado, mensagens de erro, medidas mínimas, iniciais e máximas, dependências, combinações inválidas e cada variante.
+3. Crie um pedido local de teste sem cobrança real. Compare SKU, medidas, cor, quantidade, preço e prazo. Confira os dados do Grasshopper em `/admin/pedidos`. A demonstração sem persistência não permite essa conferência no admin.
+4. Rode os comandos abaixo com o produto ativo. Revise as alterações antes de publicar.
 
 ```powershell
-npm run export:gh
-npm run slice:dataset
-npm run pricing:build-data
 npm run pricing:model-check
-npm run pricing:check
-npm run pricing:audit
+npm run product:validate
 ```
 
-Em uma estação com Rhino e Orca configurados, `npm run product:prepare-data` executa as três primeiras etapas em sequência. O comando não deve rodar em CI nem no processo web.
-
-O CSV canônico e `Produtos/datasets/slicer_pricing_dataset.csv`. Nao criar uma tabela separada do Orca nem usar volume geometrico como preco publico.
-
-Detalhes: `Produtos/grasshopper_3mf_export_flow.md`.
-
-## 4. Produzir imagens
-
-1. Capturar referencias consistentes do Rhino quando necessario.
-2. Gerar ou renderizar os papeis `family`, `product`, `manual` e `usage`.
-3. Manter proporcao, linguagem visual, material e cores definidos em `DESIGN.md`.
-4. Salvar em `public/products/final/` com nomes estaveis.
-5. Registrar caminho e texto alternativo no manifesto.
-6. Fazer revisao humana de geometria, montagem, escala e coerencia visual.
-
-Imagens geradas nunca alteram o estado do produto automaticamente.
-
-## 5. Validar pagina e configurador
-
-1. Abrir a rota de configuracao declarada em `category.slug` e `formatSlug`.
-2. Conferir desenho, campos, dependencias, cor, quantidade, preco e prazo.
-3. Testar valores minimo, inicial e maximo.
-4. Conferir desktop, mobile, teclado e mensagens de erro.
-5. Adicionar ao carrinho e criar um pedido de demonstracao ou teste local.
-6. Conferir SKU e dados para Grasshopper em `/admin/pedidos`.
-
-## 6. Ativar
-
-Executar:
-
-```powershell
-npm test
-npm run product:check -- <productId>
-npm run pricing:audit
-npm run build
-```
-
-Para executar os gates locais em sequência, use `npm run product:validate`.
-
-Somente depois:
-
-1. Alterar `status` para `active`.
-2. Repetir `npm run product:check` e `npm run build`.
-3. Revisar o diff para confirmar que checkout, pagamento e frete nao foram alterados.
-
-## Falhas e retomada
-
-- Falha de CAD: manter `draft` e corrigir script, chaves ou transformacoes.
-- Falha de slice: manter `draft` e revisar modelo, perfil ou dataset.
-- Falha de preco: manter `draft`; nao adicionar fallback geometrico.
-- Falha visual: manter `draft` e substituir apenas os artefatos reprovados.
-- Falha de paridade: manter o consumidor legado ativo ate o registry produzir o mesmo contrato.
+`product:validate` reúne testes, validação dos manifestos, verificação de preços, auditoria e build. Se a validação falhar, corrija o problema e repita a etapa afetada antes de concluir o lançamento.

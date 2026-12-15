@@ -216,7 +216,9 @@ mostra o preço daquela medida e abre o configurador já preenchido. O configura
 | Grupo | URL final | Palavras-chave |
 | --- | --- | --- |
 | Ponteira bola | `/familias/sapata-esferica` | "ponteira bola", "ponteira bola para cadeira", [ponteira bola 7/8], [ponteira bola 3/4] |
-| Base trenó | `/familias/sapata-u` | "sapata para cadeira base trenó", "sapata base trenó", "sapata meia cana", "sapata para cadeira de arame" |
+| Base trenó | `/configurar/sapata-u` | "sapata para cadeira base trenó", "sapata base trenó" |
+| Base trenó redonda | `/familias/sapata-u` | "sapata meia cana", "sapata para cadeira de arame" |
+| Base trenó quadrada ou retangular | `/familias/sapata-treno-quadrada` | "sapata para base trenó de metalon", "sapata trenó para tubo quadrado" |
 
 Opcional, **Decisão do responsável**: campanha B2B para `/projeto-especial` ("fabricante de
 ponteiras plásticas", "fornecedor de ponteiras") otimizando para `Lead projeto especial`, com
@@ -277,13 +279,10 @@ motor de preço e pode mudar). Não prometa frete grátis sem a condição do cu
 
 ### 3.5 Shopping e Performance Max: não agora
 
-- Produto paramétrico: o preço depende da medida e da parede, e o feed do Merchant Center exige
-  item com preço fixo e página com aquele preço. O feed das medidas populares existe em
-  `/feeds/google-merchant.xml` (ver `docs/ops/merchant-center.md`); comece pelas listagens
-  gratuitas antes de pagar Shopping.
-- Sem feed, a Performance Max gasta em Display, YouTube e Discover com pouco controle de termos e
-  precisa de um volume de conversões que a conta não tem (ainda menor com a medição parcial).
-- Reavaliar com feed de SKUs representativos (seção 7) e 30+ conversões por mês na Pesquisa.
+O [feed do Merchant Center](../ops/merchant-center.md) cobre configurações com medida e preço definidos.
+Confira a aprovação das ofertas e os resultados das listagens gratuitas antes de pagar por Shopping.
+Para Performance Max, reavalie a cobertura dos produtos e o volume de conversões quando a Pesquisa
+atingir 30 conversões por mês. Esse é um critério de planejamento da campanha.
 
 ## 4. Meta Ads
 
@@ -418,7 +417,7 @@ Recomendação:
 | Medição só com consentimento (modo básico) | Plataformas veem ~40% a 60% das visitas; aprendizado mais lento | Aceitar como piso; usar o admin como verdade |
 | Pix/boleto aprovados depois do retorno | Tag não vê | Importação offline (seção 6.2); depois, upload automático via API |
 | Sem Conversões otimizadas (Google) e sem API de Conversões (Meta) | Menos correspondência e atribuição | Avaliar Enhanced Conversions e CAPI server-side, com revisão de privacidade (hash de e-mail e base legal) e `event_id` igual ao do Pixel para deduplicação |
-| Feed do Merchant Center só com medidas populares | Shopping cobre 16 medidas, não toda a faixa | Ampliar `lib/measure-pages.js` com as medidas que gerarem impressões no Search Console |
+| Feed do Merchant Center só com medidas populares | Apenas configurações com página de medida entram no feed | Ampliar `lib/measure-pages.js` com as medidas que gerarem impressões no Search Console |
 | Estornos/cancelamentos não são abatidos nas plataformas | Conversões infladas | Ajustes de conversão (retração) no Google Ads |
 | GA4 sem servidor | `purchase` tardio fica fora do GA4 | Measurement Protocol (já previsto em `docs/ops/analytics.md`) |
 | Sem canal de contato rápido nos anúncios | Dúvidas de medida viram abandono | Botão/extensão de WhatsApp: número, horário e quem responde são **Decisão do responsável** |
