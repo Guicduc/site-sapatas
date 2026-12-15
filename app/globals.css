@@ -8951,6 +8951,37 @@ summary {
   scroll-snap-stop: always;
 }
 
+.installation-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: white;
+}
+
+.installation-play {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #fff8;
+  border-radius: 999px;
+  background: #132825eb;
+  color: white;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.product-image-carousel__dots[hidden] {
+  display: none;
+}
+
 .product-image-carousel__photo {
   object-fit: cover;
   user-select: none;

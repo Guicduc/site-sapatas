@@ -1,7 +1,6 @@
 // Gera as imagens Open Graph/Twitter por familia e por configurador (1200 x 630, JPEG).
 //
-// As fotos de produto em public/ sao PNGs de 0,3 a 2,2 MB em 4:3 ou 1:1. Elas cabem nos
-// limites de Facebook (8 MB) e X (5 MB), mas o WhatsApp costuma descartar a previa acima de
+// As fotos de produto usam outras proporcoes e o WhatsApp costuma descartar a previa acima de
 // ~300 KB e todas as redes recortam para ~1,91:1. Aqui a foto e encaixada inteira num quadro
 // 1200 x 630, com as faixas laterais continuando o fundo da foto, e salva como JPEG leve.
 //
@@ -15,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 import { productCategories } from "../lib/client-configurator-data.js";
+import { getCategoryCardImage } from "../lib/product-visuals.js";
 import { families } from "../lib/site-data.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -30,12 +30,10 @@ const targets = [
     src: family.image?.src,
     alt: family.image?.alt || family.name
   })),
-  ...productCategories.map((category) => ({
-    kind: "configurar",
-    slug: category.slug,
-    src: category.image?.src,
-    alt: category.image?.alt || category.name
-  }))
+  ...productCategories.map((category) => {
+    const image = getCategoryCardImage(category.slug, category.image);
+    return { kind: "configurar", slug: category.slug, src: image?.src, alt: image?.alt || category.name };
+  })
 ];
 
 async function render(target) {

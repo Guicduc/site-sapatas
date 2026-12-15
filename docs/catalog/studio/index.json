@@ -1,0 +1,448 @@
+{
+  "cover": {
+    "src": "/products/studio/essencial.webp",
+    "alt": "Sapatas montadas em madeira e metal, com ponteiras redonda, esférica e oblonga e sapata U soltas.",
+    "spots": [
+      {
+        "key": "sapata-lisa-redonda-haste",
+        "mounted": true,
+        "x": 0.1573,
+        "y": 0.4147,
+        "productId": "sapata-lisa-redonda",
+        "variantId": "haste"
+      },
+      {
+        "key": "sapata-tubo-quadrado",
+        "mounted": true,
+        "x": 0.7584,
+        "y": 0.4042,
+        "productId": "sapata-tubo-quadrado",
+        "variantId": "sem-haste"
+      },
+      {
+        "key": "sapata-esferica",
+        "mounted": false,
+        "x": 0.3652,
+        "y": 0.429,
+        "productId": "sapata-esferica",
+        "variantId": "padrao"
+      },
+      {
+        "key": "sapata-tubo-redondo",
+        "mounted": false,
+        "x": 0.5506,
+        "y": 0.6966,
+        "productId": "sapata-tubo-redondo",
+        "variantId": "sem-haste"
+      },
+      {
+        "key": "sapata-u-sem-haste",
+        "mounted": false,
+        "x": 0.2247,
+        "y": 0.7576,
+        "productId": "sapata-u",
+        "variantId": "sem-haste"
+      },
+      {
+        "key": "sapata-tubo-oblongo",
+        "mounted": false,
+        "x": 0.809,
+        "y": 0.6403,
+        "productId": "sapata-tubo-oblongo",
+        "variantId": "sem-haste"
+      }
+    ]
+  },
+  "samples": {
+    "sapata-com-parafuso-quadrada": {
+      "productId": "sapata-com-parafuso-quadrada",
+      "variantId": "com-parafuso",
+      "modelVersion": "base-screw-square-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_Lisa_Quadrada-com parafuso.gh",
+      "ghSha256": "597f4fee2cc745ea9eb40790b50672efc3b2a9ab95e8ccdf0f03a2987fa3ca2f",
+      "sampleId": "Sapata_Lisa_Quadrada-com-parafuso__v01",
+      "parameters": {
+        "tamanhoBaseX": 50.0,
+        "tamanhoBaseY": 50.0,
+        "alturaBase": 7.0,
+        "diametroParafuso": 3.0
+      },
+      "boundsMm": [
+        50.0,
+        50.0,
+        7.0
+      ],
+      "volumeMm3": 16866.0212,
+      "media": {
+        "family": "/products/studio/sapata-com-parafuso-quadrada-family.webp",
+        "product": "/products/studio/sapata-com-parafuso-quadrada-hero.webp",
+        "usage": "/products/studio/sapata-com-parafuso-quadrada-uso.webp",
+        "installation": "/products/studio/sapata-com-parafuso-quadrada-instalacao.mp4"
+      }
+    },
+    "sapata-com-parafuso-redonda": {
+      "productId": "sapata-com-parafuso-redonda",
+      "variantId": "com-parafuso",
+      "modelVersion": "base-screw-round-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_Lisa_Redonda-com parafuso.gh",
+      "ghSha256": "7e8797a3f32a7a5054c7283004eaee5968bd39cb754486d3b46feaeedcf16055",
+      "sampleId": "Sapata_Lisa_Redonda-com-parafuso__v01",
+      "parameters": {
+        "diametro": 28.0,
+        "alturaBase": 6.0,
+        "diametroParafuso": 3.0
+      },
+      "boundsMm": [
+        28.0,
+        28.0,
+        6.0
+      ],
+      "volumeMm3": 3023.4353,
+      "media": {
+        "family": "/products/studio/sapata-com-parafuso-redonda-family.webp",
+        "product": "/products/studio/sapata-com-parafuso-redonda-hero.webp",
+        "usage": "/products/studio/sapata-com-parafuso-redonda-uso.webp",
+        "installation": "/products/studio/sapata-com-parafuso-redonda-instalacao.mp4"
+      }
+    },
+    "sapata-esferica": {
+      "productId": "sapata-esferica",
+      "variantId": "padrao",
+      "modelVersion": "tube-round-spherical-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_Esferica.gh",
+      "ghSha256": "cb62df5362683c984a0a03c4de390cb041938d83ff7d51e66edd765cba02dab7",
+      "sampleId": "Sapata_Esferica__v176",
+      "parameters": {
+        "diametroBase": 29.0,
+        "paredeTubo": 2.0,
+        "alturaPescoco": 17.0
+      },
+      "boundsMm": [
+        29.0,
+        29.0,
+        31.5
+      ],
+      "volumeMm3": 8650.1484,
+      "media": {
+        "family": "/products/studio/sapata-esferica-family.webp",
+        "product": "/products/studio/sapata-esferica-hero.webp",
+        "usage": "/products/studio/sapata-esferica-uso.webp",
+        "installation": "/products/studio/sapata-esferica-instalacao.mp4"
+      }
+    },
+    "sapata-lisa-quadrada-sem-haste": {
+      "productId": "sapata-lisa-quadrada",
+      "variantId": "sem-haste",
+      "modelVersion": "base-square-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_Lisa_Quadrada.gh",
+      "ghSha256": "b6b59bc1a1fb8cee895c373ea5352e6e05ade600433ef5538305030fa783b4b1",
+      "sampleId": "Sapata_Lisa_Quadrada__v01",
+      "parameters": {
+        "tamanhoBaseX": 50.0,
+        "tamanhoBaseY": 50.0,
+        "alturaBase": 7.0
+      },
+      "boundsMm": [
+        50.0,
+        50.0,
+        7.0
+      ],
+      "volumeMm3": 16929.6385,
+      "media": {
+        "family": "/products/studio/sapata-lisa-quadrada-family.webp",
+        "product": "/products/studio/sapata-lisa-quadrada-sem-haste-hero.webp",
+        "usage": "/products/studio/sapata-lisa-quadrada-sem-haste-uso.webp",
+        "installation": "/products/studio/sapata-lisa-quadrada-sem-haste-instalacao.mp4"
+      }
+    },
+    "sapata-lisa-quadrada-haste": {
+      "productId": "sapata-lisa-quadrada",
+      "variantId": "haste",
+      "modelVersion": "base-square-neck-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_Lisa_Quadrada-com haste.gh",
+      "ghSha256": "ffef502335fb0b7f5e101c2a9fcae5a39519cbdf8d0b1947888da5dceb1fe76d",
+      "sampleId": "Sapata_Lisa_Quadrada-com-haste__v01",
+      "parameters": {
+        "tamanhoBaseX": 50.0,
+        "tamanhoBaseY": 50.0,
+        "alturaBase": 7.0,
+        "alturaPescoco": 12.0,
+        "diametroPescoco": 8.0
+      },
+      "boundsMm": [
+        50.0,
+        50.0,
+        19.0
+      ],
+      "volumeMm3": 17532.8618,
+      "media": {
+        "family": "/products/studio/sapata-lisa-quadrada-family.webp",
+        "product": "/products/studio/sapata-lisa-quadrada-haste-hero.webp",
+        "usage": "/products/studio/sapata-lisa-quadrada-haste-uso.webp",
+        "installation": "/products/studio/sapata-lisa-quadrada-haste-instalacao.mp4"
+      }
+    },
+    "sapata-lisa-redonda-sem-haste": {
+      "productId": "sapata-lisa-redonda",
+      "variantId": "sem-haste",
+      "modelVersion": "base-round-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_Lisa_Redonda.gh",
+      "ghSha256": "c0d07a2030f49610022b665dadcc6e024467a5ab693b84643af8f34c559c38bb",
+      "sampleId": "Sapata_Lisa_Redonda__v01",
+      "parameters": {
+        "diametro": 28.0,
+        "alturaBase": 6.0
+      },
+      "boundsMm": [
+        28.0,
+        28.0,
+        6.0
+      ],
+      "volumeMm3": 3079.984,
+      "media": {
+        "family": "/products/studio/sapata-lisa-redonda-family.webp",
+        "product": "/products/studio/sapata-lisa-redonda-sem-haste-hero.webp",
+        "usage": "/products/studio/sapata-lisa-redonda-sem-haste-uso.webp",
+        "installation": "/products/studio/sapata-lisa-redonda-sem-haste-instalacao.mp4"
+      }
+    },
+    "sapata-lisa-redonda-haste": {
+      "productId": "sapata-lisa-redonda",
+      "variantId": "haste",
+      "modelVersion": "base-round-neck-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_Lisa_Redonda-com Haste.gh",
+      "ghSha256": "0d8cf8d699bab57233e2eb1281b4cf1118c90477ceb784b04c0611e3cf64ea20",
+      "sampleId": "Sapata_Lisa_Redonda-com-Haste__v01",
+      "parameters": {
+        "diametro": 28.0,
+        "alturaBase": 6.0,
+        "alturaPescoco": 12.0,
+        "diametroPescoco": 8.0
+      },
+      "boundsMm": [
+        28.0,
+        28.0,
+        18.0
+      ],
+      "volumeMm3": 3683.1697,
+      "media": {
+        "family": "/products/studio/sapata-lisa-redonda-family.webp",
+        "product": "/products/studio/sapata-lisa-redonda-haste-hero.webp",
+        "usage": "/products/studio/sapata-lisa-redonda-haste-uso.webp",
+        "installation": "/products/studio/sapata-lisa-redonda-haste-instalacao.mp4"
+      }
+    },
+    "sapata-treno-quadrada-com-pinos-2": {
+      "productId": "sapata-treno-quadrada",
+      "variantId": "com-pinos",
+      "modelVersion": "sled-square-gh-v2",
+      "script": "Produtos/Scripts-GH/Sapata_Treno_Quadrada.gh",
+      "ghSha256": "f5dd0f56eed90d8bda753f0248721dac80f1c54b95a626e14bad527aafe19246",
+      "sampleId": "Sapata_Treno_Quadrada__v17",
+      "parameters": {
+        "tamanhoBaseX": 20.0,
+        "tamanhoBaseY": 20.0,
+        "comprimento": 50.0,
+        "espessura": 2.0,
+        "quantidadePinos": 2.0,
+        "diametroFuro": 4.8
+      },
+      "boundsMm": [
+        24.3,
+        50.0,
+        24.3
+      ],
+      "volumeMm3": 7385.7768,
+      "media": {
+        "family": "/products/studio/sapata-treno-quadrada-family.webp",
+        "product": "/products/studio/sapata-treno-quadrada-com-pinos-2-hero.webp",
+        "usage": "/products/studio/sapata-treno-quadrada-com-pinos-2-uso.webp",
+        "installation": "/products/studio/sapata-treno-quadrada-com-pinos-2-instalacao.mp4"
+      }
+    },
+    "sapata-treno-quadrada-com-pinos-1": {
+      "productId": "sapata-treno-quadrada",
+      "variantId": "com-pinos",
+      "modelVersion": "sled-square-gh-v2",
+      "script": "Produtos/Scripts-GH/Sapata_Treno_Quadrada.gh",
+      "ghSha256": "f5dd0f56eed90d8bda753f0248721dac80f1c54b95a626e14bad527aafe19246",
+      "sampleId": "Sapata_Treno_Quadrada__v481",
+      "parameters": {
+        "tamanhoBaseX": 20.0,
+        "tamanhoBaseY": 20.0,
+        "comprimento": 50.0,
+        "espessura": 2.0,
+        "quantidadePinos": 1.0,
+        "diametroFuro": 4.8
+      },
+      "boundsMm": [
+        24.3,
+        50.0,
+        24.3
+      ],
+      "volumeMm3": 7100.3286,
+      "media": {
+        "family": "/products/studio/sapata-treno-quadrada-family.webp",
+        "product": "/products/studio/sapata-treno-quadrada-com-pinos-1-hero.webp",
+        "usage": "/products/studio/sapata-treno-quadrada-com-pinos-1-uso.webp",
+        "installation": "/products/studio/sapata-treno-quadrada-com-pinos-1-instalacao.mp4"
+      }
+    },
+    "sapata-treno-quadrada-sem-pinos": {
+      "productId": "sapata-treno-quadrada",
+      "variantId": "sem-pinos",
+      "modelVersion": "sled-square-gh-v2",
+      "script": "Produtos/Scripts-GH/Sapata_Treno_Quadrada-sem-pinos.gh",
+      "ghSha256": "8681526d51185a97f87bf4c824c7ab92bedd515638ba786eca1165813e10887f",
+      "sampleId": "Sapata_Treno_Quadrada-sem-pinos__v01",
+      "parameters": {
+        "tamanhoBaseX": 20.0,
+        "tamanhoBaseY": 20.0,
+        "comprimento": 50.0,
+        "espessura": 2.0
+      },
+      "boundsMm": [
+        24.3,
+        50.0,
+        24.3
+      ],
+      "volumeMm3": 6814.8805,
+      "media": {
+        "family": "/products/studio/sapata-treno-quadrada-family.webp",
+        "product": "/products/studio/sapata-treno-quadrada-sem-pinos-hero.webp",
+        "usage": "/products/studio/sapata-treno-quadrada-sem-pinos-uso.webp",
+        "installation": "/products/studio/sapata-treno-quadrada-sem-pinos-instalacao.mp4"
+      }
+    },
+    "sapata-tubo-oblongo": {
+      "productId": "sapata-tubo-oblongo",
+      "variantId": "sem-haste",
+      "modelVersion": "tube-oblong-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_Interna_Tubo-Oblongo.gh",
+      "ghSha256": "24372c3f0fb867cbd74be3edeb898242041db27d1b17d54915c414e4b03aa879",
+      "sampleId": "Sapata_Interna_Tubo-Oblongo__v01",
+      "parameters": {
+        "tamanhoBaseX": 36.0,
+        "tamanhoBaseY": 18.0,
+        "alturaBase": 6.0,
+        "alturaPescoco": 18.0,
+        "paredeTubo": 1.5
+      },
+      "boundsMm": [
+        36.0116,
+        18.0,
+        24.0
+      ],
+      "volumeMm3": 6350.2059,
+      "media": {
+        "family": "/products/studio/sapata-tubo-oblongo-family.webp",
+        "product": "/products/studio/sapata-tubo-oblongo-hero.webp",
+        "usage": "/products/studio/sapata-tubo-oblongo-uso.webp",
+        "installation": "/products/studio/sapata-tubo-oblongo-instalacao.mp4"
+      }
+    },
+    "sapata-tubo-quadrado": {
+      "productId": "sapata-tubo-quadrado",
+      "variantId": "sem-haste",
+      "modelVersion": "tube-square-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_Interna_Tubo-Quadrado.gh",
+      "ghSha256": "ca85dca72f460fc028f1b19911b7ae5ba11b3f40e60327479079876b5709c6a7",
+      "sampleId": "Sapata_Interna_Tubo-Quadrado__v01",
+      "parameters": {
+        "tamanhoBaseX": 30.0,
+        "tamanhoBaseY": 30.0,
+        "alturaBase": 6.0,
+        "alturaPescoco": 20.0,
+        "paredeTubo": 1.5
+      },
+      "boundsMm": [
+        30.0,
+        30.0,
+        26.0
+      ],
+      "volumeMm3": 7961.0858,
+      "media": {
+        "family": "/products/studio/sapata-tubo-quadrado-family.webp",
+        "product": "/products/studio/sapata-tubo-quadrado-hero.webp",
+        "usage": "/products/studio/sapata-tubo-quadrado-uso.webp",
+        "installation": "/products/studio/sapata-tubo-quadrado-instalacao.mp4"
+      }
+    },
+    "sapata-tubo-redondo": {
+      "productId": "sapata-tubo-redondo",
+      "variantId": "sem-haste",
+      "modelVersion": "tube-round-gh-v2",
+      "script": "Produtos/Scripts-GH/Sapata_Interna_Tubo-Redondo.gh",
+      "ghSha256": "1a9738bff2ea498be1fa6e979e3cf291dd22e7e9ce406caedab2927ad055bb63",
+      "sampleId": "Sapata_Interna_Tubo-Redondo__v01",
+      "parameters": {
+        "diametroBase": 28.0,
+        "alturaBase": 6.0,
+        "alturaPescoco": 18.0,
+        "paredeTubo": 1.5
+      },
+      "boundsMm": [
+        38.0,
+        38.0,
+        24.0
+      ],
+      "volumeMm3": 9247.7979,
+      "media": {
+        "family": "/products/studio/sapata-tubo-redondo-family.webp",
+        "product": "/products/studio/sapata-tubo-redondo-hero.webp",
+        "usage": "/products/studio/sapata-tubo-redondo-uso.webp",
+        "installation": "/products/studio/sapata-tubo-redondo-instalacao.mp4"
+      }
+    },
+    "sapata-u-sem-haste": {
+      "productId": "sapata-u",
+      "variantId": "sem-haste",
+      "modelVersion": "base-u-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_U_SemHaste.gh",
+      "ghSha256": "1198f92c084bd61cee849beced42f3033bb7d32dbb50457d28d7d93f972b5acc",
+      "sampleId": "Sapata_U_SemHaste__v01",
+      "parameters": {
+        "diametro": 17.8,
+        "comprimento": 29.4,
+        "espessura": 1.5
+      },
+      "boundsMm": [
+        29.4,
+        20.8,
+        17.8
+      ],
+      "volumeMm3": 1935.5715,
+      "media": {
+        "family": "/products/studio/sapata-u-family.webp",
+        "product": "/products/studio/sapata-u-sem-haste-hero.webp",
+        "usage": "/products/studio/sapata-u-sem-haste-uso.webp",
+        "installation": "/products/studio/sapata-u-sem-haste-instalacao.mp4"
+      }
+    },
+    "sapata-u-haste": {
+      "productId": "sapata-u",
+      "variantId": "haste",
+      "modelVersion": "base-u-neck-gh-v1",
+      "script": "Produtos/Scripts-GH/Sapata_U_ComHaste.gh",
+      "ghSha256": "20936ae3351e5219dd8ea648c4bc5c799141ebbd84a69de5e246485fba3cda84",
+      "sampleId": "Sapata_U_ComHaste__v01",
+      "parameters": {
+        "diametro": 17.8,
+        "comprimento": 29.4,
+        "espessura": 1.5
+      },
+      "boundsMm": [
+        29.4,
+        20.8,
+        17.8
+      ],
+      "volumeMm3": 2108.5791,
+      "media": {
+        "family": "/products/studio/sapata-u-family.webp",
+        "product": "/products/studio/sapata-u-haste-hero.webp",
+        "usage": "/products/studio/sapata-u-haste-uso.webp",
+        "installation": "/products/studio/sapata-u-haste-instalacao.mp4"
+      }
+    }
+  }
+}

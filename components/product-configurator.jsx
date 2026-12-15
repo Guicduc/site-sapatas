@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { InstallationVideo } from "./product-image-carousel";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
@@ -894,16 +895,19 @@ function ProductVisualPreview({ images, activeImage, activeIndex, onChange }) {
   return (
     <figure className="product-visual">
       <div className="product-visual__stage">
-        {/* Imagem principal quando o modo "Imagens" esta ativo: entra no clique, entao vai com prioridade alta. */}
-        <Image
-          className="product-visual__image"
-          src={activeImage.src}
-          alt={activeImage.alt}
-          fill
-          sizes={PRODUCT_VISUAL_SIZES}
-          loading="eager"
-          fetchPriority="high"
-        />
+        {activeImage.videoSrc ? (
+          <InstallationVideo key={activeImage.src} image={activeImage} sizes={PRODUCT_VISUAL_SIZES} />
+        ) : (
+          <Image
+            className="product-visual__image"
+            src={activeImage.src}
+            alt={activeImage.alt}
+            fill
+            sizes={PRODUCT_VISUAL_SIZES}
+            loading="eager"
+            fetchPriority="high"
+          />
+        )}
         {isCarousel && (
           <div className="product-visual__controls">
             <button

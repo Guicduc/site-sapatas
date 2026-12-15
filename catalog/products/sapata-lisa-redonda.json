@@ -29,12 +29,12 @@
     "applications": ["poltronas", "sofás", "bases circulares"]
   },
   "visuals": [
-    { "role": "family", "src": "/products/final/sapata-lisa-redonda-family.png", "alt": "Sapatas lisas redondas para pé de móvel em diferentes medidas e cores" },
-    { "role": "variations", "src": "/products/final/sapata-lisa-redonda-variados.png", "alt": "Sapatas lisas redondas com e sem pino de encaixe" },
-    { "role": "product", "variantId": "sem-haste", "src": "/products/final/sapata-lisa-redonda-sem-haste.png", "alt": "Sapata lisa redonda sem pino, vista do produto" },
-    { "role": "product", "variantId": "haste", "src": "/products/final/sapata-lisa-redonda-com-haste.png", "alt": "Sapata lisa redonda com pino de encaixe, vista do produto" },
-    { "role": "manual", "condition": { "pescoco": true }, "src": "/products/final/manual-sapata-lisa-redonda-com-haste.png", "alt": "Sequência de instalação da sapata lisa redonda com haste" },
-    { "role": "usage", "condition": { "pescoco": true }, "src": "/products/final/uso-sapata-lisa-redonda-com-haste.png", "alt": "Sapata lisa redonda com pino de encaixe aplicada no pé de um móvel" }
+    { "role": "family", "src": "/products/studio/sapata-lisa-redonda-family.webp", "alt": "Sapata lisa redonda em diferentes cores" },
+    { "role": "product", "variantId": "sem-haste", "src": "/products/studio/sapata-lisa-redonda-sem-haste-hero.webp", "alt": "Sapata lisa redonda sem pino na cor preta" },
+    { "role": "product", "variantId": "haste", "src": "/products/studio/sapata-lisa-redonda-haste-hero.webp", "alt": "Sapata lisa redonda com pino na cor preta" },
+    { "role": "usage", "variantId": "sem-haste", "src": "/products/studio/sapata-lisa-redonda-sem-haste-uso.webp", "videoSrc": "/products/studio/sapata-lisa-redonda-sem-haste-instalacao.mp4", "alt": "Sapata lisa redonda sem pino sob um pé de madeira" },
+    { "role": "usage", "variantId": "haste", "src": "/products/studio/sapata-lisa-redonda-haste-uso.webp", "videoSrc": "/products/studio/sapata-lisa-redonda-haste-instalacao.mp4", "alt": "Sapata lisa redonda com pino sob um pé de madeira" },
+    { "role": "manual", "src": "/products/final/manual-sapata-lisa-redonda-com-haste.png", "alt": "Sequência de instalação da sapata lisa redonda com haste", "variantId": "haste" }
   ],
   "notes": ["Modelo paramétrico disponível para configuração."],
   "parameters": [

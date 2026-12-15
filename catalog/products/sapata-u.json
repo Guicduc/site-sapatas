@@ -24,11 +24,12 @@
     "applications": ["estruturas metálicas", "mobiliário", "tubos redondos"]
   },
   "visuals": [
-    { "role": "family", "src": "/products/final/sapata-u-family-v2.png", "alt": "Sapatas U (meia-cana) para tubo redondo em diferentes medidas, com e sem haste" },
-    { "role": "product", "variantId": "sem-haste", "src": "/products/final/sapata-u-sem-haste-v2.png", "alt": "Sapata U sem haste para tubo redondo, vista do produto" },
-    { "role": "product", "variantId": "haste", "src": "/products/final/sapata-u-com-haste-v2.png", "alt": "Sapata U com haste central para tubo redondo, vista do produto" },
-    { "role": "manual", "src": "/products/final/manual-sapata-u-v2.png", "alt": "Sequência de instalação da sapata U por encaixe no tubo redondo" },
-    { "role": "usage", "src": "/products/final/uso-sapata-u-v2.png", "alt": "Sapata U encaixada no tubo de uma cadeira base trenó, apoiada no piso" }
+    { "role": "family", "src": "/products/studio/sapata-u-family.webp", "alt": "Sapata U em diferentes cores" },
+    { "role": "product", "variantId": "sem-haste", "src": "/products/studio/sapata-u-sem-haste-hero.webp", "alt": "Sapata U sem haste na cor preta" },
+    { "role": "product", "variantId": "haste", "src": "/products/studio/sapata-u-haste-hero.webp", "alt": "Sapata U com haste na cor preta" },
+    { "role": "usage", "variantId": "sem-haste", "src": "/products/studio/sapata-u-sem-haste-uso.webp", "videoSrc": "/products/studio/sapata-u-sem-haste-instalacao.mp4", "alt": "Sapata U sem haste encaixada sob o tubo redondo de uma base trenó" },
+    { "role": "usage", "variantId": "haste", "src": "/products/studio/sapata-u-haste-uso.webp", "videoSrc": "/products/studio/sapata-u-haste-instalacao.mp4", "alt": "Sapata U com haste encaixada sob o tubo redondo de uma base trenó" },
+    { "role": "manual", "src": "/products/final/manual-sapata-u-v2.png", "alt": "Sequência de instalação da sapata U por encaixe no tubo redondo" }
   ],
   "notes": ["Modelos com e sem haste validados em CAD, fatiamento e cobertura de preço."],
   "parameters": [

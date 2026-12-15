@@ -33,10 +33,10 @@
     "applications": ["cadeiras", "mesas", "poltronas", "bases quadradas"]
   },
   "visuals": [
-    { "role": "family", "src": "/products/final/sapata-com-parafuso-quadrada-family.png", "alt": "Família de sapatas quadradas com furo central para parafuso em diferentes medidas e cores" },
-    { "role": "product", "src": "/products/final/sapata-com-parafuso-quadrada-product.png", "alt": "Sapata quadrada com furo central para parafuso em vista de produto final" },
-    { "role": "manual", "src": "/products/final/sapata-com-parafuso-quadrada-manual.png", "alt": "Sequência de instalação da sapata quadrada com parafuso separado" },
-    { "role": "usage", "src": "/products/final/sapata-com-parafuso-quadrada-uso.png", "alt": "Sapata quadrada com parafuso fixada sob pé de madeira" }
+    { "role": "family", "src": "/products/studio/sapata-com-parafuso-quadrada-family.webp", "alt": "Sapata quadrada com rebaixo para parafuso em diferentes cores" },
+    { "role": "product", "src": "/products/studio/sapata-com-parafuso-quadrada-hero.webp", "alt": "Sapata quadrada com rebaixo para parafuso na cor preta" },
+    { "role": "usage", "src": "/products/studio/sapata-com-parafuso-quadrada-uso.webp", "videoSrc": "/products/studio/sapata-com-parafuso-quadrada-instalacao.mp4", "alt": "Sapata quadrada com rebaixo para parafuso fixada sob um pé de madeira" },
+    { "role": "manual", "src": "/products/final/sapata-com-parafuso-quadrada-manual.png", "alt": "Sequência de instalação da sapata quadrada com parafuso separado" }
   ],
   "notes": ["O furo central acompanha o diâmetro configurado; o parafuso metálico não está incluso."],
   "parameters": [

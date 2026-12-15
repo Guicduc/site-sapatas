@@ -38,10 +38,10 @@
     "applications": ["serralheria", "bancos", "aparadores", "linhas autorais"]
   },
   "visuals": [
-    { "role": "family", "src": "/products/final/sapata-tubo-quadrado-family.png", "alt": "Ponteiras internas para metalon quadrado em diferentes medidas e cores" },
-    { "role": "product", "src": "/products/final/sapata-tubo-quadrado-product.png", "alt": "Ponteira interna para metalon e tubo quadrado, vista do produto" },
-    { "role": "manual", "src": "/products/final/manual-sapata-tubo-quadrado.png", "alt": "Sequência de instalação da ponteira interna no metalon" },
-    { "role": "usage", "src": "/products/final/uso-sapata-tubo-quadrado.png", "alt": "Ponteira interna encaixada no pé de metalon de um móvel" }
+    { "role": "family", "src": "/products/studio/sapata-tubo-quadrado-family.webp", "alt": "Ponteira interna para metalon quadrado em diferentes cores" },
+    { "role": "product", "src": "/products/studio/sapata-tubo-quadrado-hero.webp", "alt": "Ponteira interna para metalon quadrado na cor preta" },
+    { "role": "usage", "src": "/products/studio/sapata-tubo-quadrado-uso.webp", "videoSrc": "/products/studio/sapata-tubo-quadrado-instalacao.mp4", "alt": "Ponteira interna para metalon quadrado encaixada no tubo quadrado" },
+    { "role": "manual", "src": "/products/final/manual-sapata-tubo-quadrado.png", "alt": "Sequência de instalação da ponteira interna no metalon" }
   ],
   "notes": ["Informe as medidas externas reais do tubo; a parede determina o vão interno disponível."],
   "parameters": [

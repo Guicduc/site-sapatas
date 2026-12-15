@@ -139,6 +139,7 @@ test("feed do Merchant: imagem principal e a foto do produto da oferta e sem MPN
 
   assert.equal(items.length, measurePages.length);
   assert.doesNotMatch(feed, /<g:mpn>/);
+  assert.doesNotMatch(feed, /\.mp4/);
 
   measurePages.forEach((page, index) => {
     const item = items[index];

@@ -11,6 +11,35 @@ function getImageLabel(image) {
   return image?.label || image?.title || "Foto do produto";
 }
 
+// Mantenha a foto responsiva até o clique. Sair do slide desmonta o vídeo.
+export function InstallationVideo({ image, sizes }) {
+  const [requested, setRequested] = useState(false);
+
+  if (!requested) {
+    return (
+      <>
+        <Image className="installation-video" src={image.src} alt={image.alt} fill sizes={sizes} draggable={false} />
+        <button className="installation-play" type="button" onClick={() => setRequested(true)}>
+          <span aria-hidden="true">▶</span> Ver montagem
+        </button>
+      </>
+    );
+  }
+
+  return (
+    <video
+      className="installation-video"
+      controls
+      playsInline
+      autoPlay
+      muted
+      poster={image.src}
+      src={image.videoSrc}
+      aria-label={`Instalação: ${image.alt}`}
+    />
+  );
+}
+
 function getNeighborIndexes(index, length) {
   return [index, (index + 1) % length, (index - 1 + length) % length];
 }
@@ -154,7 +183,9 @@ export function ProductImageCarousel({
                 aria-label={isCarousel ? `${index + 1} de ${count}` : undefined}
                 aria-hidden={isCarousel && !isActive ? "true" : undefined}
               >
-                {isMounted ? (
+                {isActive && image.videoSrc ? (
+                  <InstallationVideo image={image} sizes={sizes} />
+                ) : isMounted ? (
                   <Image
                     className="product-image-carousel__photo"
                     src={image.src}
@@ -198,7 +229,7 @@ export function ProductImageCarousel({
               {activeIndex + 1}/{count}
             </span>
 
-            <span className="product-image-carousel__dots" aria-hidden="true">
+            <span className="product-image-carousel__dots" hidden={Boolean(activeImage.videoSrc)} aria-hidden="true">
               {safeImages.map((image, index) => (
                 <span key={image.src} className={index === activeIndex ? "is-active" : undefined} />
               ))}
