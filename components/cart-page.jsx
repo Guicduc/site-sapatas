@@ -100,7 +100,8 @@ export function CartPage() {
             </p>
           ) : items.length > 0 ? (
             <p className="cart-heading__lead">
-              {itemCount === 1 ? "1 peça" : `${itemCount} peças`}. Confira as medidas, informe o CEP para ver o frete e finalize o pedido.
+              {itemCount === 1 ? "1 peça" : `${itemCount} peças`}
+              <a href="#frete">Calcular frete</a>
             </p>
           ) : null}
         </div>
@@ -110,7 +111,7 @@ export function CartPage() {
           </Link>
         ) : items.length > 0 ? (
           <Link className="button button-secondary cart-heading__more" href="/catalogo">
-            Adicionar outros itens
+            Ver catálogo
           </Link>
         ) : null}
       </div>
@@ -144,11 +145,13 @@ export function CartPage() {
                 }}
               />
             ))}
+            <p className="cart-subtotal">
+              Subtotal dos produtos
+              <strong>{formatCurrency(total)}</strong>
+            </p>
           </div>
 
-          <aside className="summary-panel cart-summary">
-            <CheckoutForm cartTotal={total} />
-          </aside>
+          <CheckoutForm />
         </div>
       )}
     </section>
@@ -189,22 +192,22 @@ function CartLine({ item, confirmingRemoval, onQuantityChange, onAskRemoval, onC
           </button>
         </div>
         {item.color && <p className="cart-line__color">Cor: <strong>{item.color}</strong></p>}
-        {measurements.length > 0 && (
-          <dl className="cart-line__measures" aria-label="Medidas">
-            {measurements.map((measurement) => (
-              <div key={measurement.key}>
-                <dt>{measurement.label}</dt>
-                <dd>{measurement.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
         {item.categorySlug && (
           <Link className="cart-line__edit" href={buildCartItemEditHref(item)}>
             Editar medidas
           </Link>
         )}
       </div>
+      {measurements.length > 0 && (
+        <dl className="cart-line__measures" aria-label="Medidas">
+          {measurements.map((measurement) => (
+            <div key={measurement.key}>
+              <dt>{measurement.label}</dt>
+              <dd>{measurement.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div className="cart-line__buy">
         <QuantityStepper
           value={quantity}
@@ -315,7 +318,7 @@ function getCartItemImage(item) {
   }
 }
 
-function CheckoutForm({ cartTotal }) {
+function CheckoutForm() {
   const { items, clearCart, loaded } = useCart();
   const [name, setName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -914,35 +917,16 @@ function CheckoutForm({ cartTotal }) {
   const submitDisabled = !canSubmit || submitting;
 
   return (
-    <form className="checkout-form" onSubmit={handleSubmit} onFocusCapture={handleCheckoutFocus} noValidate>
-      <div className="cart-summary__intro">
-        <p className="eyebrow">Subtotal dos produtos</p>
-        <h2>{formatCurrency(cartTotal)}</h2>
-        <p>
-          {quoteReady
-            ? "Frete calculado. Confira o total no resumo do pedido."
-            : "O frete e o total aparecem quando você informa o CEP."}
-        </p>
-      </div>
-      <button
-        className="button button-primary button-block checkout-submit--top"
-        type="submit"
-        disabled={submitting}
-        aria-disabled={submitDisabled}
-      >
-        {submitLabel}
-      </button>
-
-      <fieldset className="checkout-section checkout-address">
+    <form className="checkout-form cart-summary" onSubmit={handleSubmit} onFocusCapture={handleCheckoutFocus} noValidate>
+      <fieldset className="checkout-section checkout-address" id="frete">
         <legend>
           <span className="eyebrow">Etapa 1 de 2</span>
-          <strong>Endereço de entrega</strong>
+          <strong>Frete e entrega</strong>
         </legend>
-        <p className="checkout-section__description">Comece pelo CEP: o endereço é preenchido e o frete é calculado na hora.</p>
         <div className="checkout-postal">
           <TextField
             name="postalCode"
-            label="CEP"
+            label="CEP de entrega"
             className="checkout-field--postal"
             inputRef={postalCodeInputRef}
             inputMode="numeric"
@@ -1019,36 +1003,38 @@ function CheckoutForm({ cartTotal }) {
             onChange={(event) => updateAddress("complement", event.target.value)}
           />
         </div>
-        <TextField
-          name="district"
-          label="Bairro"
-          autoComplete="shipping address-level3"
-          value={address.district}
-          error={fieldError("district")}
-          onBlur={() => markTouched("district")}
-          onChange={(event) => updateAddress("district", event.target.value)}
-        />
-        <div className="checkout-address__row checkout-address__row--city">
+        <div className="checkout-locality">
           <TextField
-            name="city"
-            label="Cidade"
-            autoComplete="shipping address-level2"
-            value={address.city}
-            error={fieldError("city")}
-            onBlur={() => markTouched("city")}
-            onChange={(event) => updateAddress("city", event.target.value)}
+            name="district"
+            label="Bairro"
+            autoComplete="shipping address-level3"
+            value={address.district}
+            error={fieldError("district")}
+            onBlur={() => markTouched("district")}
+            onChange={(event) => updateAddress("district", event.target.value)}
           />
-          <TextField
-            name="state"
-            label="UF"
-            maxLength={2}
-            autoComplete="shipping address-level1"
-            autoCapitalize="characters"
-            value={address.state}
-            error={fieldError("state") || regionValidationMessage}
-            onBlur={() => markTouched("state")}
-            onChange={(event) => updateAddress("state", event.target.value.replace(/[^a-z]/gi, "").toUpperCase())}
-          />
+          <div className="checkout-address__row checkout-address__row--city">
+            <TextField
+              name="city"
+              label="Cidade"
+              autoComplete="shipping address-level2"
+              value={address.city}
+              error={fieldError("city")}
+              onBlur={() => markTouched("city")}
+              onChange={(event) => updateAddress("city", event.target.value)}
+            />
+            <TextField
+              name="state"
+              label="UF"
+              maxLength={2}
+              autoComplete="shipping address-level1"
+              autoCapitalize="characters"
+              value={address.state}
+              error={fieldError("state") || regionValidationMessage}
+              onBlur={() => markTouched("state")}
+              onChange={(event) => updateAddress("state", event.target.value.replace(/[^a-z]/gi, "").toUpperCase())}
+            />
+          </div>
         </div>
       </fieldset>
 
