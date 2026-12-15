@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { useCart } from "@/components/cart-provider";
+import { ProductSuggestions } from "@/components/product-suggestions";
 import {
   trackAddPaymentInfo,
   trackAddShippingInfo,
@@ -125,7 +126,7 @@ export function CartPage() {
       )}
 
       {!loaded ? null : items.length === 0 ? (
-        <CartProductSuggestions categories={productCategories} />
+        <ProductSuggestions title="Escolha um modelo para começar" categories={productCategories} />
       ) : (
         <div className="cart-grid">
           <div className="cart-list">
@@ -312,39 +313,6 @@ function getCartItemImage(item) {
   } catch {
     return null;
   }
-}
-
-function CartProductSuggestions({ categories }) {
-  return (
-    <section className="configurator-related cart-suggestions" aria-labelledby="cart-suggestions-title">
-      <div className="configurator-related__heading">
-        <h2 id="cart-suggestions-title" className="eyebrow">Escolha um modelo para começar</h2>
-      </div>
-      <div className="configurator-related__grid">
-        {categories.map((category) => (
-          <article className="category-card configurator-related-card" key={category.slug}>
-            {category.image && (
-              <Image
-                className="category-card__image"
-                src={category.image.src}
-                alt={category.image.alt}
-                width={84}
-                height={84}
-                loading="lazy"
-              />
-            )}
-            <div className="category-card__body">
-              <p className="eyebrow">{category.eyebrow}</p>
-              <h3>{category.publicName || category.name}</h3>
-            </div>
-            <Link className="button button-secondary" href={`/configurar/${category.slug}`}>
-              Configurar
-            </Link>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
 }
 
 function CheckoutForm({ cartTotal }) {

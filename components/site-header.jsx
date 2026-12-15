@@ -144,6 +144,12 @@ export function SiteHeader() {
             aria-current={isActive(pathname, item.href) ? "page" : undefined}
             onClick={() => setOpen(false)}
           >
+            {item.href === "/conta" && (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21a8 7 0 0 1 16 0" />
+              </svg>
+            )}
             <span>{item.label}</span>
           </Link>
         ))}
@@ -153,6 +159,9 @@ export function SiteHeader() {
           aria-current={isActive(pathname, "/carrinho") ? "page" : undefined}
           onClick={() => setOpen(false)}
         >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3" />
+          </svg>
           <span>Carrinho</span>
           <span className="cart-count">{count}</span>
         </Link>

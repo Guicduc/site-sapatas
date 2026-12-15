@@ -7,6 +7,7 @@ import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } 
 
 import { ParametricDrawing } from "@/components/parametric-drawing";
 import { useCart } from "@/components/cart-provider";
+import { ProductSuggestions } from "@/components/product-suggestions";
 import { colorMap } from "@/lib/brand-colors";
 import { formatCurrency } from "@/lib/format";
 import { formatBusinessDays } from "@/lib/production-lead-time";
@@ -582,7 +583,7 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
       />
 
       {relatedCategories.length > 0 && (
-        <RelatedProducts categories={relatedCategories} />
+        <ProductSuggestions title="Produtos semelhantes" categories={relatedCategories} />
       )}
     </section>
   );
@@ -800,46 +801,6 @@ function PrimaryAction({ problem, pricingAvailable, onPrimaryAction, block = fal
     <button className={`button button-primary${blockClass}`} type="button" onClick={onPrimaryAction}>
       Adicionar ao carrinho
     </button>
-  );
-}
-
-function RelatedProducts({ categories }) {
-  return (
-    <section className="configurator-related" aria-labelledby="configurator-related-title">
-      <div className="configurator-related__heading">
-        <h2 id="configurator-related-title" className="eyebrow configurator-section-title">Produtos semelhantes</h2>
-      </div>
-      <div className="configurator-related__grid">
-        {categories.map((item) => (
-          <article className="category-card configurator-related-card" key={item.slug}>
-            {item.image && (
-              <Image
-                className="category-card__image"
-                src={item.image.src}
-                alt={item.image.alt}
-                width={84}
-                height={84}
-                loading="lazy"
-              />
-            )}
-            <div className="category-card__body">
-              <p className="eyebrow">{item.eyebrow}</p>
-              <h3>{item.publicName || item.name}</h3>
-              <p>{item.description}</p>
-              <div className="meta-list">
-                <span>{item.primaryFixation}</span>
-                {item.formats.length > 1 && (
-                  <span>{item.formats.map((format) => format.name).join(" / ")}</span>
-                )}
-              </div>
-            </div>
-            <Link className="button button-primary" href={`/configurar/${item.slug}`}>
-              Configurar
-            </Link>
-          </article>
-        ))}
-      </div>
-    </section>
   );
 }
 
