@@ -4,17 +4,18 @@ import { StructuredData } from "@/components/structured-data";
 import { getCatalogGuideHref, getFamilyLink } from "@/lib/catalog-guide";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { pageSeo } from "@/lib/seo-copy";
+import styles from "../como-funciona/help.module.css";
 
 const faqSections = [
   {
     id: "medidas",
-    eyebrow: "Antes de configurar",
+    topic: "Medidas",
     title: "Medidas e compatibilidade",
     items: [
       {
         question: "Ponteira e sapata são a mesma coisa?",
         answer:
-          "No comércio os nomes se misturam. Aqui, ponteira é a peça que encaixa dentro do tubo (redondo, metalon, oblongo ou a ponteira bola) e sapata é o apoio que fica sob um pé plano, colado, com pino ou com parafuso. A sapata U abraça por fora o tubo da base trenó.",
+          "Os nomes variam de loja para loja. Na Baseforma, a ponteira entra no tubo. A sapata fica sob um pé plano, fixada com cola, pino ou parafuso. A sapata U abraça o tubo da base trenó por fora.",
         links: [
           getFamilyLink("sapata-esferica", "Ponteira bola"),
           { href: getCatalogGuideHref("pe-plano"), label: "Sapatas para pé plano" },
@@ -30,15 +31,21 @@ const faqSections = [
         ]
       },
       {
-        question: "Como devo medir antes de configurar?",
+        question: "Perdi a ponteira da cadeira. Como descubro a medida?",
         answer:
-          "Meça direto no móvel, não pela medida que veio na nota ou no anúncio. Uma régua ou trena milimetrada resolve; com paquímetro a medida fica ainda mais exata. Em tubos, anote a medida de fora e a espessura da parede: o configurador calcula o espaço interno. Em pés planos, meça a base que encosta no chão.",
+          "Meça o pé que ficou sem a peça. Se for um tubo aberto, meça o diâmetro externo ou os dois lados por fora. Na borda, meça a espessura de uma só parede com um paquímetro. Se for um pé plano, meça a face que toca o piso e veja como a sapata está presa nos outros pés.",
         links: [
           getFamilyLink("sapata-tubo-redondo"),
           getFamilyLink("sapata-tubo-quadrado"),
           getFamilyLink("sapata-tubo-oblongo"),
           { href: getCatalogGuideHref("pe-plano"), label: "Sapatas para pé plano" }
         ]
+      },
+      {
+        question: "A ponteira fica solta ou não entra. O que devo conferir?",
+        answer:
+          "Confira a espessura da parede e procure amassados ou rebarbas na abertura. Dois tubos de 20 mm por fora podem ter vãos diferentes. Com parede de 1 mm, o vão é de 18 mm. Com parede de 1,5 mm, cai para 17 mm. No configurador, informe a medida externa e a parede.",
+        link: { href: "/medidas#vao-interno", label: "Calcular o vão interno do tubo" }
       },
       {
         question: "Qual a diferença entre ponteira interna e externa?",
@@ -69,7 +76,7 @@ const faqSections = [
   },
   {
     id: "compra",
-    eyebrow: "Pedido e pagamento",
+    topic: "Pagamento",
     title: "Compra, preço e pagamento",
     items: [
       {
@@ -96,7 +103,7 @@ const faqSections = [
   },
   {
     id: "prazo",
-    eyebrow: "Produção e entrega",
+    topic: "Entrega",
     title: "Prazo e entrega",
     items: [
       {
@@ -118,7 +125,7 @@ const faqSections = [
   },
   {
     id: "material",
-    eyebrow: "Material",
+    topic: "Material",
     title: "Material e acabamento",
     items: [
       {
@@ -127,9 +134,9 @@ const faqSections = [
           "Fica entre os dois. O TPU é flexível como borracha, o que ajuda a peça a firmar no tubo e a proteger o piso, mas é moldado com calor como um plástico. É isso que permite imprimir cada ponteira e sapata em 3D na medida exata do pedido."
       },
       {
-        question: "A ponteira risca o piso?",
+        question: "A cadeira está riscando o piso. Trocar a ponteira ajuda?",
         answer:
-          "A ponteira inteira e bem encaixada mantém o metal longe do piso. O que costuma riscar é metal exposto, quando a ponteira cai ou gasta, e areia presa sob o pé."
+          "Vire a cadeira e confira os pontos de contato com o chão. Remova areia ou pedrinhas presas no apoio. Se o metal estiver exposto ou a peça tiver rachado, substitua a ponteira. Confira a altura dos outros apoios para a cadeira ficar estável."
       },
       {
         question: "Quais cores estão disponíveis?",
@@ -149,7 +156,7 @@ const faqSections = [
   },
   {
     id: "pos-compra",
-    eyebrow: "Depois da compra",
+    topic: "Pós-compra",
     title: "Cancelamento, devolução e garantia",
     description:
       "Peças sob medida também têm direito de arrependimento. As regras completas estão em Condições de venda e em Trocas e devoluções.",
@@ -200,40 +207,21 @@ export default function FaqPage() {
         }}
       />
 
-      <section className="faq-hero" aria-labelledby="faq-title">
-        <div className="faq-hero__copy">
-          <p className="eyebrow">Perguntas frequentes</p>
-          <h1 id="faq-title">Perguntas frequentes sobre ponteiras e sapatas</h1>
-          <p className="lead">
-            Como medir o tubo, a diferença entre ponteira interna e externa, pagamento, prazo,
-            frete e material. Se a peça que você precisa não estiver no catálogo, veja quando
-            pedir um projeto especial.
-          </p>
-        </div>
-
-        <nav className="faq-topic-nav" aria-label="Assuntos da FAQ">
-          <p className="eyebrow">Encontre por assunto</p>
-          <div className="faq-topic-nav__links">
-            {faqSections.map((section, index) => (
-              <a key={section.id} href={`#${section.id}`}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <strong>{section.title}</strong>
-                <span aria-hidden="true">↓</span>
-              </a>
-            ))}
-          </div>
+      <header className={`faq-hero__copy ${styles.intro}`}>
+        <p className="eyebrow">Ajuda</p>
+        <h1 id="faq-title">Perguntas frequentes sobre ponteiras e sapatas</h1>
+        <nav className="how-hero__jump" aria-label="Assuntos da FAQ">
+          {faqSections.map((section) => (
+            <a key={section.id} href={`#${section.id}`}>{section.topic}</a>
+          ))}
         </nav>
-      </section>
+      </header>
 
       <section className="faq-layout">
         <div className="faq-content">
           {faqSections.map((section, sectionIndex) => (
-            <article key={section.title} id={section.id} className="faq-section">
+            <article key={section.title} id={section.id} className={`faq-section ${styles.topic}`}>
               <div className="faq-section__heading">
-                <div className="faq-section__label">
-                  <span>{String(sectionIndex + 1).padStart(2, "0")}</span>
-                  <p className="eyebrow">{section.eyebrow}</p>
-                </div>
                 <h2>{section.title}</h2>
                 {section.description ? (
                   <p className="faq-section__description">{section.description}</p>

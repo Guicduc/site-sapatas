@@ -19,7 +19,7 @@ const brandDisplay = Barlow_Condensed({
   display: "swap"
 });
 
-// Titulos da vitrine (capa e catalogo); o restante do site segue em Arial.
+// Títulos e navegação da loja. Os campos e textos técnicos seguem em Arial.
 const brandHeading = Manrope({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
@@ -64,7 +64,6 @@ export default async function RootLayout({ children }) {
     <html lang="pt-BR" data-scroll-behavior="smooth">
       <body className={`${brandDisplay.variable} ${brandHeading.variable}`}>
         <CartProvider>
-          <div className="page-background" aria-hidden="true" />
           <div className="site-shell">
             <DemoBanner />
             <SiteHeader />

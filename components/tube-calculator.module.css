@@ -1,0 +1,68 @@
+.calculator {
+  scroll-margin-top: 100px;
+  padding-top: 0;
+  border-top: 1px solid var(--line);
+}
+
+.calculator summary {
+  padding: 12px 0;
+  color: var(--primary-dark);
+}
+
+.calculator p {
+  margin: 0 0 16px;
+  color: var(--ink-soft);
+}
+
+.fields {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.fields label {
+  flex: 1 1 165px;
+  min-width: 0;
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+.fields label:first-child {
+  flex-basis: 305px;
+}
+
+.fields input, .fields select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 0 10px;
+  height: 46px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.result:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-bottom: 8px;
+  gap: 8px 24px;
+}
+
+.result a {
+  color: var(--primary-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.error {
+  color: var(--danger);
+}

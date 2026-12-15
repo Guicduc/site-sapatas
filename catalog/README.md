@@ -1,8 +1,6 @@
 # Registry canônico de produtos
 
-O fluxo completo, incluindo CAD, Orca, imagens, pagina e configurador, esta em
-`docs/catalog/product-launch-playbook.md`. O contrato compartilhado da interface esta em
-`docs/catalog/configurator-contract.md`.
+Para criar ou alterar um produto, siga o [guia de lançamento](../docs/catalog/product-launch-playbook.md). Veja também o [contrato da interface](../docs/catalog/configurator-contract.md) e as [regras de preço](../docs/catalog/pricing.md).
 
 Fonte única de verdade para os produtos do catálogo. Cada produto é um JSON em
 `catalog/products/<productId>.json`, descrito por `catalog/product.schema.json`.
@@ -11,22 +9,7 @@ schema, além de invariantes entre manifests, dados de slice e o fallback legado
 o schema não deve ser tratado como validação completa executada em runtime.
 As categorias (e suas rotas `/configurar/{slug}`) vivem em `catalog/categories.json`.
 
-## Como criar um produto novo
-
-1. Copie um manifesto existente da mesma categoria e ajuste `productId`, nome,
-   parâmetros, variantes e composição de SKU. O produto nasce com `"status": "draft"`.
-2. O script Grasshopper referenciado em cada variante (`variants[].cad.script`)
-   precisa existir — ele é a capacidade de produção. STL/GLB pré-gerado por medida
-   **não** é requisito; a peça específica continua sendo gerada manualmente no admin
-   (`generationMode: "local_manual"`).
-3. Gere os dados de slice das variantes públicas (`npm run export:gh` + fluxo de
-   dataset). O gate para ativar é a superfície de preço, não o CAD.
-4. Rode `npm run product:check` (ou `npm run product:check -- <productId>`).
-   O check falha se um produto `active` tiver variante pública sem amostras de slice.
-5. Quando todas as variantes públicas tiverem dados de slice válidos, mude para
-   `"status": "active"`.
-
-Fluxo resumido: **draft → slice validado → active**.
+O [registro do catálogo](../lib/product-registry.js) importa e ordena os manifestos explicitamente. Um arquivo novo precisa ser registrado. Produtos em `draft` ficam fora das rotas públicas. O admin fornece os parâmetros de produção para gerar a peça localmente, sem exigir um STL por medida.
 
 ## O que o `product:check` valida
 

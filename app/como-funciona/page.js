@@ -1,29 +1,32 @@
+import Image from "next/image";
 import Link from "next/link";
 
-import { getCatalogGuideHref, getFamilyLink } from "@/lib/catalog-guide";
+import { getCatalogGuideHref } from "@/lib/catalog-guide";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { pageSeo } from "@/lib/seo-copy";
+import { getFamilyBySlug } from "@/lib/site-data";
+import styles from "./help.module.css";
 
 // /processo foi fundida aqui (secao #material-tpu); next.config.mjs redireciona com 301.
 const steps = [
   {
-    title: "Escolha o modelo",
+    title: "Escolha pelo encaixe",
     description:
-      "Escolha pelo jeito que a peça encaixa: dentro de um tubo redondo, metalon ou oblongo; ponteira bola; sapata para pé plano (lisa ou com parafuso); ou sapata U para o tubo da base trenó.",
+      "A ponteira entra no tubo. A sapata fica sob o pé plano ou abraça a base trenó por fora.",
     links: [
-      getFamilyLink("sapata-tubo-redondo", "Tubo redondo"),
-      getFamilyLink("sapata-tubo-quadrado", "Metalon"),
-      getFamilyLink("sapata-tubo-oblongo", "Tubo oblongo"),
-      getFamilyLink("sapata-esferica", "Ponteira bola"),
-      { href: getCatalogGuideHref("pe-plano"), label: "Pé plano" },
-      getFamilyLink("sapata-u", "Base trenó")
+      { slug: "sapata-tubo-redondo", label: "Tubo redondo" },
+      { slug: "sapata-tubo-quadrado", label: "Metalon" },
+      { slug: "sapata-tubo-oblongo", label: "Tubo oblongo" },
+      { slug: "sapata-esferica", label: "Ponteira bola" },
+      { slug: "sapata-lisa-redonda", href: getCatalogGuideHref("pe-plano"), label: "Pé plano" },
+      { slug: "sapata-u", label: "Base trenó" }
     ]
   },
   {
     id: "como-medir",
     title: "Meça o móvel",
     description:
-      "Meça direto no pé do móvel. Uma régua ou trena milimetrada bem apoiada resolve; se tiver paquímetro, a medida sai ainda mais exata. Em tubos, anote a medida de fora e a espessura da parede. Em pés planos, meça a base que encosta no chão."
+      "Use uma régua milimetrada ou um paquímetro. Para ponteiras, anote a medida externa do tubo e a espessura da parede. Para pés planos, meça a face que toca o chão. Na base trenó, meça o diâmetro do tubo redondo ou a largura e a altura do tubo quadrado."
   },
   {
     title: "Configure e veja o preço",
@@ -67,28 +70,46 @@ const materialCards = [
 
 export const metadata = buildPageMetadata(pageSeo.comoFunciona);
 
+function TubeMeasurement() {
+  return (
+    <svg
+      className={styles.diagram}
+      viewBox="0 0 238 139"
+      role="img"
+      aria-label="No tubo redondo, meça o diâmetro de uma borda externa à outra e a espessura de uma só parede."
+    >
+      <circle cx="64" cy="51" r="45" fill="var(--surface-soft)" stroke="var(--ink)" />
+      <circle cx="64" cy="51" r="33" fill="white" stroke="var(--ink)" />
+      <g stroke="currentColor" fill="none">
+        <path d="M19 55v63 M109 68v50 M19 112h90 M25 109l-6 3 6 3 M103 109l6 3-6 3" />
+        <path d="M97 44v14 M109 44v14 M73 51h59 M91 48l6 3-6 3 M115 48l-6 3 6 3" />
+      </g>
+      <text x="64" y="134" textAnchor="middle">Ø externo</text>
+      <text x="140" y="47">Espessura</text>
+      <text x="140" y="65">da parede</text>
+    </svg>
+  );
+}
+
 export default function ComoFuncionaPage() {
   return (
     <>
-      <section className="page-panel narrow-panel how-hero">
-        <p className="eyebrow">Como comprar</p>
-        <h1>Como funciona: da medida do tubo à entrega</h1>
-        <p className="lead">
-          Você escolhe o modelo, mede o móvel e vê o preço na hora. Depois do pagamento,
-          produzimos a ponteira ou sapata em TPU na sua medida e enviamos com nota fiscal.
-        </p>
+      <header className={`how-hero ${styles.intro}`}>
+        <p className="eyebrow">Como funciona</p>
+        <h1>Da medida do móvel à entrega</h1>
         <nav className="how-hero__jump" aria-label="Nesta página">
           <a href="#passo-a-passo">Passo a passo</a>
-          <a href="#material-tpu">O material (TPU)</a>
-          <a href="#projeto-especial">Casos especiais</a>
+          <a href="#como-medir">Como medir</a>
+          <a href="#material-tpu">Material (TPU)</a>
+          <a href="#projeto-especial">Projeto especial</a>
         </nav>
-      </section>
+      </header>
 
-      <section id="passo-a-passo" className="how-section" aria-labelledby="how-steps-title">
+      <section id="passo-a-passo" className={`how-section ${styles.section}`} aria-labelledby="how-steps-title">
         <h2 id="how-steps-title" className="how-section__title">
           Passo a passo
         </h2>
-        <ol className="how-steps">
+        <ol className={styles.steps}>
           {steps.map((step, index) => (
             <li key={step.title} id={step.id} className="how-step">
               <span className="how-step__number" aria-hidden="true">
@@ -97,13 +118,26 @@ export default function ComoFuncionaPage() {
               <div className="how-step__body">
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>
+                {step.id === "como-medir" ? <TubeMeasurement /> : null}
                 {step.links ? (
-                  <ul className="how-step__links" aria-label="Modelos">
-                    {step.links.map((link) => (
-                      <li key={link.href}>
-                        <Link href={link.href}>{link.label}</Link>
-                      </li>
-                    ))}
+                  <ul className={styles.models} aria-label="Modelos">
+                    {step.links.map(({ slug, label, href }) => {
+                      const family = getFamilyBySlug(slug);
+                      return (
+                        <li key={slug}>
+                          <Link href={href || family.url}>
+                            <Image
+                              src={family.image.src}
+                              width={240}
+                              height={180}
+                              sizes="(max-width: 760px) 30vw, 15vw"
+                              alt=""
+                            />
+                            {label}
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : null}
               </div>
@@ -112,17 +146,17 @@ export default function ComoFuncionaPage() {
         </ol>
 
         <div className="how-checklist">
-          <h3>Antes de configurar, tenha em mãos</h3>
+          <h3>O que conferir antes de configurar</h3>
           <ul className="feature-list">
-            <li>a medida de fora do tubo ou da base do pé que encosta no chão</li>
-            <li>a espessura da parede, no caso de tubos</li>
-            <li>a quantidade de peças e a cor</li>
-            <li>o CEP de entrega e o CPF ou CNPJ para a nota fiscal</li>
+            <li>Para ponteira interna, meça o tubo sem a peça antiga. Meça uma só parede na borda aberta.</li>
+            <li>Se o tubo mede 20 mm por fora e a parede tem 1,5 mm, sobram 17 mm por dentro. <Link href="/medidas#vao-interno">Calcule o vão do seu tubo</Link>.</li>
+            <li>Para repor uma sapata, confira a altura das outras e se há pino ou parafuso.</li>
+            <li>Escolha a quantidade e a cor. Para a compra, tenha o CEP e o CPF ou CNPJ em mãos.</li>
           </ul>
         </div>
       </section>
 
-      <section id="material-tpu" className="how-section how-material" aria-labelledby="how-material-title">
+      <section id="material-tpu" className={`how-section how-material ${styles.section}`} aria-labelledby="how-material-title">
         <p className="eyebrow">Material</p>
         <h2 id="how-material-title" className="how-section__title">
           Ponteiras e sapatas em TPU impressas em 3D
@@ -158,7 +192,7 @@ export default function ComoFuncionaPage() {
         </div>
       </section>
 
-      <section id="projeto-especial" className="how-section how-special" aria-labelledby="how-special-title">
+      <section id="projeto-especial" className={`how-section how-special ${styles.section}`} aria-labelledby="how-special-title">
         <h2 id="how-special-title" className="how-section__title">
           Quando pedir um projeto especial
         </h2>
