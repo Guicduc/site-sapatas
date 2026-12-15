@@ -19,7 +19,7 @@ import { buildConfiguratorViewItem, withPrefill } from "../lib/configurator-view
 import { getMeasurePagesForFamily, measurePages } from "../lib/measure-pages.js";
 import { buildMerchantFeed } from "../lib/merchant-feed.js";
 import { withBrandSuffix } from "../lib/page-metadata.js";
-import { brand, getFamilyBySlug, siteUrl } from "../lib/site-data.js";
+import { brand, families, familyPriceReferences, getFamilyBySlug, siteUrl } from "../lib/site-data.js";
 import { buildMeasureProductJsonLd } from "../lib/structured-data.js";
 
 function searchParamsFromHref(href) {
@@ -41,6 +41,21 @@ test("paginas de medida tem slug, SKU e title unicos dentro dos limites", () => 
     assert.ok(page.description.length >= 70 && page.description.length <= 155, `${page.slug}: description fora do limite`);
     assert.ok(page.uses, `${page.slug}: sem texto de uso`);
     assert.ok(getFamilyBySlug(page.familySlug), `${page.slug}: familia inexistente`);
+  }
+});
+
+test("cada familia oferece a medida do preco de referencia e mostra apenas medidas aplicaveis", () => {
+  for (const family of families) {
+    const reference = familyPriceReferences[family.slug];
+    const page = getMeasurePagesForFamily(family.slug).find((item) =>
+      Object.entries(reference.values).every(([key, value]) => item.values[key] === value)
+    );
+    assert.ok(page, `Falta a medida de referencia de ${family.slug}`);
+    assert.equal(page.priceBrl, family.priceFromBrl, family.slug);
+    assert.equal(page.productCategory, family.productCategory);
+    assert.ok(page.measurements.length > 0);
+    assert.equal(Boolean(page.innerSpan), Boolean(page.values.paredeTubo));
+    assert.doesNotMatch(JSON.stringify([page.measurements, page.innerSpan, page.lead]), /NaN|undefined/);
   }
 });
 
@@ -140,9 +155,15 @@ test("feed do Merchant: imagem principal e a foto do produto da oferta e sem MPN
     assert.ok(item.includes(`<g:brand>${brand.name}</g:brand>`));
     assert.ok(item.includes(`<g:max_handling_time>${page.leadTimeDays}</g:max_handling_time>`));
     assert.ok(Number.isInteger(page.leadTimeDays) && page.leadTimeDays >= 7);
-    assert.ok(item.includes(`<g:item_group_id>${page.familySlug}</g:item_group_id>`));
+    const grouped = getMeasurePagesForFamily(page.familySlug).length > 1;
+    assert.equal(item.includes(`<g:item_group_id>${page.familySlug}</g:item_group_id>`), grouped);
+    assert.ok(item.includes(`<g:product_type>${page.productCategory} &gt; `));
+    assert.ok(item.includes(`<g:price>${page.priceBrl.toFixed(2)} BRL</g:price>`));
+    assert.ok(page.sku.length <= 50, `${page.slug}: g:id acima do limite do Merchant`);
 
     const jsonLd = buildMeasureProductJsonLd(page, { siteUrl, brand });
+    assert.equal(jsonLd.category, page.productCategory);
+    assert.equal(jsonLd.size, page.label);
     assert.equal(jsonLd.mpn, undefined);
     assert.equal(jsonLd.image[0], `${siteUrl}${productVisual.src}`);
   });

@@ -2,18 +2,25 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { formatCurrency } from "@/lib/format";
+import { MeasureLinks } from "@/components/measure-links";
 import { getMeasurePageGroups } from "@/lib/measure-pages";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { pageSeo } from "@/lib/seo-copy";
 
 export const metadata = buildPageMetadata(pageSeo.medidas);
 
-// Nome curto do tipo de tubo para os atalhos do topo.
+// Nomes curtos para os atalhos do topo.
 const groupShortNames = {
   "sapata-tubo-quadrado": "Metalon",
   "sapata-tubo-redondo": "Tubo redondo",
-  "sapata-tubo-oblongo": "Tubo oblongo"
+  "sapata-tubo-oblongo": "Tubo oblongo",
+  "sapata-lisa-redonda": "Lisa redonda",
+  "sapata-lisa-quadrada": "Lisa quadrada",
+  "sapata-com-parafuso-redonda": "Redonda com parafuso",
+  "sapata-com-parafuso-quadrada": "Quadrada com parafuso",
+  "sapata-esferica": "Ponteira bola",
+  "sapata-u": "Trenó redondo",
+  "sapata-treno-quadrada": "Trenó quadrado"
 };
 
 export default function MeasuresIndexPage() {
@@ -31,13 +38,12 @@ export default function MeasuresIndexPage() {
 
       <section className="page-panel narrow-panel measures-hero">
         <p className="eyebrow">Medidas populares</p>
-        <h1>Ponteira interna por medida de tubo</h1>
+        <h1>Ponteiras e sapatas por medida</h1>
         <p className="lead">
-          As medidas de metalon, tubo redondo e tubo oblongo mais procuradas, com o preço por unidade
-          e o configurador já preenchido. Confira a medida e a parede do seu tubo e ajuste o que for
-          diferente antes de comprar.
+          Escolha a medida do tubo ou do pé do móvel para ver o preço por unidade.
+          O configurador já abre com essa medida e você pode ajustá-la antes de comprar.
         </p>
-        <nav className="measures-jump" aria-label="Tipos de tubo">
+        <nav className="measures-jump" aria-label="Tipos de ponteira e sapata">
           {groups.map((group) => (
             <a key={group.familySlug} href={`#medidas-${group.familySlug}`}>
               {groupShortNames[group.familySlug] || group.familyName}
@@ -63,24 +69,9 @@ export default function MeasuresIndexPage() {
               ) : null}
               <h2 id={`medidas-${group.familySlug}`}>{group.familyName}</h2>
             </div>
-            <ul className="measure-links">
-              {group.pages.map((page) => (
-                <li key={page.slug}>
-                  <Link className="measure-links__item" href={page.url}>
-                    <span className="measure-links__name">
-                      <span className="visually-hidden">Ponteira para </span>
-                      {page.label}
-                    </span>
-                    <span className="measure-links__price">
-                      {formatCurrency(page.priceBrl)}
-                      <small> /un.</small>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <MeasureLinks pages={group.pages} />
             <p className="family-block__note">
-              Outra medida? Configure qualquer tamanho {group.pages[0]?.sizeLimitText || "até 150 mm"} na{" "}
+              Outra medida? Confira os tamanhos disponíveis na{" "}
               <Link href={group.familyUrl}>página da {group.familyName.toLowerCase()}</Link>.
             </p>
           </section>

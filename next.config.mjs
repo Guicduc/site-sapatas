@@ -82,6 +82,12 @@ const nextConfig = {
         permanent: true
       },
       {
+        // URL de família ainda rastreada pelo Google com o sufixo -1.
+        source: "/familias/sapata-tubo-redondo-1",
+        destination: "/familias/sapata-tubo-redondo",
+        permanent: true
+      },
+      {
         source: "/familias/:slug.html",
         destination: "/familias/:slug",
         permanent: true
