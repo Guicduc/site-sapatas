@@ -153,6 +153,26 @@ test("item do carrinho mostra nome do catalogo, medidas com virgula e pol quando
   assert.match(href, /editar=item-1/);
 });
 
+test("editar preserva cor, quantidade, unidade e opções com medidas dependentes", () => {
+  const href = buildCartItemEditHref({
+    id: "item-2",
+    categorySlug: "sapata-base-lisa",
+    formatSlug: "redonda",
+    color: "Cinza",
+    quantity: 2,
+    measurementUnit: "in",
+    values: { diametro: 25.4, alturaBase: 6, pescoco: true, alturaPescoco: 12, diametroPescoco: 8 }
+  });
+  const params = new URL(href, "https://example.com").searchParams;
+  assert.equal(params.get("cor"), "Cinza");
+  assert.equal(params.get("quantidade"), "2");
+  assert.equal(params.get("unidade"), "pol");
+  assert.equal(params.get("diametro"), "25.4");
+  assert.equal(params.get("pescoco"), "1");
+  assert.equal(params.get("alturaPescoco"), "12");
+  assert.equal(params.get("editar"), "item-2");
+});
+
 test("opcoes booleanas do item viram Sim e medidas dependentes somem quando desligadas", () => {
   const base = { categorySlug: "sapata-base-lisa", formatSlug: "redonda" };
   const withPin = getCartItemMeasurements({ ...base, values: { diametro: 28, alturaBase: 6, pescoco: 1, alturaPescoco: 12, diametroPescoco: 8 } });

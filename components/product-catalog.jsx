@@ -1,252 +1,135 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 
-import { ProductImageCarousel } from "@/components/product-image-carousel";
+import { CatalogChooser, PhotoGuide } from "@/components/catalog-chooser";
+import { Arrow, Icon } from "@/components/catalog-icons";
+import { catalogGuideAnchor, catalogGuideGroups, getGuideGroupFamilies } from "@/lib/catalog-guide";
 import { formatCurrency } from "@/lib/format";
-import { getCategoryCardGallery, homeHeroImages } from "@/lib/product-visuals";
+import { homeHeroImages } from "@/lib/product-visuals";
+import { getFamilyBySlug } from "@/lib/site-data";
+import styles from "./product-catalog.module.css";
 
-// Selos de beneficio (informativos, nao clicaveis). So promessas que o site ja sustenta:
-// medida em mm no configurador, sem pedido minimo, producao em ate 7 dias uteis e Mercado Pago.
-const moodTerms = [
-  {
-    icon: "shield",
-    emphasis: "Protege o piso",
-    text: "TPU flexível, tipo borracha"
-  },
-  {
-    icon: "single",
-    emphasis: "A partir de 1 peça",
-    text: "Ou lotes para oficinas"
-  },
-  {
-    icon: "clock",
-    emphasis: "Produção em até 7 dias úteis",
-    text: "Mais o frete, pelo CEP"
-  },
-  {
-    icon: "card",
-    emphasis: "Mercado Pago",
-    text: "Pix, cartão ou boleto"
-  }
+const benefits = [
+  ["shield", "Proteção para o piso", "TPU flexível, tipo borracha"],
+  ["box", "Sem pedido mínimo", "De uma peça a lotes"],
+  ["clock", "Produção sob demanda", "Prazo ao configurar"],
+  ["payment", "Mercado Pago", "Pix, cartão ou boleto"]
 ];
 
-
-const moodIcons = {
-  shield: (
-    <>
-      <path d="M12 3l7 3v5c0 4.2-2.7 7.3-7 9-4.3-1.7-7-4.8-7-9V6l7-3z" />
-      <path d="M9 12l2 2 4-5" />
-    </>
-  ),
-  single: (
-    <>
-      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
-      <path d="M4 7.5l8 4.5 8-4.5" />
-      <path d="M12 12v9" />
-    </>
-  ),
-  card: (
-    <>
-      <rect x="3" y="6" width="18" height="12" rx="2" />
-      <path d="M3 10h18" />
-      <path d="M7 15h4" />
-    </>
-  ),
-  clock: (
-    <>
-      <circle cx="12" cy="12" r="8" />
-      <path d="M12 8v4l3 2" />
-    </>
-  ),
-  spark: (
-    <>
-      <path d="M12 3l1.7 5.1L19 10l-5.3 1.9L12 17l-1.7-5.1L5 10l5.3-1.9L12 3z" />
-      <path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8L18 15z" />
-    </>
-  )
-};
-
-// Coluna de midia do hero: metade do conteudo (max 1500px) no desktop, largura total ate 980px.
-const HERO_IMAGE_SIZES = "(max-width: 980px) 100vw, (max-width: 1540px) 50vw, 740px";
-
-export function ProductCatalog({ categories, catalogOnly = false, priceFromByCategory = {} }) {
-  // No /catalogo o 1o card fica acima da dobra e costuma ser o LCP.
-  const priorityCardSlug = catalogOnly ? categories[0]?.slug : null;
-  const heroImage = homeHeroImages[0];
+function StorefrontHero() {
+  const photo = homeHeroImages[0];
+  const spots = photo.spots.flatMap(spot => {
+    const family = getFamilyBySlug(spot.slug);
+    return family?.configuratorPath ? [{ ...spot, name: family.name, href: family.configuratorPath }] : [];
+  });
 
   return (
-    <section className={`shop-shell${catalogOnly ? " shop-shell--catalog" : ""}`}>
-      {!catalogOnly && (
-        <>
-          <div className="shop-hero">
-            <div className="shop-hero__copy">
-              <h1>Ponteiras e sapatas sob medida para móveis e tubos</h1>
-              <p className="lead">
-                Fabricadas sob encomenda em TPU flexível, tipo borracha, que protege o piso. Informe a
-                medida em milímetros e veja na hora o preço e o prazo de produção.
-              </p>
-              <div className="shop-hero__actions">
-                <a className="button button-primary" href="#products-heading">
-                  Escolher modelo
-                </a>
-                <Link className="shop-hero__link" href="/como-funciona#como-medir">
-                  Como tirar a medida
-                </Link>
-              </div>
-            </div>
-            {heroImage && (
-              <div className="shop-hero__media">
-                <Image
-                  className="shop-hero__image is-active"
-                  src={heroImage.src}
-                  style={{ "--hero-image-position": heroImage.objectPosition }}
-                  alt={heroImage.alt}
-                  fill
-                  sizes={HERO_IMAGE_SIZES}
-                  preload
-                  fetchPriority="high"
-                />
-              </div>
-            )}
+    <>
+      <div className={styles.hero}>
+        <div className={styles.copy}>
+          <p className={styles.kicker}>Componentes para móveis</p>
+          <h1>Ponteiras e sapatas <span>sob medida.</span></h1>
+          <p className={styles.lead}>Escolha o encaixe e informe as medidas do seu móvel. Veja o preço e o prazo na hora.</p>
+          <div className={styles.actions}>
+            <a className={styles.action} href="#products-heading">Escolher modelo <Arrow angle={90} /></a>
+            <Link href="/como-funciona#como-medir"><Icon name="ruler" size={20} /> Como medir</Link>
           </div>
-
-          <ul className="brand-mood brand-mood--seals" aria-label="Por que comprar na Baseforma">
-            {moodTerms.map((term) => (
-              <li key={term.emphasis}>
-                <span className="brand-mood__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" focusable="false">
-                    {moodIcons[term.icon]}
-                  </svg>
-                </span>
-                <p>
-                  <strong>{term.emphasis}</strong> <span className="brand-mood__detail">{term.text}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      <section className="category-section" aria-labelledby="products-heading">
-        <div className="category-section__heading">
-          {catalogOnly ? (
-            <>
-              <p className="eyebrow">Produtos Baseforma</p>
-              <h1 id="products-heading">Catálogo de ponteiras e sapatas sob medida</h1>
-              <p>
-                Escolha pelo tipo de encaixe: dentro do tubo, sob um pé plano, com parafuso ou abraçando
-                o tubo da base trenó. Depois informe as medidas e veja preço e prazo na hora.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="eyebrow">Catálogo</p>
-              <h2 id="products-heading">Escolha pelo tipo de encaixe</h2>
-            </>
-          )}
         </div>
-
-        <div className="category-grid">
-          {categories.map((category) => {
-            const cardImages = getCategoryCardGallery(category.slug, category.image);
-
-            return (
-              <article className="category-card" key={category.slug}>
-                {cardImages.length > 0 && (
-                  <ProductImageCarousel
-                    className="category-card__carousel"
-                    images={cardImages}
-                    label={`Fotos de ${category.name}`}
-                    aspectRatio="1.65 / 1"
-                    priority={category.slug === priorityCardSlug}
-                  />
-                )}
-                <div className="category-card__body">
-                  <h2>{category.publicName || category.name}</h2>
-                  <p>{category.description}</p>
-                  <div className="meta-list">
-                    <span>{category.primaryFixation}</span>
-                  </div>
-                  {priceFromByCategory?.[category.slug]?.priceBrl > 0 && (
-                    <p className="category-card__price">
-                      <span className="category-card__price-label">A partir de</span>{" "}
-                      <strong>{formatCurrency(priceFromByCategory[category.slug].priceBrl)}</strong>{" "}
-                      <span className="category-card__price-unit">por unidade</span>
-                      {priceFromByCategory[category.slug].label ? (
-                        <span className="category-card__price-reference">
-                          {" "}
-                          ({priceFromByCategory[category.slug].label})
-                        </span>
-                      ) : null}
-                    </p>
-                  )}
-                  <CategoryFamilyLinks category={category} />
-                </div>
-                {/* No mobile este link cobre o card inteiro (card clicavel, padrao de vitrine). */}
-                <Link className="button button-primary category-card__cta" href={`/configurar/${category.slug}`}>
-                  Configurar
-                  <span className="visually-hidden"> {category.publicName || category.name}</span>
-                </Link>
-              </article>
-            );
-          })}
-          <SpecialProjectCard />
-        </div>
-      </section>
-    </section>
+        <PhotoGuide photo={photo} spots={spots} />
+      </div>
+      <ul className={styles.benefits} aria-label="Por que comprar na Baseforma">
+        {benefits.map(([icon, label, text]) => (
+          <li key={icon}>
+            <Icon name={icon} size={30} />
+            <div><strong>{label}</strong><span>{text}</span></div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
-// Links rastreaveis para as paginas de familia de cada formato da categoria.
-function CategoryFamilyLinks({ category }) {
-  const formats = category.formats.filter((format) => format.familySlug);
-
-  if (formats.length === 0) {
-    return null;
-  }
-
+function ProductCard({ family, showMeasures, priority }) {
   return (
-    <nav className="category-card__families" aria-label={`Detalhes de ${category.name}`}>
-      {formats.length > 1 ? (
-        <>
-          <span>Detalhes e medidas:</span>
-          {formats.map((format) => (
-            <Link key={format.slug} href={`/familias/${format.familySlug}`}>
-              {format.name}
-            </Link>
-          ))}
-        </>
-      ) : (
-        <Link href={`/familias/${formats[0].familySlug}`}>Ver detalhes e medidas</Link>
-      )}
-    </nav>
-  );
-}
-
-function SpecialProjectCard() {
-  return (
-    <article className="category-card category-card--special">
-      <div className="category-card__special-visual" aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false">
-          {moodIcons.spark}
-        </svg>
-      </div>
-      <div className="category-card__body">
-        <h2>Não achou o formato ou a medida?</h2>
-        <p>
-          Fazemos peças fora do catálogo, reposições que saíram de linha e lotes para marcenarias e
-          serralherias.
-        </p>
-        <div className="meta-list">
-          <span>peça sob consulta</span>
-          <span>lotes para fábricas e oficinas</span>
+    <article>
+      <Link className={styles.product} href={family.configuratorPath}>
+        <div className={styles.thumb}>
+          <Image
+            src={family.image.src}
+            alt={family.image.alt}
+            fill
+            preload={priority}
+            sizes="(max-width: 680px) 48vw, (max-width: 1040px) 31vw, (max-width: 1540px) 23vw, 340px"
+          />
         </div>
-      </div>
-      <Link className="button button-secondary category-card__special-cta" href="/projeto-especial">
-        Pedir orçamento
+        <h3>{family.name}</h3>
+        {showMeasures && <p className={styles.range}>{family.compatibilitySummary}</p>}
+        {family.priceFromBrl > 0 && (
+          <p className={styles.price}>
+            A partir de <strong>{formatCurrency(family.priceFromBrl)}</strong> / un.
+            {family.priceFromLabel && <small>Para {family.priceFromLabel}</small>}
+          </p>
+        )}
+        <span>Configurar <Arrow /></span>
+      </Link>
+      <Link className={styles.details} href={family.url}>
+        Detalhes <span className="visually-hidden">de {family.name}</span>
       </Link>
     </article>
+  );
+}
+
+function CatalogGuide({ groups }) {
+  return (
+    <div id={catalogGuideAnchor} className={styles.guide}>
+      <div className={styles.intro}>
+        <p className={styles.kicker}>Catálogo</p>
+        <h1>Ponteiras e sapatas sob medida</h1>
+        <p>Onde a peça vai encaixar? Escolha o tipo de apoio para ver os modelos e as medidas aceitas.</p>
+        <nav className={styles.filters} aria-label="Ir para um tipo de encaixe">
+          {groups.map(group => (
+            <a key={group.id} href={"#" + group.id}>{group.label} <Arrow angle={90} /></a>
+          ))}
+          <Link href="/medidas"><Icon name="ruler" size={18} /> Medidas populares</Link>
+        </nav>
+      </div>
+      {groups.map(group => (
+        <section key={group.id} id={group.id} aria-labelledby={group.id + "-title"}>
+          <div>
+            <h2 id={group.id + "-title"}>{group.title}</h2>
+            <p>{group.hint}</p>
+          </div>
+          <div className={styles.products}>{group.cards}</div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export function ProductCatalog({ catalogOnly = false }) {
+  const groups = catalogGuideGroups.map((group, index) => ({
+    ...group,
+    cards: getGuideGroupFamilies(group).map((family, position) => (
+      <ProductCard key={family.slug} family={family} showMeasures={catalogOnly}
+        priority={catalogOnly && index === 0 && position === 0} />
+    ))
+  }));
+
+  return (
+    <div className={styles.store}>
+      {catalogOnly ? <CatalogGuide groups={groups} /> : (
+        <>
+          <StorefrontHero />
+          <CatalogChooser groups={groups} />
+        </>
+      )}
+      <aside className={styles.custom}>
+        <div>
+          <h2>Precisa de outro formato?</h2>
+          <p>Envie uma foto e as medidas da peça para pedir um orçamento.</p>
+        </div>
+        <Link className={styles.action} href="/projeto-especial">Pedir orçamento <Arrow /></Link>
+      </aside>
+    </div>
   );
 }

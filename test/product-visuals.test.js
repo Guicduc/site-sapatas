@@ -4,8 +4,19 @@ import test from "node:test";
 import {
   getCategoryCardGallery,
   getConfiguratorVisuals,
-  getFamilyGallery
+  getFamilyGallery,
+  homeHeroImages
 } from "../lib/product-visuals.js";
+import { getFamilyBySlug } from "../lib/site-data.js";
+
+test("pontos da capa ficam na foto e levam a formatos configuráveis", () => {
+  const { spots } = homeHeroImages[0];
+  assert.ok(spots.length > 0);
+  for (const { slug, x, y } of spots) {
+    assert.ok(x >= 0 && x <= 100 && y >= 0 && y <= 100, slug);
+    assert.match(getFamilyBySlug(slug)?.configuratorPath, /^\/configurar\/[^?]+\?formato=.+/, slug);
+  }
+});
 
 test("configurator selects variant visuals without product-specific conditionals", () => {
   const withoutStem = getConfiguratorVisuals("sapata-base-lisa", "redonda", { pescoco: false });

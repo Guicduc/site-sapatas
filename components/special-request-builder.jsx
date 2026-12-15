@@ -60,17 +60,8 @@ export function SpecialRequestBuilder() {
   }
 
   return (
-    <section className="special-request-workspace" aria-labelledby="special-request-form-title">
-      <form className="brief-form" onSubmit={handleSubmit}>
-        <div className="brief-form__heading">
-          <p className="eyebrow">Pedido de orçamento</p>
-          <h2 id="special-request-form-title">Conte o que você precisa</h2>
-          <p>
-            Não precisa de desenho técnico. Preencha os campos obrigatórios e, se puder, diga as
-            medidas, onde a peça vai ser usada, a quantidade e o prazo.
-          </p>
-        </div>
-
+    <div className="special-request-workspace">
+      <form className="brief-form" aria-labelledby="special-request-form-title" onSubmit={handleSubmit}>
         <fieldset className="brief-form__section">
           <legend>
             <span>01</span>
@@ -137,7 +128,7 @@ export function SpecialRequestBuilder() {
         <fieldset className="brief-form__section">
           <legend>
             <span>02</span>
-            Quantidade e prazo
+            Modelo, quantidade e prazo
           </legend>
 
           <label className="field">
@@ -146,7 +137,7 @@ export function SpecialRequestBuilder() {
             </span>
             <input
               value={reference}
-              placeholder="Ex.: parecida com a sapata lisa redonda, mas com outro encaixe"
+              placeholder="Ex.: sapata lisa redonda"
               onChange={(event) => setReference(event.target.value)}
             />
           </label>
@@ -195,8 +186,8 @@ export function SpecialRequestBuilder() {
               onChange={(event) => setProject(event.target.value)}
             />
             <small className="field-help" id="project-description-help">
-              Inclua as medidas, onde a peça vai ser usada e como ela prende no móvel. Fotos você
-              pode anexar no e-mail.
+              Se souber, inclua as medidas em milímetros e explique como a peça prende no móvel.
+              Não precisa de desenho técnico.
             </small>
           </label>
         </fieldset>
@@ -215,9 +206,8 @@ export function SpecialRequestBuilder() {
               <p className="brief-form__missing">Para continuar, preencha: {missingFields.join(", ")}.</p>
             ) : null}
             <p>
-              O botão abre o seu aplicativo de e-mail com a mensagem pronta para{" "}
-              <strong>{projectsEmail}</strong>. Revise, anexe fotos do pé do móvel se quiser e
-              envie. Nada é enviado antes disso.
+              Seu aplicativo de e-mail vai abrir com a mensagem para <strong>{projectsEmail}</strong>.
+              {" "}Revise, anexe as fotos que tiver e clique em enviar. Respondemos por e-mail.
             </p>
             {canSubmit ? (
               <p>
@@ -235,6 +225,6 @@ export function SpecialRequestBuilder() {
           </div>
         </div>
       </form>
-    </section>
+    </div>
   );
 }
