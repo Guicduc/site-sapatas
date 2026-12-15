@@ -896,7 +896,7 @@ function ProductVisualPreview({ images, activeImage, activeIndex, onChange }) {
     <figure className="product-visual">
       <div className="product-visual__stage">
         {activeImage.videoSrc ? (
-          <InstallationVideo image={activeImage} />
+          <InstallationVideo key={activeImage.src} image={activeImage} sizes={PRODUCT_VISUAL_SIZES} />
         ) : (
           <Image
             className="product-visual__image"

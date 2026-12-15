@@ -1,6 +1,6 @@
 # Estúdio Baseforma
 
-A loja usa a capa com três pontos interativos e as galerias das dez famílias. A [ficha técnica](index.json) relaciona cada arquivo à variante, ao modelo Grasshopper e à amostra de produção. Os manifestos ligam a foto de uso ao vídeo pelo campo `videoSrc`. O vídeo tem controles nativos e só aparece no slide ativo, com `preload="none"`. As páginas retangulares de metalon mantêm a referência visual anterior, que inclui peças retangulares.
+A loja usa a capa com três pontos interativos e as galerias das dez famílias. A [ficha técnica](index.json) relaciona cada arquivo à variante, ao modelo Grasshopper e à amostra de produção. Os manifestos ligam a foto de uso ao vídeo pelo campo `videoSrc`. O slide de uso mostra uma foto até a pessoa clicar em “Ver montagem”. Só então o navegador recebe o vídeo com controles nativos. Sair do slide encerra a reprodução. As páginas retangulares de metalon mantêm a referência visual anterior, que inclui peças retangulares.
 
 ![Sapatas montadas em madeira e metal, com ponteiras redonda, esférica e oblonga e sapata U soltas.](../../../public/products/studio/essencial.webp)
 

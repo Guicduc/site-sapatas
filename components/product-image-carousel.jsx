@@ -11,15 +11,28 @@ function getImageLabel(image) {
   return image?.label || image?.title || "Foto do produto";
 }
 
-// O navegador só recebe o vídeo do slide ativo, sem reprodução ou download automático.
-export function InstallationVideo({ image }) {
+// Mantenha a foto responsiva até o clique. Sair do slide desmonta o vídeo.
+export function InstallationVideo({ image, sizes }) {
+  const [requested, setRequested] = useState(false);
+
+  if (!requested) {
+    return (
+      <>
+        <Image className="installation-video" src={image.src} alt={image.alt} fill sizes={sizes} draggable={false} />
+        <button className="installation-play" type="button" onClick={() => setRequested(true)}>
+          <span aria-hidden="true">▶</span> Ver montagem
+        </button>
+      </>
+    );
+  }
+
   return (
     <video
-      key={image.videoSrc}
       className="installation-video"
       controls
       playsInline
-      preload="none"
+      autoPlay
+      muted
       poster={image.src}
       src={image.videoSrc}
       aria-label={`Instalação: ${image.alt}`}
@@ -171,7 +184,7 @@ export function ProductImageCarousel({
                 aria-hidden={isCarousel && !isActive ? "true" : undefined}
               >
                 {isActive && image.videoSrc ? (
-                  <InstallationVideo image={image} />
+                  <InstallationVideo image={image} sizes={sizes} />
                 ) : isMounted ? (
                   <Image
                     className="product-image-carousel__photo"
