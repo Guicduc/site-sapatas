@@ -4,10 +4,11 @@ import { FamilyGuide } from "@/components/family-guide";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ColorSwatches, FamilyCard, PriceFrom } from "@/components/family-card";
+import { MeasureLinks } from "@/components/measure-links";
 import { ProductImageCarousel } from "@/components/product-image-carousel";
 import { StructuredData } from "@/components/structured-data";
 import { buildCatalogTrail } from "@/lib/breadcrumbs";
-import { buildMailtoUrl, formatCurrency } from "@/lib/format";
+import { buildMailtoUrl } from "@/lib/format";
 import { getFamilyGuide } from "@/lib/family-content";
 import { getMeasurePagesForFamily } from "@/lib/measure-pages";
 import { buildPageMetadata, getFamilyOgImage } from "@/lib/page-metadata";
@@ -183,26 +184,15 @@ export default async function FamilyPage({ params }) {
       {measurePages.length > 0 ? (
         <section className="page-panel family-block" aria-labelledby="medidas-populares">
           <div className="family-block__heading">
-            <h2 id="medidas-populares">Medidas mais procuradas</h2>
+            <h2 id="medidas-populares">{measurePages.length === 1 ? "Medida de referência" : "Medidas populares"}</h2>
             <p>
-              Preço por unidade com parede de{" "}
-              {Number(measurePages[0].defaultWallMm).toLocaleString("pt-BR")} mm. Abra a medida para ver
-              outras paredes e configurar.
+              {measurePages[0].defaultWallMm
+                ? `Preço por unidade com parede de ${measurePages[0].defaultWallMm.toLocaleString("pt-BR")} mm. `
+                : "Preço por unidade. "}
+              Abra a medida para ver os detalhes e ajustar o encaixe.
             </p>
           </div>
-          <ul className="measure-links">
-            {measurePages.map((page) => (
-              <li key={page.slug}>
-                <Link className="measure-links__item" href={page.url}>
-                  <span className="measure-links__name">
-                    <span className="visually-hidden">Ponteira para </span>
-                    {page.label}
-                  </span>
-                  <span className="measure-links__price">{formatCurrency(page.priceBrl)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <MeasureLinks pages={measurePages} />
         </section>
       ) : null}
 

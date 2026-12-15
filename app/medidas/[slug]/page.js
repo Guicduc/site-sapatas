@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ColorSwatches } from "@/components/family-card";
+import { MeasureLinks } from "@/components/measure-links";
 import { ProductImageCarousel } from "@/components/product-image-carousel";
 import { StructuredData } from "@/components/structured-data";
 import { formatCurrency } from "@/lib/format";
@@ -86,17 +87,15 @@ export default async function MeasurePage({ params }) {
           />
         ) : null}
         <div className="family-hero__body">
-          <p className="lead">
-            Para tubo de {page.externalMeasure}. A parte que entra no tubo é feita descontando a parede
-            que você informar, para encaixar firme. Em {page.material} flexível, sem pedido mínimo.
-          </p>
+          <p className="lead">{page.lead}</p>
           <div className="family-hero__actions">
             <p className="price-from family-hero__price">
               <strong className="price-from__value">{formatCurrency(page.priceBrl)}</strong>{" "}
               <span className="price-from__unit">por unidade</span>
               <span className="price-from__reference">
                 {" "}
-                com parede de {formatMm(page.defaultWallMm)} mm, na cor {colorText}
+                {page.defaultWallMm ? `com parede de ${formatMm(page.defaultWallMm)} mm, ` : ""}
+                na cor {colorText}
               </span>
             </p>
             <Link className="button button-primary" href={page.configuratorHref}>
@@ -111,29 +110,21 @@ export default async function MeasurePage({ params }) {
           <section className="family-facts" aria-labelledby="especificacao">
             <h2 id="especificacao">A peça nesta medida</h2>
             <dl className="family-facts__list">
-              <div>
-                <dt>Medida externa do tubo</dt>
-                <dd>{page.externalMeasure}</dd>
-              </div>
-              <div>
-                <dt>Parede considerada no preço</dt>
-                <dd>{formatMm(page.defaultWallMm)} mm (você muda no configurador)</dd>
-              </div>
-              <div>
-                <dt>Espaço dentro do tubo</dt>
-                <dd>{page.innerSpan}</dd>
-              </div>
-              <div>
-                <dt>Base (fica para fora do tubo)</dt>
-                <dd>{formatMm(page.baseHeightMm)} mm de altura</dd>
-              </div>
-              <div>
-                <dt>Encaixe (entra no tubo)</dt>
-                <dd>{formatMm(page.neckHeightMm)} mm</dd>
-              </div>
+              {page.measurements.map(({ key, label, value }) => (
+                <div key={key}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+              {page.innerSpan ? (
+                <div>
+                  <dt>Espaço dentro do tubo</dt>
+                  <dd>{page.innerSpan}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt>Material</dt>
-                <dd>{page.material}, flexível tipo borracha: firma no tubo e protege o piso</dd>
+                <dd>{page.material} flexível para proteger o piso</dd>
               </div>
               <div>
                 <dt>Cores</dt>
@@ -157,17 +148,14 @@ export default async function MeasurePage({ params }) {
 
         <aside className="family-sidebar">
           <div className="hero-panel sticky-panel family-cta">
-            <strong>Confira o seu tubo antes de comprar</strong>
-            <p>
-              A medida comercial é um ponto de partida. Meça o lado de fora e a parede do seu tubo
-              (régua, trena ou paquímetro) e ajuste no configurador: o preço e o prazo mudam na hora.
-            </p>
+            <strong>Confira as medidas antes de comprar</strong>
+            <p>{page.asideDescription}</p>
             <div className="action-column">
               <Link className="button button-primary button-block" href={page.configuratorHref}>
                 Configurar esta medida
               </Link>
               <Link className="button button-secondary button-block" href={`${page.familyUrl}#guia-como-medir`}>
-                Como medir o tubo
+                Como tirar as medidas
               </Link>
             </div>
           </div>
@@ -178,22 +166,9 @@ export default async function MeasurePage({ params }) {
         <div className="family-block__heading">
           <h2 id="outras-medidas">Outras medidas de {page.familyName.toLowerCase()}</h2>
         </div>
-        <ul className="measure-links">
-          {siblings.map((item) => (
-            <li key={item.slug}>
-              <Link className="measure-links__item" href={item.url}>
-                <span className="measure-links__name">
-                  <span className="visually-hidden">Ponteira para </span>
-                  {item.label}
-                </span>
-                <span className="measure-links__price">{formatCurrency(item.priceBrl)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <MeasureLinks pages={siblings} />
         <p className="family-block__note">
-          Não achou a sua medida? O configurador aceita {page.sizeLimitText}, inclusive medidas fora do
-          padrão comercial. Veja a <Link href={page.familyUrl}>página da {page.familyName.toLowerCase()}</Link>{" "}
+          {page.compatibilitySummary} Veja a <Link href={page.familyUrl}>página da {page.familyName.toLowerCase()}</Link>{" "}
           ou <Link href="/medidas">todas as medidas populares</Link>.
         </p>
       </section>
