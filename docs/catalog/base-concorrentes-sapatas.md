@@ -1,5 +1,7 @@
 # Base de concorrentes: sapatas e ponteiras
 
+Pesquisa histórica de mercado. Para determinar preços de venda, consulte a [regra de precificação](pricing.md).
+
 Fonte: transcricao manual das imagens enviadas em 2026-05-25.
 
 Objetivo: manter uma base consultavel de produto concorrente, preco e equivalencia com o catalogo Baseforma.

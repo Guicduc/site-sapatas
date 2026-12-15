@@ -1,6 +1,6 @@
 # Inventario de cookies e tecnologias semelhantes
 
-Este documento registra o inventario tecnico verificado em 13/07/2026 e a regra operacional para novos scripts. A pagina publica correspondente fica em `/privacidade`.
+Este documento registra o inventario tecnico e a regra operacional para novos scripts. A pagina publica correspondente fica em `/privacidade`.
 
 ## Estado atual
 
@@ -9,12 +9,13 @@ Este documento registra o inventario tecnico verificado em 13/07/2026 e a regra 
 - Nao ha Google Tag Manager, mapas de calor, videos incorporados ou outros scripts remotos de marketing.
 - `components/structured-data.jsx` gera apenas JSON-LD estatico. Ele nao executa codigo externo nem grava dados no navegador.
 - A fonte declarada com `next/font` e servida pela propria aplicacao; nao ha requisicao do navegador ao Google Fonts.
-- ViaCEP, Mercado Pago, Melhor Envio, Focus NFe e Resend sao integracoes funcionais chamadas pelo servidor ou destinos abertos por acao explicita do usuario. Nao sao scripts de rastreamento carregados nas paginas.
+- ViaCEP, Mercado Pago, Melhor Envio e Resend sao integracoes funcionais chamadas pelo servidor ou destinos abertos por acao explicita do usuario. Nao sao scripts de rastreamento carregados nas paginas.
 
 ## Inventario
 
 | Nome | Tecnologia | Finalidade | Criacao | Prazo |
 | --- | --- | --- | --- | --- |
+| `baseforma-demo` | cookie HttpOnly, SameSite=Lax, Secure em produção | modo de demonstração para testadores | acesso ao link privado com token válido | 14 dias |
 | `baseforma-admin` | cookie HttpOnly, SameSite=Lax, Secure em producao | sessao administrativa | login em `/admin` | 180 dias, renovados com o uso |
 | `baseforma-account` | cookie HttpOnly, SameSite=Lax, Secure em producao, Priority=High | sessao da conta do cliente; token opaco, apenas hash persistido | confirmacao do codigo ou senha | 30 dias |
 | `baseforma-order-access` | cookie HttpOnly, SameSite=Lax | acesso temporario ao pedido criado | `POST /api/orders` | 2 horas |

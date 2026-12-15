@@ -2,6 +2,8 @@
 
 Data da coleta: 2026-11-17. Idioma/mercado: pt-BR, Brasil.
 
+A coleta registra a demanda observada na data acima. O mapeamento inclui sugestões posteriores para o catálogo atual. Consulte a [estratégia de SEO](strategy.md) para escolher a página de destino.
+
 ## Como os dados foram coletados (leia antes de usar)
 
 - **Google Autocomplete** (`suggestqueries.google.com`, hl=pt-BR, gl=br): cerca de 230 sementes e varredura alfabética de A a Z e de 0 a 9 em 10 sementes centrais, somando mais de 700 sugestões únicas. **É a evidência principal.** Aparecer no autocomplete indica que há volume de busca. A quantidade de variações que uma semente gera (por exemplo, 109 para "ponteira interna") indica o tamanho do cluster.
@@ -193,7 +195,7 @@ Legenda de volume: **A** = alto, **M** = médio, **B** = baixo (relativo ao nich
 
 **Diretrizes gerais de cópia:**
 - No primeiro parágrafo de cada família, use o termo principal **e** o sinônimo: "ponteira interna (também chamada de sapata ou tampa para tubo)".
-- Inclua uma tabela de medidas populares com link "configurar esta medida", passando parâmetros pré-preenchidos se o configurador aceitar.
+- Ligue as medidas disponíveis às páginas de `/medidas`, que abrem o configurador preenchido.
 - Escreva as medidas em polegada e em mm ("7/8" (22,2 mm)").
 - Mencione aplicações em texto corrido: cadeira de ferro, mesa tubular, banqueta, rack, estante, móvel de metalon.
 
@@ -235,11 +237,11 @@ Legenda de volume: **A** = alto, **M** = médio, **B** = baixo (relativo ao nich
 - **Meta:** Sapata esférica, a ponteira bola, para tubo redondo de 20 a 75 mm. Encaixe interno por pressão ajustado à parede do tubo. TPU em 4 cores.
 - **H1:** Sapata esférica (ponteira bola) para tubo redondo
 
-### /configurar/sapata-u (se a rota existir; o slug da categoria é `sapata-u`)
-- **Termos:** cadeira base trenó, sapata meia cana, sapata para cadeira tubular de base reta, sapata para cadeira de arame
-- **Title:** Sapata U para cadeira base trenó e tubo redondo
-- **Meta:** Sapata em U (meia-cana) que encaixa por pressão no tubo da base trenó ou balanço. Tubo de 5 a 60 mm, com ou sem haste. Protege o piso.
-- **H1:** Sapata U para base trenó e tubo redondo
+### /configurar/sapata-u
+- **Termos:** sapata para cadeira base trenó, sapata para tubo horizontal
+- **Title:** Sapata U base trenó: tubo redondo ou quadrado
+- **Meta:** Escolha a meia-cana para tubo redondo ou o canal reto para metalon quadrado ou retangular. Informe a medida externa e confira o preço.
+- **H1:** Sapata U para base trenó, tubo redondo ou quadrado
 
 ### /familias/sapata-tubo-redondo
 - **Termos:** ponteira para tubo redondo, ponteira interna redonda, ponteira 7/8, ponteira para cadeira tubular, sapata para cadeira tubular, ponteira para cadeira de ferro
@@ -298,6 +300,13 @@ Legenda de volume: **A** = alto, **M** = médio, **B** = baixo (relativo ao nich
 - **Meta:** Sapata em U (meia-cana) que encaixa por pressão no tubo horizontal de cadeiras base trenó e balanço. Tubo de 5 a 60 mm, com ou sem haste.
 - **H1:** Sapata U para cadeira base trenó
 - **Primeira frase obrigatória:** deixar claro que **não é a sapata U para chapa de MDF**: "Para tubo redondo de cadeiras com base trenó, e não para chapa de MDF."
+
+### /familias/sapata-treno-quadrada
+- **Termos a validar:** sapata para base trenó de metalon, sapata trenó para tubo quadrado, sapata para tubo horizontal retangular
+- **Title:** Sapata trenó para tubo quadrado ou retangular
+- **Meta:** Canal de fundo reto para encaixar sob o tubo horizontal da base trenó. Configure a seção do metalon e escolha a versão com ou sem pinos.
+- **H1:** Sapata para base trenó de tubo quadrado ou retangular
+- **Medida específica:** para a busca por base trenó de metalon 20x20, use `/medidas/sapata-treno-metalon-20x20`. Para fechar a ponta aberta do mesmo tubo, use a família de ponteiras internas.
 
 ### /como-funciona
 - **Termos:** como comprar ponteira sob medida, como medir tubo para ponteira, ponteira impressa em 3D, TPU, TPU é plástico ou borracha

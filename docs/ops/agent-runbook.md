@@ -5,9 +5,9 @@ Use este arquivo no inicio de sessoes futuras antes de alterar checkout, pedidos
 ## Fontes de verdade
 
 - Estrutura do projeto: `docs/ai-navigation.md`.
-- Estado operacional e backlog: `docs/ops/ecommerce-roadmap.md`.
+- [Operação](operational-status.md) e [publicação e recuperação](deployment-checklist.md).
 - Frete real: `docs/ops/shipping-integration.md`.
-- Nota fiscal manual e automacao Focus NFe pausada: `docs/ops/invoice-manual.md`.
+- [Emissão de NF-e pelo T3](invoice-agent.md).
 - Banco de dados: `docs/ops/database.sql`.
 - Migrations e ordem de deploy: `docs/ops/database-migrations.md`.
 - Fila pos-pagamento: `docs/ops/post-payment-outbox.md`.
@@ -22,11 +22,8 @@ Use este arquivo no inicio de sessoes futuras antes de alterar checkout, pedidos
 - O pagamento ativo e Mercado Pago.
 - O checkout proprio do site deve continuar criando pedido local antes de gerar pagamento.
 - Frete real usa o adaptador Melhor Envio em `lib/shipping.js`; sem credenciais, o site deve continuar com fallback manual.
-- Nota fiscal: a emissao automatica via Focus NFe esta **pausada temporariamente**. Ela so roda com `INVOICE_PROVIDER=focus_nfe`, `FOCUS_NFE_TOKEN` e `INVOICE_AUTOMATION_ENABLED=true`; sem a flag, o pagamento aprovado registra a NF como `manual_pending` (fila "NF a emitir" em `/admin/pedidos?fila=notafiscal`) e a operacao emite no emissor e registra numero, serie e chave no pedido. Com `INVOICE_AGENT_WEBHOOK_URL`, o mesmo evento avisa um gatilho webhook do T3 que abre uma thread do Codex para emitir a nota no Emissor NF-e Sebrae (best-effort; o pedido segue na fila se o aviso falhar). Fluxo, pausa, gatilho e religamento em `docs/ops/invoice-manual.md`.
-- Antes de homologar ou virar o ambiente fiscal, rode `npm run invoice:audit`; o gancho exige `FOCUS_NFE_WEBHOOK_TOKEN` e deve apontar para `/api/webhooks/focus-nfe`.
+- O agente do T3 emite no Sebrae. Mantenha `INVOICE_AUTOMATION_ENABLED=false` e proteja `INVOICE_AGENT_WEBHOOK_URL`. A integração Focus NFe foi descontinuada.
 - O checkout exige CPF/CNPJ do cliente (validado no servidor) porque a NF-e exige documento do destinatario.
-- Com a automacao ativa e sem `FOCUS_NFE_TOKEN`, a NF fica `api_pending` e o health check indica a pendencia; registro manual no admin e contingencia.
-- O adaptador `INVOICE_PROVIDER=mercado_pago` (endpoint fiscal MP) permanece dormente; o Mercado Pago nao tem API publica de NF-e.
 - O admin usa `/admin` para criar sessao assinada por cookie HttpOnly; Server Actions administrativas devem validar acesso com `assertAdminAccess`. A sessao dura 180 dias e se renova com o uso; para encerrar todas de uma vez (aparelho perdido, troca de operador), troque `ADMIN_ACCESS_TOKEN` ou `ADMIN_SESSION_SECRET`.
 - Cada pedido do admin tem a secao "Ajuste manual de status" (`buildAdminStatusOverride` em `lib/admin-order-workflow.js` + `applyOrderStatusOverride` em `lib/order-store.js`): altera livremente status do pedido, pagamento, producao, NF e expedicao, e pode marcar a revisao de pagamento como resolvida. Exige motivo, grava o historico em `metadata.statusOverrides` e so muda estado: nao envia e-mail, nao emite/cancela NF-e e nao altera o pagamento no Mercado Pago. Mudanca de producao continua respeitando `production_work_routes`.
 - Arquivar um pedido no admin (`lib/order-archive.js`) e so organizacao de lista: nao cancela pedido, pagamento ou NF e nao deve ser usado como status operacional.
@@ -45,7 +42,7 @@ Se algum branch, PR ou merge trouxer outro checkout/plataforma externa, remova a
 6. `POST /api/payments/mercado-pago/preference` cria a preferencia Mercado Pago.
 7. `POST /api/webhooks/mercado-pago` atualiza status de pagamento e pedido.
 8. A mesma transacao enfileira e-mail e NF-e em `post_payment_outbox`.
-9. No modo padrao `inline`, o processador chama Resend e `lib/invoice-provider.js` apos o commit, no mesmo request. `async` exige agenda homologada antes da ativacao. Com a NF-e pausada, o evento fiscal apenas marca a NF como `manual_pending`.
+9. Em `inline`, o processador envia e-mail e trata o evento fiscal após o commit, na mesma requisição. `async` exige agenda validada. Ao registrar `manual_pending`, o site avisa o agente. Confirme a nota pelo registro no pedido.
 
 Apos o pagamento aprovado, o fluxo operacional normal e `Aguardando producao` -> `Produzido` -> expedicao. A preparacao CAD e manual e nao cria status, gate ou bloqueio no pedido.
 
@@ -59,12 +56,12 @@ em `promotion_redemptions`; aplique a migration antes do deploy. Configure
 ## Frete
 
 - Ativar frete real exige `SHIPPING_PROVIDER=melhor_envio`, `SHIPPING_ORIGIN_POSTAL_CODE`, `MELHOR_ENVIO_ACCESS_TOKEN` e `MELHOR_ENVIO_USER_AGENT`.
-- Use sandbox primeiro: `MELHOR_ENVIO_ENV=sandbox`.
+- Para testar alterações, use `MELHOR_ENVIO_ENV=sandbox` em ambiente isolado.
 - A cotacao do Melhor Envio usa produtos com dimensoes em cm, peso em kg e valor em reais.
 - O peso de envio e calculado apenas no payload efemero da cotacao e nao deve ser exibido nem persistido como estado operacional do pedido.
-- A integracao Melhor Envio atual e somente de cotacao; pedidos continuam com postagem manual pela operacao.
-- A compra de etiqueta, impressao e rastreio ainda nao estao implementados.
-- Para testar fallback manual localmente, deixe `SHIPPING_PROVIDER=manual` e chame `POST /api/shipping/quote`.
+- O Melhor Envio cota o frete. A equipe faz a postagem manualmente.
+- A equipe compra e imprime etiquetas externamente e informa o rastreio no admin. A conta exibe o código salvo.
+- Teste `POST /api/shipping/quote` com `SHIPPING_PROVIDER=manual` para a tabela local e com `melhor_envio` sem token para a contingência.
 
 ## Deploy
 
@@ -102,24 +99,7 @@ Rode sempre:
 npm run build
 ```
 
-Para checkout/frete, com dev server ativo:
-
-```powershell
-$body = @{
-  items = @(@{
-    id='test-1'
-    categorySlug='sapata-base-lisa'
-    formatSlug='redonda'
-    values=@{ diametro=28; alturaBase=6; pescoco=$false; alturaPescoco=12; diametroPescoco=8 }
-    quantity=4
-  })
-  shippingAddress = @{ postalCode='01001000'; state='SP'; city='Sao Paulo' }
-  couponCode=''
-} | ConvertTo-Json -Depth 8
-Invoke-RestMethod -Uri http://127.0.0.1:3002/api/shipping/quote -Method Post -ContentType 'application/json' -Body $body
-```
-
-Resultado esperado sem credenciais: resposta `200` com `shippingQuote.provider` igual a `manual` ou `source` igual a `manual_fallback`.
+Para mudanças de frete, rode `node --test test/shipping-dimensions.test.js` e confira a [origem da cotação](shipping-integration.md) no carrinho de teste. Antes de publicar, siga a [checklist](deployment-checklist.md) para os serviços afetados.
 
 ## Arquivos sensiveis por area
 

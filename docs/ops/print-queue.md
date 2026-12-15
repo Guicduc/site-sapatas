@@ -111,7 +111,7 @@ A expedicao tambem deve ficar simples:
 - `Pronto para expedir`: impressao concluida e pacote pronto para saida/coleta.
 - `Expedido`: pedido saiu da operacao e deve ter rastreio ou registro de retirada.
 
-Nota fiscal nao faz parte da fila de producao. O Mercado Pago resolve pagamento. Durante a pausa da automacao Focus NFe, a operacao emite a NF-e no emissor a partir da fila "NF a emitir" e registra numero, serie e chave no admin antes da expedicao. O religamento segue `docs/ops/invoice-manual.md`.
+A fila técnica de produção é independente da [emissão de NF-e pelo T3](invoice-agent.md). Confira o registro da nota no pedido antes da expedição.
 
 ## Ordenacao
 
