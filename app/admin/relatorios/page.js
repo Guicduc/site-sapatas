@@ -6,7 +6,8 @@ import { adminHref, getAdminAccess } from "@/lib/admin-session";
 import { buildAttributionCoverage, buildCampaignReport } from "@/lib/campaign-report";
 import { formatCurrency } from "@/lib/format";
 import { buildOrderAnalytics } from "@/lib/order-analytics";
-import { getStoreMode, listOrders } from "@/lib/order-store";
+import { listReportOrders } from "@/lib/admin-order-queries";
+import { getStoreMode } from "@/lib/order-store";
 import { getOrderStatusLabel, getPaymentStatusLabel } from "@/lib/order-status";
 import { buildReportWindow, REPORT_TIME_ZONE } from "@/lib/report-window";
 
@@ -30,7 +31,7 @@ export default async function AdminReportsPage() {
     return <AdminAccessRequired nextPath="/admin/relatorios" scope="os relatorios" />;
   }
 
-  const orders = await listOrders({ limit: ORDERS_LOAD_LIMIT });
+  const orders = await listReportOrders({ limit: ORDERS_LOAD_LIMIT });
   // Uma unica janela (pedidos CRIADOS nos ultimos 30 dias-calendario de Brasilia) para
   // cartoes, status, movimento diario, origem das vendas e cobertura de atribuicao.
   const reportWindow = buildReportWindow({ now: new Date() });
