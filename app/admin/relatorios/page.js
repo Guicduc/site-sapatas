@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { AdminAccessRequired } from "@/components/admin-access-required";
+import { CopyValue } from "@/components/admin-copy";
 import { AdminTopBar } from "@/components/admin-top-bar";
 import { adminHref, getAdminAccess } from "@/lib/admin-session";
 import { buildAttributionCoverage, buildCampaignReport } from "@/lib/campaign-report";
@@ -108,7 +109,7 @@ export default async function AdminReportsPage() {
                   <p className="eyebrow">Últimos {analytics.period.days} dias · valor dos pedidos criados por dia</p>
                   <h2>Movimento diário</h2>
                 </div>
-                <strong>{formatCurrency(current.summary.totalBrl)}</strong>
+                <strong><CopyValue label="total do período" value={formatCurrency(current.summary.totalBrl)} /></strong>
               </div>
               <div className="daily-report-list">
                 {analytics.daily.length > 0 ? (
@@ -118,8 +119,8 @@ export default async function AdminReportsPage() {
                       <div aria-hidden="true">
                         <span style={{ "--bar-size": `${Math.max(4, (day.totalBrl / maxDailyRevenue) * 100)}%` }} />
                       </div>
-                      <strong>{formatCurrency(day.totalBrl)}</strong>
-                      <small>{day.ordersCount} ped.</small>
+                      <strong><CopyValue label={`valor de ${formatDateKey(day.date)}`} value={formatCurrency(day.totalBrl)} /></strong>
+                      <small><CopyValue label={`pedidos de ${formatDateKey(day.date)}`} value={day.ordersCount}>{day.ordersCount} ped.</CopyValue></small>
                     </div>
                   ))
                 ) : (
@@ -191,13 +192,13 @@ export default async function AdminReportsPage() {
                   <tbody>
                     {campaigns.rows.map((row) => (
                       <tr key={row.key}>
-                        <td>{row.channelLabel}</td>
-                        <td>{row.source || "-"}</td>
-                        <td>{row.medium || "-"}</td>
-                        <td>{row.campaign || "-"}</td>
-                        <td>{row.ordersCount}</td>
-                        <td>{row.approvedOrdersCount}</td>
-                        <td><strong>{formatCurrency(row.approvedValueBrl)}</strong></td>
+                        <td><CopyValue label="canal" value={row.channelLabel} fallback="-" /></td>
+                        <td><CopyValue label="origem" value={row.source} fallback="-" /></td>
+                        <td><CopyValue label="mídia" value={row.medium} fallback="-" /></td>
+                        <td><CopyValue label="campanha" value={row.campaign} fallback="-" /></td>
+                        <td><CopyValue label="pedidos" value={row.ordersCount} fallback="-" /></td>
+                        <td><CopyValue label="pedidos pagos" value={row.approvedOrdersCount} fallback="-" /></td>
+                        <td><strong><CopyValue label="valor aprovado" value={formatCurrency(row.approvedValueBrl)} fallback="-" /></strong></td>
                       </tr>
                     ))}
                   </tbody>
@@ -235,21 +236,23 @@ export default async function AdminReportsPage() {
                   {analytics.recentOrders.map((order) => (
                     <tr key={order.id}>
                       <td>
-                        <Link href={`${adminHref("/admin/pedidos")}#order-${encodeURIComponent(order.id)}`}>
-                          {order.orderNumber}
-                        </Link>
+                        <CopyValue label="número do pedido" value={order.orderNumber}>
+                          <Link href={`${adminHref("/admin/pedidos")}#order-${encodeURIComponent(order.id)}`}>
+                            {order.orderNumber}
+                          </Link>
+                        </CopyValue>
                       </td>
-                      <td>{order.customerName}</td>
+                      <td><CopyValue label="nome do cliente" value={order.customerName === "Cliente sem nome" ? "" : order.customerName} fallback="Cliente sem nome" /></td>
                       <td>
-                        {formatShortDate(order.createdAt)}
+                        <CopyValue label="data do pedido" value={formatShortDate(order.createdAt)} />
                         {order.inWindow ? null : <small> · fora da janela</small>}
                       </td>
-                      <td>{getOrderStatusLabel(order.status)}</td>
-                      <td>{getPaymentStatusLabel(order.paymentStatus)}</td>
-                      <td>{formatCurrency(order.productsBrl)}</td>
-                      <td>{order.discountBrl > 0 ? `-${formatCurrency(order.discountBrl)}` : formatCurrency(0)}</td>
-                      <td>{formatCurrency(order.shippingBrl)}</td>
-                      <td><strong>{formatCurrency(order.totalBrl)}</strong></td>
+                      <td><CopyValue label="status do pedido" value={getOrderStatusLabel(order.status)} fallback="-" /></td>
+                      <td><CopyValue label="status do pagamento" value={getPaymentStatusLabel(order.paymentStatus)} fallback="-" /></td>
+                      <td><CopyValue label="valor dos produtos" value={formatCurrency(order.productsBrl)} fallback="-" /></td>
+                      <td><CopyValue label="desconto" value={order.discountBrl > 0 ? `-${formatCurrency(order.discountBrl)}` : formatCurrency(0)} fallback="-" /></td>
+                      <td><CopyValue label="frete" value={formatCurrency(order.shippingBrl)} fallback="-" /></td>
+                      <td><strong><CopyValue label="total do pedido" value={formatCurrency(order.totalBrl)} fallback="-" /></strong></td>
                     </tr>
                   ))}
                 </tbody>
@@ -308,7 +311,7 @@ function MetricCard({ label, value, detail }) {
   return (
     <article className="report-metric">
       <span>{label}</span>
-      <strong>{value}</strong>
+      <strong><CopyValue label={label} value={value} fallback="-" /></strong>
       <small>{detail}</small>
     </article>
   );
@@ -325,8 +328,8 @@ function CountList({ items, labelForKey, total }) {
             <div aria-hidden="true">
               <span style={{ "--bar-size": `${Math.max(4, percentage)}%` }} />
             </div>
-            <strong>{item.count}</strong>
-            <small>{percentage}%</small>
+            <strong><CopyValue label={`quantidade de ${labelForKey(item.key)}`} value={item.count} /></strong>
+            <small><CopyValue label={`percentual de ${labelForKey(item.key)}`} value={`${percentage}%`} /></small>
           </div>
         );
       })}
