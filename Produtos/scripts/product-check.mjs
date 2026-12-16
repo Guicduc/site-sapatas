@@ -363,7 +363,9 @@ for (const { data } of manifests) {
   const format = category?.formats?.find((item) => item.slug === data.category.formatSlug);
 
   if (!format) {
-    fail(data.productId, "produto sem correspondente no catálogo legado (lib/configurator-data.js)");
+    // Produtos novos nascem só no registry (docs/ai-navigation.md: "produtos novos não devem ser
+    // cadastrados" no array legado), inclusive depois de ativados. A paridade vale apenas para
+    // quem ainda está nos dois lados; a mesma regra está em test/product-registry.test.js.
     continue;
   }
 

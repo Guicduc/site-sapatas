@@ -1,0 +1,131 @@
+{
+  "productId": "ponteira-inclinada",
+  "status": "draft",
+  "name": "Ponteira externa para perna inclinada",
+  "description": "Corrige o apoio da perna inclinada: o assento acompanha o tubo e a sola fica plana no piso.",
+  "category": {
+    "slug": "capa-externa",
+    "formatSlug": "inclinada"
+  },
+  "seo": {
+    "familySlug": "ponteira-inclinada"
+  },
+  "skuPrefix": "BF-CE-IN",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "diametro",
+      "profundidade",
+      "angulo"
+    ],
+    "parameterCodes": {
+      "diametro": "DI",
+      "profundidade": "PR",
+      "angulo": "AN"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "cap-inclined",
+  "ui": {
+    "fixation": "encaixe externo por pressão",
+    "summaryName": "Ponteira externa para perna inclinada",
+    "applications": [
+      "cadeiras de pernas abertas",
+      "banquetas",
+      "mobiliário de design"
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/ponteira-inclinada-product.png",
+      "alt": "Ponteira grafite com abertura circular inclinada e sola plana"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/ponteira-inclinada-product.png",
+      "alt": "Ponteira grafite com abertura circular inclinada e sola plana"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/ponteira-inclinada-uso.png",
+      "alt": "Ponteira grafite instalada na perna inclinada de uma banqueta, com a sola apoiada no piso"
+    }
+  ],
+  "notes": [
+    "Meça o ângulo da perna em relação à vertical, com o móvel apoiado no piso."
+  ],
+  "parameters": [
+    {
+      "key": "diametro",
+      "label": "Diâmetro externo do tubo",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 12,
+      "max": 50,
+      "step": 1,
+      "default": 25,
+      "role": "primary-width"
+    },
+    {
+      "key": "profundidade",
+      "label": "Profundidade útil de encaixe",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "default": 18,
+      "role": "base-height"
+    },
+    {
+      "key": "angulo",
+      "label": "Inclinação a partir da vertical",
+      "type": "dimension",
+      "unit": "°",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 15
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Ponteira_Externa_Inclinada.gh",
+        "modelVersion": "ponteira-inclinada-gh-v1",
+        "sliderOrder": [
+          "diametro",
+          "profundidade",
+          "angulo"
+        ],
+        "technicalDefaults": {
+          "folga": 0
+        }
+      },
+      "pricing": {
+        "surfaceId": "capa-externa:inclinada:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}

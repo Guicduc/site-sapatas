@@ -59,6 +59,46 @@ PARAMETER_COLUMNS = [
     "espessura",
     "quantidadePinos",
     "diametroFuro",
+    # Linha 2026-12 (capas externas, passa-fios, casa e oficina).
+    "profundidade",
+    "largura",
+    "profundidadePerfil",
+    "trechoReto",
+    "lado",
+    "abaX",
+    "abaY",
+    "espessuraPerfil",
+    "alivioRaiz",
+    "angulo",
+    "anguloRetencao",
+    "espessuraChapa",
+    "parede",
+    "abaLargura",
+    "larguraFuro",
+    "comprimentoFuro",
+    "alturaCabeca",
+    "alturaGlide",
+    "retencao",
+    "alturaAro",
+    "diametroFeltro",
+    "rebaixo",
+    "diametroInterno",
+    "alturaCorpo",
+    "abaEspessura",
+    "rosca",
+    "altura",
+    "espessuraMordente",
+    "alturaProtecao",
+    "interferencia",
+    "alturaMaxima",
+    "alturaPonta",
+    "espessuraTampo",
+    "aba",
+    "raioTampo",
+    "diametroCabo",
+    "quantidadeCanais",
+    "larguraCanal",
+    "profundidadeCanal",
 ]
 
 SLICE_COLUMNS = [
@@ -550,6 +590,440 @@ PRODUCT_CONFIGS = [
         "sample_strategy": "product_halton",
         "parameters": TRENO_QUADRADA_DIMENSIONS,
     },
+    # Linha 2026-12: 21 pecas da pesquisa de borracha (Produtos/prototipos-benchmark).
+    {
+        "source_gh": "Produtos/Scripts-GH/Capa_Externa_Redonda.gh",
+        "product_family": "capa-externa-redonda",
+        "category_slug": "capa-externa",
+        "format_slug": "redonda",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametro","profundidade"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 80,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametro": parameter(12, 50, 25, 1),
+            "profundidade": parameter(8, 32, 18, 1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Capa_Externa_Retangular.gh",
+        "product_family": "capa-externa-retangular",
+        "category_slug": "capa-externa",
+        "format_slug": "retangular",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["largura","profundidadePerfil","profundidade"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 120,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "largura": parameter(10, 70, 40, 1),
+            "profundidadePerfil": parameter(3, 60, 25, 1),
+            "profundidade": parameter(8, 32, 18, 1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Capa_Externa_Oblonga.gh",
+        "product_family": "capa-externa-oblonga",
+        "category_slug": "capa-externa",
+        "format_slug": "oblonga",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["largura","trechoReto","profundidade"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 120,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "largura": parameter(10, 40, 20, 1),
+            "trechoReto": parameter(5, 60, 20, 1),
+            "profundidade": parameter(8, 32, 18, 1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Capa_Externa_Triangular.gh",
+        "product_family": "capa-externa-triangular",
+        "category_slug": "capa-externa",
+        "format_slug": "triangular",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["lado","profundidade"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 80,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "lado": parameter(15, 55, 30, 1),
+            "profundidade": parameter(8, 32, 18, 1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Capa_Cantoneira_L.gh",
+        "product_family": "capa-cantoneira-l",
+        "category_slug": "capa-externa",
+        "format_slug": "cantoneira-l",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["abaX","abaY","espessuraPerfil","alivioRaiz","profundidade"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 240,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "abaX": parameter(14, 50, 30, 1),
+            "abaY": parameter(14, 50, 25, 1),
+            "espessuraPerfil": parameter(2, 6, 3, 0.5),
+            "alivioRaiz": parameter(2, 6, 3, 0.5),
+            "profundidade": parameter(8, 32, 18, 1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Ponteira_Externa_Inclinada.gh",
+        "product_family": "ponteira-inclinada",
+        "category_slug": "capa-externa",
+        "format_slug": "inclinada",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametro","profundidade","angulo"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 120,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametro": parameter(12, 50, 25, 1),
+            "profundidade": parameter(8, 32, 18, 1),
+            "angulo": parameter(0, 30, 15, 1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Sapata_Treno_Redonda_Retencao.gh",
+        "product_family": "treno-retencao-redondo",
+        "category_slug": "sapata-u",
+        "format_slug": "redonda",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametro","comprimento","espessura","anguloRetencao"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametro": parameter(12, 32, 20, 1),
+            "comprimento": parameter(20, 65, 40, 1),
+            "espessura": parameter(1.6, 3.2, 2.4, 0.2),
+            "anguloRetencao": parameter(18, 32, 22, 1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Passa_Fio_Redondo.gh",
+        "product_family": "passa-fio-redondo",
+        "category_slug": "passa-fio",
+        "format_slug": "redondo",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametroFuro","espessuraChapa","parede","abaLargura"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametroFuro": parameter(8, 60, 20, 0.5),
+            "espessuraChapa": parameter(0.5, 25, 3, 0.5),
+            "parede": parameter(1.2, 3, 1.6, 0.1),
+            "abaLargura": parameter(1.5, 8, 3, 0.5),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Passa_Fio_Oblongo.gh",
+        "product_family": "passa-fio-oblongo",
+        "category_slug": "passa-fio",
+        "format_slug": "oblongo",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["larguraFuro","comprimentoFuro","espessuraChapa","parede","abaLargura"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 240,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "larguraFuro": parameter(8, 30, 16, 0.5),
+            "comprimentoFuro": parameter(30, 150, 50, 1),
+            "espessuraChapa": parameter(0.5, 25, 3, 0.5),
+            "parede": parameter(1.2, 3, 1.6, 0.1),
+            "abaLargura": parameter(1.5, 8, 3, 0.5),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Batente_Pressao_Painel.gh",
+        "product_family": "batente-pressao-painel",
+        "category_slug": "batente-painel",
+        "format_slug": "batente",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametroFuro","espessuraChapa","abaLargura","alturaCabeca"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametroFuro": parameter(3, 12, 4, 0.1),
+            "espessuraChapa": parameter(0.5, 10, 3, 0.1),
+            "abaLargura": parameter(1.5, 9, 3, 0.1),
+            "alturaCabeca": parameter(1.5, 12, 4, 0.1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Tampao_Cego_Painel.gh",
+        "product_family": "tampao-cego-painel",
+        "category_slug": "batente-painel",
+        "format_slug": "tampao",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametroFuro","espessuraChapa","abaLargura","alturaCabeca"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametroFuro": parameter(6, 50, 20, 0.5),
+            "espessuraChapa": parameter(0.5, 20, 3, 0.5),
+            "abaLargura": parameter(1, 6, 2, 0.5),
+            "alturaCabeca": parameter(1, 5, 1.6, 0.1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Capa_Sobre_Glide.gh",
+        "product_family": "capa-sobre-glide",
+        "category_slug": "reposicao-pe-movel",
+        "format_slug": "capa-glide",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametro","alturaGlide","retencao"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 120,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametro": parameter(16, 45, 26, 1),
+            "alturaGlide": parameter(4, 18, 9, 1),
+            "retencao": parameter(0.5, 1, 0.8, 0.1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Sola_Nivelador.gh",
+        "product_family": "sola-nivelador",
+        "category_slug": "reposicao-pe-movel",
+        "format_slug": "sola-nivelador",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametro","alturaAro","espessura"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 120,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametro": parameter(21, 50, 32, 1),
+            "alturaAro": parameter(3, 8, 5, 1),
+            "espessura": parameter(2, 5, 3, 0.1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Base_Refil_Feltro.gh",
+        "product_family": "base-refil-feltro",
+        "category_slug": "reposicao-pe-movel",
+        "format_slug": "base-feltro",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametroFeltro","rebaixo","diametroParafuso"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 120,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametroFeltro": parameter(16, 40, 24, 1),
+            "rebaixo": parameter(0.8, 2, 1.2, 0.2),
+            "diametroParafuso": parameter(3, 5, 4, 0.5),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Bucha_Flange.gh",
+        "product_family": "bucha-flange",
+        "category_slug": "montagem-oficina",
+        "format_slug": "bucha-flange",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametroInterno","parede","alturaCorpo","abaLargura","abaEspessura"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 240,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametroInterno": parameter(2, 40, 8, 0.1),
+            "parede": parameter(1, 8, 2, 0.1),
+            "alturaCorpo": parameter(1, 60, 10, 0.5),
+            "abaLargura": parameter(0, 10, 3, 0.5),
+            "abaEspessura": parameter(1, 6, 1.5, 0.1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Pe_Equipamento_Porca.gh",
+        "product_family": "pe-equipamento-porca",
+        "category_slug": "montagem-oficina",
+        "format_slug": "pe-porca",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["rosca","diametro","altura"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 120,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "rosca": parameter(4, 8, 6, 2),
+            "diametro": parameter(22, 60, 30, 1),
+            "altura": parameter(14, 40, 18, 1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Capa_Mordente_Morsa.gh",
+        "product_family": "capa-mordente-morsa",
+        "category_slug": "montagem-oficina",
+        "format_slug": "mordente",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["comprimento","espessuraMordente","alturaProtecao","interferencia"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "comprimento": parameter(50, 160, 100, 1),
+            "espessuraMordente": parameter(6, 20, 12, 1),
+            "alturaProtecao": parameter(12, 35, 22, 1),
+            "interferencia": parameter(0.3, 1, 0.5, 0.1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Cunha_Batente_Porta.gh",
+        "product_family": "cunha-batente-porta",
+        "category_slug": "casa-organizacao",
+        "format_slug": "cunha-porta",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["comprimento","largura","alturaMaxima","alturaPonta"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "comprimento": parameter(60, 160, 110, 1),
+            "largura": parameter(20, 60, 35, 1),
+            "alturaMaxima": parameter(12, 40, 24, 1),
+            "alturaPonta": parameter(1, 6, 2, 0.1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Protetor_Quina_Tampo.gh",
+        "product_family": "protetor-quina-tampo",
+        "category_slug": "casa-organizacao",
+        "format_slug": "protetor-quina",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["espessuraTampo","aba","parede","raioTampo"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "espessuraTampo": parameter(8, 50, 18, 0.5),
+            "aba": parameter(20, 60, 30, 1),
+            "parede": parameter(2, 6, 4, 0.5),
+            "raioTampo": parameter(0, 20, 0, 1),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Organizador_Cabo_Mesa.gh",
+        "product_family": "organizador-cabo-mesa",
+        "category_slug": "casa-organizacao",
+        "format_slug": "organizador-cabo",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametroCabo","quantidadeCanais","comprimento","alturaBase"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametroCabo": parameter(3, 12, 6, 0.5),
+            "quantidadeCanais": parameter(1, 5, 3, 1),
+            "comprimento": parameter(10, 40, 16, 1),
+            "alturaBase": parameter(1.5, 6, 2.5, 0.5),
+        },
+    },
+    {
+        "source_gh": "Produtos/Scripts-GH/Apoio_Vaso_Drenante.gh",
+        "product_family": "apoio-vaso-drenante",
+        "category_slug": "casa-organizacao",
+        "format_slug": "apoio-vaso",
+        "variant_slug": "padrao",
+        "has_neck": False,
+        "slider_order": ["diametro","altura","larguraCanal","profundidadeCanal"],
+        "sampling": {
+            "halton_groups": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}],
+        },
+        "sample_strategy": "product_halton",
+        "parameters": {
+            "diametro": parameter(28, 60, 42, 1),
+            "altura": parameter(8, 20, 12, 1),
+            "larguraCanal": parameter(3, 10, 6, 1),
+            "profundidadeCanal": parameter(2, 5, 3, 0.5),
+        },
+    },
 ]
 
 
@@ -581,7 +1055,8 @@ def list_gh_files():
     files = []
     for name in os.listdir(GH_DIR):
         if name.lower().endswith(".gh"):
-            if ONLY_FILTER and ONLY_FILTER not in name.lower():
+            # GH_ONLY aceita varios trechos separados por virgula.
+            if ONLY_FILTER and not any(part.strip() and part.strip() in name.lower() for part in ONLY_FILTER.split(",")):
                 continue
             files.append(os.path.join(GH_DIR, name))
     files.sort()
@@ -1888,8 +2363,20 @@ def write_dataset(rows):
         for row in rows:
             normalized = {}
             for header in headers:
-                normalized[header] = row.get(header, "")
+                normalized[header] = utf8_cell(row.get(header, ""))
             writer.writerow(normalized)
+
+
+def utf8_cell(value):
+    # No IronPython, o arquivo "wb" grava cada caractere como um byte (latin-1).
+    # Titulos acentuados de componentes ("Batente de pressão") precisam virar UTF-8,
+    # que e o encoding lido pelo Orca e pelo build de precos.
+    try:
+        if isinstance(value, unicode) and any(ord(char) > 127 for char in value):
+            return value.encode("utf-8")
+    except NameError:
+        pass
+    return value
 
 
 def main():

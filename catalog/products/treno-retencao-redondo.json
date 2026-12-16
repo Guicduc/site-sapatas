@@ -1,0 +1,147 @@
+{
+  "productId": "treno-retencao-redondo",
+  "status": "draft",
+  "name": "Sapata trenó redonda com retenção",
+  "description": "Abraça o tubo redondo da base trenó com garras de retenção.",
+  "category": {
+    "slug": "sapata-u",
+    "formatSlug": "redonda"
+  },
+  "seo": {
+    "familySlug": "treno-retencao-redondo"
+  },
+  "skuPrefix": "BF-SU-RD",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "diametro",
+      "comprimento",
+      "espessura",
+      "anguloRetencao"
+    ],
+    "parameterCodes": {
+      "diametro": "DI",
+      "comprimento": "CO",
+      "espessura": "ES",
+      "anguloRetencao": "AT"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "sled-round-clip",
+  "ui": {
+    "fixation": "garras que abraçam o tubo",
+    "summaryName": "Sapata trenó com garras para tubo redondo",
+    "applications": [
+      "cadeiras base trenó",
+      "mesas base trenó",
+      "tubos redondos"
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/treno-retencao-redondo-product.png",
+      "alt": "Sapata trenó grafite com sola plana, canal curvo e duas garras longitudinais"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/treno-retencao-redondo-product.png",
+      "alt": "Sapata trenó grafite com sola plana, canal curvo e duas garras longitudinais"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/treno-retencao-redondo-uso.png",
+      "alt": "Sapata grafite abraçando o tubo cromado horizontal da base trenó de uma cadeira"
+    }
+  ],
+  "notes": [
+    "Informe o diâmetro externo real do tubo da base trenó."
+  ],
+  "parameters": [
+    {
+      "key": "diametro",
+      "label": "Diâmetro externo do tubo",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "default": 20,
+      "role": "primary-width"
+    },
+    {
+      "key": "comprimento",
+      "label": "Comprimento do trenó",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 20,
+      "max": 65,
+      "step": 1,
+      "default": 40,
+      "role": "secondary-width"
+    },
+    {
+      "key": "espessura",
+      "label": "Espessura das garras",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 1.6,
+      "max": 3.2,
+      "step": 0.2,
+      "default": 2.4,
+      "role": "wall-thickness"
+    },
+    {
+      "key": "anguloRetencao",
+      "label": "Abraço acima da linha de centro",
+      "type": "dimension",
+      "unit": "°",
+      "min": 18,
+      "max": 32,
+      "step": 1,
+      "default": 22
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Sapata_Treno_Redonda_Retencao.gh",
+        "modelVersion": "treno-retencao-redondo-gh-v1",
+        "sliderOrder": [
+          "diametro",
+          "comprimento",
+          "espessura",
+          "anguloRetencao"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "sapata-u:redonda:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 3,
+        "parameterKeys": [
+          "diametro",
+          "comprimento",
+          "espessura"
+        ]
+      }
+    }
+  ]
+}

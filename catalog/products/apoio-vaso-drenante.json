@@ -1,0 +1,145 @@
+{
+  "productId": "apoio-vaso-drenante",
+  "status": "draft",
+  "name": "Apoio drenante para vaso",
+  "description": "Eleva o vaso e deixa a água sair pelos canais. Use ao menos três por vaso.",
+  "category": {
+    "slug": "casa-organizacao",
+    "formatSlug": "apoio-vaso"
+  },
+  "seo": {
+    "familySlug": "apoio-vaso-drenante"
+  },
+  "skuPrefix": "BF-CO-AV",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "diametro",
+      "altura",
+      "larguraCanal",
+      "profundidadeCanal"
+    ],
+    "parameterCodes": {
+      "diametro": "DI",
+      "altura": "AL",
+      "larguraCanal": "LC",
+      "profundidadeCanal": "PC"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "pot-riser",
+  "ui": {
+    "fixation": "apoio sob o vaso",
+    "summaryName": "Apoio drenante para vaso (unidade)",
+    "applications": [
+      "vasos",
+      "varanda",
+      "jardim"
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/apoio-vaso-drenante-product.png",
+      "alt": "Disco grafite com canais rasos em cruz que se abrem em quatro pontos da borda"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/apoio-vaso-drenante-product.png",
+      "alt": "Disco grafite com canais rasos em cruz que se abrem em quatro pontos da borda"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/apoio-vaso-drenante-uso.png",
+      "alt": "Vaso de cerâmica sobre três apoios grafite, com água saindo pelos canais para o piso da varanda"
+    }
+  ],
+  "notes": [
+    "O preço é de um apoio. Use ao menos três à mesma altura sob o vaso."
+  ],
+  "parameters": [
+    {
+      "key": "diametro",
+      "label": "Diâmetro de apoio",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 28,
+      "max": 60,
+      "step": 1,
+      "default": 42,
+      "role": "primary-width"
+    },
+    {
+      "key": "altura",
+      "label": "Elevação do vaso",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 8,
+      "max": 20,
+      "step": 1,
+      "default": 12,
+      "role": "base-height"
+    },
+    {
+      "key": "larguraCanal",
+      "label": "Largura dos canais",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "key": "profundidadeCanal",
+      "label": "Profundidade dos canais",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 2,
+      "max": 5,
+      "step": 0.5,
+      "default": 3
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Apoio_Vaso_Drenante.gh",
+        "modelVersion": "apoio-vaso-drenante-gh-v1",
+        "sliderOrder": [
+          "diametro",
+          "altura",
+          "larguraCanal",
+          "profundidadeCanal"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "casa-organizacao:apoio-vaso:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4,
+        "parameterKeys": [
+          "diametro",
+          "altura"
+        ]
+      }
+    }
+  ]
+}

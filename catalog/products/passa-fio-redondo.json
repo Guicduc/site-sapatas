@@ -1,0 +1,140 @@
+{
+  "productId": "passa-fio-redondo",
+  "status": "draft",
+  "name": "Passa-fio redondo",
+  "description": "Acabamento para furo redondo de passagem de cabos.",
+  "category": {
+    "slug": "passa-fio",
+    "formatSlug": "redondo"
+  },
+  "seo": {
+    "familySlug": "passa-fio-redondo"
+  },
+  "skuPrefix": "BF-PF-RD",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "diametroFuro",
+      "espessuraChapa",
+      "parede",
+      "abaLargura"
+    ],
+    "parameterCodes": {
+      "diametroFuro": "DF",
+      "espessuraChapa": "EC",
+      "parede": "PA",
+      "abaLargura": "AL"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "grommet-round",
+  "ui": {
+    "fixation": "colar com lábio de trava",
+    "summaryName": "Passa-fio redondo para painel",
+    "applications": [
+      "tampos",
+      "painéis",
+      "marcenaria"
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/passa-fio-redondo-product.png",
+      "alt": "Passa-fio redondo em TPU grafite, com aba circular, abertura central e dois rasgos no colar"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/passa-fio-redondo-product.png",
+      "alt": "Passa-fio redondo em TPU grafite, com aba circular, abertura central e dois rasgos no colar"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/passa-fio-redondo-uso.png",
+      "alt": "Dois cabos descem pelo passa-fio redondo instalado no tampo de madeira ao lado do monitor"
+    }
+  ],
+  "notes": [],
+  "parameters": [
+    {
+      "key": "diametroFuro",
+      "label": "Diâmetro do furo no painel",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 8,
+      "max": 60,
+      "step": 0.5,
+      "default": 20,
+      "role": "primary-width"
+    },
+    {
+      "key": "espessuraChapa",
+      "label": "Espessura do painel",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 0.5,
+      "max": 25,
+      "step": 0.5,
+      "default": 3,
+      "role": "wall-thickness"
+    },
+    {
+      "key": "parede",
+      "label": "Parede do colar",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 1.2,
+      "max": 3,
+      "step": 0.1,
+      "default": 1.6,
+      "role": "wall-thickness"
+    },
+    {
+      "key": "abaLargura",
+      "label": "Aba além do furo, por lado",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 1.5,
+      "max": 8,
+      "step": 0.5,
+      "default": 3
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Passa_Fio_Redondo.gh",
+        "modelVersion": "passa-fio-redondo-gh-v1",
+        "sliderOrder": [
+          "diametroFuro",
+          "espessuraChapa",
+          "parede",
+          "abaLargura"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "passa-fio:redondo:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}

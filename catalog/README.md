@@ -11,6 +11,13 @@ As categorias (e suas rotas `/configurar/{slug}`) vivem em `catalog/categories.j
 
 O [registro do catálogo](../lib/product-registry.js) importa e ordena os manifestos explicitamente. Um arquivo novo precisa ser registrado. Produtos em `draft` ficam fora das rotas públicas. O admin fornece os parâmetros de produção para gerar a peça localmente, sem exigir um STL por medida.
 
+Para ver um rascunho no site antes de ativar, gere o build local com
+`NEXT_PUBLIC_CATALOG_PREVIEW_DRAFTS=true`. O catálogo e o configurador passam a listar os
+produtos `draft` (servidor e cliente leem a mesma variável), e o preço usa o modelo da superfície
+quando ela já tem amostras. Nunca ligue a variável em produção. Produtos novos ficam só no
+registry: a paridade com o array legado de `lib/configurator-data.js` só é exigida de quem está
+nos dois lados.
+
 ## O que o `product:check` valida
 
 - Estrutura obrigatória de cada manifesto (subset do schema).

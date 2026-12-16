@@ -31,7 +31,46 @@ const parameterKeys = [
   "comprimento",
   "espessura",
   "quantidadePinos",
-  "diametroFuro"
+  "diametroFuro",
+  "profundidade",
+  "largura",
+  "profundidadePerfil",
+  "trechoReto",
+  "lado",
+  "abaX",
+  "abaY",
+  "espessuraPerfil",
+  "alivioRaiz",
+  "angulo",
+  "anguloRetencao",
+  "espessuraChapa",
+  "parede",
+  "abaLargura",
+  "larguraFuro",
+  "comprimentoFuro",
+  "alturaCabeca",
+  "alturaGlide",
+  "retencao",
+  "alturaAro",
+  "diametroFeltro",
+  "rebaixo",
+  "diametroInterno",
+  "alturaCorpo",
+  "abaEspessura",
+  "rosca",
+  "altura",
+  "espessuraMordente",
+  "alturaProtecao",
+  "interferencia",
+  "alturaMaxima",
+  "alturaPonta",
+  "espessuraTampo",
+  "aba",
+  "raioTampo",
+  "diametroCabo",
+  "quantidadeCanais",
+  "larguraCanal",
+  "profundidadeCanal"
 ];
 
 async function main() {
@@ -144,10 +183,6 @@ async function buildPricingModels(samples, targetKey = "productionCostBrl") {
 
   for (const manifestName of manifestNames) {
     const manifest = JSON.parse(await fs.readFile(path.join(catalogDirectory, manifestName), "utf8"));
-    if (manifest.status !== "active") {
-      continue;
-    }
-
     for (const variant of manifest.variants || []) {
       if (!variant.public || variant.pricing?.strategy !== "sliced_dataset") {
         continue;
@@ -157,6 +192,12 @@ async function buildPricingModels(samples, targetKey = "productionCostBrl") {
       const surfaceSamples = samples.filter((sample) => {
         return `${sample.categorySlug}:${sample.formatSlug}:${sample.variantSlug}` === surfaceId;
       });
+
+      // Rascunhos com amostras ja ganham modelo: a previa local (NEXT_PUBLIC_CATALOG_PREVIEW_DRAFTS)
+      // mostra o preco real antes da ativacao. Rascunho sem amostras fica de fora.
+      if (manifest.status !== "active" && surfaceSamples.length === 0) {
+        continue;
+      }
       const wallKey = variant.cad?.sliderOrder?.includes("paredeTubo") ? "paredeTubo" : "";
       const progressiveKeys = (variant.pricing?.parameterKeys || variant.cad?.sliderOrder || [])
         .filter((key) => key !== wallKey);

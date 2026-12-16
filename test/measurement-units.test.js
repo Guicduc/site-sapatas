@@ -10,6 +10,7 @@ import {
   formatMeasurementValue,
   getCanonicalMeasurementRange,
   getDisplayRange,
+  getParameterMeasurementSystem,
   measurementSystemReducer,
   normalizeMeasurementInput,
   parseMeasurementInput,
@@ -148,4 +149,20 @@ test("payload do pedido conserva medidas canonicas e remove estado de apresentac
   assert.deepEqual(payload.items[0].values, values);
   assert.notEqual(payload.items[0].values, values);
   assert.equal("measurementSystem" in payload.items[0], false);
+});
+
+test("medidas finas e roscas metricas continuam em mm no modo polegadas", () => {
+  const retention = { unit: "mm", min: 0.5, max: 1, step: 0.1 };
+  const wall = { unit: "mm", min: 1.2, max: 3, step: 0.1 };
+  const thread = { unit: "mm", min: 4, max: 8, step: 2, metricOnly: true };
+  const diameter = { unit: "mm", min: 12, max: 50, step: 1 };
+
+  for (const parameter of [retention, wall, thread]) {
+    assert.equal(getParameterMeasurementSystem(parameter, MEASUREMENT_SYSTEMS.IMPERIAL), MEASUREMENT_SYSTEMS.METRIC);
+    assert.equal(getDisplayRange(parameter, MEASUREMENT_SYSTEMS.IMPERIAL).unit, "mm");
+  }
+
+  assert.equal(getParameterMeasurementSystem(diameter, MEASUREMENT_SYSTEMS.IMPERIAL), MEASUREMENT_SYSTEMS.IMPERIAL);
+  assert.deepEqual(getCanonicalMeasurementRange(retention, MEASUREMENT_SYSTEMS.IMPERIAL), { min: 0.5, max: 1 });
+  assert.equal(parseMeasurementInput("0,7", retention, MEASUREMENT_SYSTEMS.IMPERIAL).value, "0.7");
 });

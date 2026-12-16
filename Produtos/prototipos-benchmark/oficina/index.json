@@ -1,0 +1,37 @@
+[
+  {
+    "id": "sola-nivelador",
+    "title": "Sola para base de nivelador",
+    "parameters": [
+      {
+        "key": "diametro",
+        "label": "Diâmetro da base existente",
+        "min": 21,
+        "default": 32,
+        "max": 50,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaAro",
+        "label": "Altura do aro",
+        "min": 3,
+        "default": 5,
+        "max": 8,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "espessura",
+        "label": "Espessura da sola",
+        "min": 2,
+        "default": 3,
+        "max": 5,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Sola removível para nivelador de base circular. O aro tem 2 mm de parede e lábio com interferência radial de 0,5 mm. Medir a borda do nivelador e testar a retenção ao arrastar.",
+    "ghFile": "Sola_Nivelador.gh"
+  }
+]

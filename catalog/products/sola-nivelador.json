@@ -1,0 +1,129 @@
+{
+  "productId": "sola-nivelador",
+  "status": "draft",
+  "name": "Sola para base de nivelador",
+  "description": "Renova só a superfície de contato do nivelador de base circular.",
+  "category": {
+    "slug": "reposicao-pe-movel",
+    "formatSlug": "sola-nivelador"
+  },
+  "seo": {
+    "familySlug": "sola-nivelador"
+  },
+  "skuPrefix": "BF-RP-SN",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "diametro",
+      "alturaAro",
+      "espessura"
+    ],
+    "parameterCodes": {
+      "diametro": "DI",
+      "alturaAro": "AA",
+      "espessura": "ES"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "leveler-sole",
+  "ui": {
+    "fixation": "aro com lábio de retenção",
+    "summaryName": "Sola removível para nivelador",
+    "applications": [
+      "niveladores",
+      "pés reguláveis",
+      "equipamentos"
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/sola-nivelador-product.png",
+      "alt": "Sola circular grafite com fundo plano e aro baixo ao redor da cavidade"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/sola-nivelador-product.png",
+      "alt": "Sola circular grafite com fundo plano e aro baixo ao redor da cavidade"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/sola-nivelador-uso.png",
+      "alt": "Sola grafite envolvendo a base metálica de um pé nivelador apoiado no piso de concreto"
+    }
+  ],
+  "notes": [
+    "Meça o diâmetro da base do nivelador existente."
+  ],
+  "parameters": [
+    {
+      "key": "diametro",
+      "label": "Diâmetro da base existente",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 21,
+      "max": 50,
+      "step": 1,
+      "default": 32,
+      "role": "primary-width"
+    },
+    {
+      "key": "alturaAro",
+      "label": "Altura do aro",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "default": 5,
+      "role": "base-height"
+    },
+    {
+      "key": "espessura",
+      "label": "Espessura da sola",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 2,
+      "max": 5,
+      "step": 0.1,
+      "default": 3,
+      "role": "wall-thickness"
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Sola_Nivelador.gh",
+        "modelVersion": "sola-nivelador-gh-v1",
+        "sliderOrder": [
+          "diametro",
+          "alturaAro",
+          "espessura"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "reposicao-pe-movel:sola-nivelador:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}

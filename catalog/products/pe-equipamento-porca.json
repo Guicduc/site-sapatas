@@ -1,0 +1,130 @@
+{
+  "productId": "pe-equipamento-porca",
+  "status": "draft",
+  "name": "Pé de equipamento com porca alojada",
+  "description": "Pé com porca sextavada embutida, preso pelo parafuso do equipamento.",
+  "category": {
+    "slug": "montagem-oficina",
+    "formatSlug": "pe-porca"
+  },
+  "seo": {
+    "familySlug": "pe-equipamento-porca"
+  },
+  "skuPrefix": "BF-MO-PE",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "rosca",
+      "diametro",
+      "altura"
+    ],
+    "parameterCodes": {
+      "rosca": "M",
+      "diametro": "DI",
+      "altura": "AL"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "nut-foot",
+  "ui": {
+    "fixation": "parafuso e porca alojada",
+    "summaryName": "Pé com porca M4, M6 ou M8 alojada",
+    "applications": [
+      "equipamentos leves",
+      "caixas",
+      "gabinetes"
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/pe-equipamento-porca-product.png",
+      "alt": "Pé cônico de TPU grafite virado para cima, com alojamento sextavado e furo para o parafuso visíveis na face de apoio"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/pe-equipamento-porca-product.png",
+      "alt": "Pé cônico de TPU grafite virado para cima, com alojamento sextavado e furo para o parafuso visíveis na face de apoio"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/pe-equipamento-porca-uso.png",
+      "alt": "Pé cônico grafite apoiando o canto de um gabinete metálico sobre uma bancada"
+    }
+  ],
+  "notes": [
+    "A porca e o parafuso não acompanham o pé."
+  ],
+  "parameters": [
+    {
+      "key": "rosca",
+      "label": "Rosca da porca (M4, M6 ou M8)",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 4,
+      "max": 8,
+      "step": 2,
+      "default": 6,
+      "role": "fastener-diameter",
+      "metricOnly": true
+    },
+    {
+      "key": "diametro",
+      "label": "Diâmetro na face do piso",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 22,
+      "max": 60,
+      "step": 1,
+      "default": 30,
+      "role": "primary-width"
+    },
+    {
+      "key": "altura",
+      "label": "Altura do pé",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 14,
+      "max": 40,
+      "step": 1,
+      "default": 18,
+      "role": "base-height"
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Pe_Equipamento_Porca.gh",
+        "modelVersion": "pe-equipamento-porca-gh-v1",
+        "sliderOrder": [
+          "rosca",
+          "diametro",
+          "altura"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "montagem-oficina:pe-porca:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}

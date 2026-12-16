@@ -1,0 +1,165 @@
+{
+  "productId": "capa-cantoneira-l",
+  "status": "draft",
+  "name": "Capa para cantoneira L",
+  "description": "Veste a ponta da cantoneira de abas iguais ou diferentes.",
+  "category": {
+    "slug": "capa-externa",
+    "formatSlug": "cantoneira-l"
+  },
+  "seo": {
+    "familySlug": "capa-cantoneira-l"
+  },
+  "skuPrefix": "BF-CE-CL",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "abaX",
+      "abaY",
+      "espessuraPerfil",
+      "alivioRaiz",
+      "profundidade"
+    ],
+    "parameterCodes": {
+      "abaX": "AX",
+      "abaY": "AY",
+      "espessuraPerfil": "EP",
+      "alivioRaiz": "AR",
+      "profundidade": "PR"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "cap-angle",
+  "ui": {
+    "fixation": "encaixe externo por pressão",
+    "summaryName": "Capa externa para cantoneira L",
+    "applications": [
+      "cantoneiras",
+      "estantes de aço",
+      "serralheria"
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/capa-cantoneira-l-product.png",
+      "alt": "Capa grafite em L com uma canaleta estreita que acompanha as duas abas"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/capa-cantoneira-l-product.png",
+      "alt": "Capa grafite em L com uma canaleta estreita que acompanha as duas abas"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/capa-cantoneira-l-uso.png",
+      "alt": "Capa grafite envolvendo as duas abas da cantoneira no pé de uma estante metálica"
+    }
+  ],
+  "notes": [
+    "Meça a largura das duas abas, a espessura e o raio na raiz da cantoneira."
+  ],
+  "parameters": [
+    {
+      "key": "abaX",
+      "label": "Largura da primeira aba",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 14,
+      "max": 50,
+      "step": 1,
+      "default": 30,
+      "role": "primary-width"
+    },
+    {
+      "key": "abaY",
+      "label": "Largura da segunda aba",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 14,
+      "max": 50,
+      "step": 1,
+      "default": 25,
+      "role": "secondary-width"
+    },
+    {
+      "key": "espessuraPerfil",
+      "label": "Espessura das abas",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 2,
+      "max": 6,
+      "step": 0.5,
+      "default": 3,
+      "role": "wall-thickness"
+    },
+    {
+      "key": "alivioRaiz",
+      "label": "Alívio na raiz da cantoneira",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 2,
+      "max": 6,
+      "step": 0.5,
+      "default": 3
+    },
+    {
+      "key": "profundidade",
+      "label": "Profundidade útil de encaixe",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "default": 18,
+      "role": "base-height"
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Capa_Cantoneira_L.gh",
+        "modelVersion": "capa-cantoneira-l-gh-v1",
+        "sliderOrder": [
+          "abaX",
+          "abaY",
+          "espessuraPerfil",
+          "alivioRaiz",
+          "profundidade"
+        ],
+        "technicalDefaults": {
+          "folga": 0.2
+        }
+      },
+      "pricing": {
+        "surfaceId": "capa-externa:cantoneira-l:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4,
+        "parameterKeys": [
+          "abaX",
+          "abaY",
+          "espessuraPerfil",
+          "profundidade"
+        ]
+      }
+    }
+  ]
+}
