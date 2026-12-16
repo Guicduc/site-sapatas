@@ -505,7 +505,22 @@ body:has(.admin-ws) .site-main {
   min-width: 0;
 }
 
-.aw-copy-number {
+.aw-copy-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.aw-copy-value > span {
+  min-width: 0;
+}
+
+.aw-copy {
+  position: relative;
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -519,17 +534,22 @@ body:has(.admin-ws) .site-main {
   cursor: pointer;
 }
 
-.aw-copy-number:hover {
+.aw-copy:hover {
   border-color: var(--aw-line-strong);
   background: var(--aw-surface);
   color: var(--aw-ink);
 }
 
-.aw-copy-number--copied {
+.aw-copy--copied,
+.aw-copy--copied:hover {
+  background: var(--aw-success-bg);
   color: var(--aw-success);
 }
 
-.aw-copy-number--failed {
+.aw-copy--failed,
+.aw-copy--failed:hover {
+  background: var(--aw-danger-bg);
+  font-weight: 700;
   color: var(--aw-danger);
 }
 
@@ -542,10 +562,15 @@ body:has(.admin-ws) .site-main {
   white-space: nowrap;
 }
 
-.aw-row__customer > span {
+.aw-row__customer .aw-copy-value > span,
+.aw-reports .compact-report-table td:nth-child(2) .aw-copy-value > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.aw-row__number strong {
+  overflow-wrap: anywhere;
 }
 
 .aw-row__total {
@@ -712,6 +737,7 @@ body:has(.admin-ws) .site-main {
 
 .aw-detail__main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
 }
@@ -803,6 +829,7 @@ body:has(.admin-ws) .site-main {
 
 .aw-ops {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -878,6 +905,7 @@ body:has(.admin-ws) .site-main {
 
 .aw-op__body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 14px 16px 16px;
 }
@@ -911,6 +939,18 @@ body:has(.admin-ws) .site-main {
   grid-column: 1 / -1;
 }
 
+.aw-copy-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.aw-copy-field > :is(input, textarea) {
+  min-width: 0;
+}
+
+.admin-ws .field > label,
 .admin-ws .field > span {
   color: var(--aw-soft);
   font-size: 0.8125rem;
@@ -1172,12 +1212,12 @@ body:has(.admin-ws) .site-main {
 
 .aw-item__qty {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
   font-variant-numeric: tabular-nums;
 }
 
-.aw-item__qty span {
+.aw-item__qty > span {
   color: var(--aw-soft);
 }
 
@@ -1200,7 +1240,7 @@ body:has(.admin-ws) .site-main {
   line-height: 1.4;
 }
 
-.aw-measures li span {
+.aw-measures li > span:first-child {
   color: var(--aw-soft);
 }
 
@@ -1283,6 +1323,7 @@ body:has(.admin-ws) .site-main {
 
 .aw-kv div {
   display: grid;
+  align-content: start;
   gap: 1px;
   min-width: 0;
 }
@@ -1357,12 +1398,6 @@ body:has(.admin-ws) .site-main {
 
 .aw-side-block:last-child {
   border-bottom: 0;
-}
-
-.aw-side-block__text {
-  font-size: 0.875rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 
 .aw-checklist {
@@ -1454,6 +1489,13 @@ body:has(.admin-ws) .site-main {
   overflow-wrap: anywhere;
 }
 
+.aw-invoice-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
 .aw-facts--sheet {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 8px 18px;
@@ -1469,6 +1511,7 @@ body:has(.admin-ws) .site-main {
 
 .aw-totals div {
   display: grid;
+  align-items: center;
   grid-template-columns: 1fr auto;
   gap: 0 12px;
 }
@@ -1499,6 +1542,46 @@ body:has(.admin-ws) .site-main {
 
 .aw-totals__total dt {
   color: var(--aw-ink);
+}
+
+/* A rolagem horizontal fica restrita às tabelas nos relatórios. */
+.aw-reports,
+.aw-reports .report-panel,
+.aw-reports .report-split > div {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.aw-reports .report-metric strong .aw-copy-value,
+.aw-reports .report-metric strong .aw-copy-value > span {
+  color: inherit;
+}
+
+@media (min-width: 761px) {
+  .aw-reports .report-count-row > span {
+    overflow-wrap: anywhere;
+  }
+
+  .aw-reports :is(.report-count-row, .daily-report-row) {
+    grid-template-columns: minmax(75px, 0.8fr) minmax(32px, 1fr) auto auto;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .aw-reports .report-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aw-reports .report-split--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .aw-copy {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 /* ---------- Responsivo ---------- */
@@ -1615,6 +1698,7 @@ body:has(.admin-ws) .site-main {
 
   .aw-row__customer {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: 0 8px;
     color: var(--aw-soft);
@@ -1667,6 +1751,7 @@ body:has(.admin-ws) .site-main {
   }
 
   .aw-section-head .button {
+    white-space: normal;
     width: 100%;
   }
 }
