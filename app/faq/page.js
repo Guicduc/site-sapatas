@@ -84,9 +84,10 @@ const faqSections = [
           "Não. Você pode comprar a partir de 1 unidade. Em quantidades maiores, o preço por unidade e o prazo podem mudar, e o configurador mostra os dois na hora."
       },
       {
-        question: "Vocês vendem em quantidade para fábricas e serralherias?",
+        question: "Como comprar ponteiras em lote para uma fábrica de móveis ou serralheria?",
         answer:
-          "Sim. A quantidade é escolhida no próprio configurador. A produção leva até 7 dias úteis; lotes grandes podem levar mais, e o configurador mostra o prazo da quantidade escolhida. Para linha própria, lotes recorrentes ou medidas fora da faixa, use o projeto especial."
+          "Para modelos do catálogo, escolha as medidas e a quantidade no configurador. Ele mostra o preço e o prazo de produção, que pode passar de 7 dias úteis em lotes grandes. Para fornecimento recorrente ou encaixes fora do catálogo, solicite um orçamento com as medidas, a quantidade por modelo e a frequência dos pedidos.",
+        link: { href: "/projeto-especial", label: "Pedir orçamento de ponteiras sob medida" }
       },
       {
         question: "Quais formas de pagamento estão disponíveis?",

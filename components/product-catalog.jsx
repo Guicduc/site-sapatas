@@ -236,8 +236,8 @@ function SpecialProjectCard() {
       <div className="category-card__body">
         <h2>Não achou o formato ou a medida?</h2>
         <p>
-          Fazemos peças fora do catálogo, reposições que saíram de linha e lotes para marcenarias e
-          serralherias.
+          Fabricamos ponteiras e sapatas fora do catálogo, desde peças de reposição até lotes para
+          a indústria moveleira.
         </p>
         <div className="meta-list">
           <span>peça sob consulta</span>

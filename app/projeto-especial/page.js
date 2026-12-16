@@ -11,18 +11,19 @@ export default function ProjetoEspecialPage() {
     <>
       <section className="special-request-hero">
         <div className="special-request-hero__title">
-          <p className="eyebrow">Fora do catálogo</p>
-          <h1>Projeto especial: ponteiras e sapatas personalizadas</h1>
+          <p className="eyebrow">Projeto especial</p>
+          <h1>Ponteiras e sapatas personalizadas para móveis</h1>
         </div>
         <div className="special-request-hero__intro">
           <p className="lead">
-            Precisa de uma ponteira fora do catálogo, de uma peça de reposição que saiu de linha ou
-            de um lote para a sua fábrica? Conte onde a peça será usada, quais medidas importam e o
-            que as opções do catálogo não resolvem. Avaliamos o caso e respondemos por e-mail.
+            Procura um fornecedor de ponteiras para cadeiras e mesas tubulares? Fabricamos peças em TPU
+            sob medida para fábricas de móveis, serralherias e marcenarias. Também avaliamos
+            pedidos de reposição de peças que saíram de linha.
           </p>
           <p className="special-request-hero__note">
-            Serve para formatos novos, encaixes diferentes, medidas fora da faixa do configurador
-            e lotes para marcenarias, serralherias e fábricas de móveis.
+            Para orçar um lote de ponteiras internas, informe as medidas externas do tubo, a
+            espessura da parede e a quantidade por modelo. Se o encaixe for diferente, anexe uma
+            foto ao e-mail.
           </p>
         </div>
       </section>

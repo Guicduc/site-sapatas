@@ -320,9 +320,9 @@ Legenda de volume: **A** = alto, **M** = médio, **B** = baixo (relativo ao nich
 
 ### /projeto-especial
 - **Termos:** ponteira personalizada, fabricante de ponteiras plásticas, ponteira fora de linha, ponteira para cadeira importada, ponteiras para serralheria/marcenaria
-- **Title:** Ponteira ou sapata personalizada para seu móvel
-- **Meta:** Precisa de uma ponteira fora de catálogo, de uma peça de reposição que saiu de linha ou de um lote para sua fábrica? Envie medidas ou foto e orçamos.
-- **H1:** Projeto especial: ponteiras e sapatas personalizadas
+- **Title:** Fabricante de ponteiras sob medida para móveis
+- **Meta:** Ponteiras e sapatas em TPU para a indústria moveleira, serralherias e marcenarias. Peça um orçamento para lotes ou peças de reposição fora de linha.
+- **H1:** Ponteiras e sapatas personalizadas para móveis
 
 ### /faq
 - **Termos:** como medir pé de cadeira, ponteira interna ou externa, ponteira soltando

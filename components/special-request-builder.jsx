@@ -190,7 +190,7 @@ export function SpecialRequestBuilder() {
             <textarea
               aria-describedby="project-description-help"
               required
-              placeholder="Ex.: preciso de 4 ponteiras para uma cadeira antiga com pé inclinado, ou de um lote sob medida para a nossa marcenaria."
+              placeholder="Ex.: preciso de 80 ponteiras por mês para cadeiras de metalon 20 × 20 mm com parede de 1,2 mm e pés inclinados."
               value={project}
               onChange={(event) => setProject(event.target.value)}
             />

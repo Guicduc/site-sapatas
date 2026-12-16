@@ -11,7 +11,7 @@ Escolha a página pela peça que o cliente procura e pelo que ele já sabe medir
 | Comprar uma medida conhecida | `/medidas/[slug]`, listada em `/medidas` | Conferir o preço de referência da configuração e abrir o configurador preenchido |
 | Ajustar dimensões, cor ou quantidade | `/configurar/[categoria]` | Calcular preço e prazo e adicionar ao carrinho |
 | Entender o material ou o processo | `/como-funciona#material-tpu` | Voltar ao catálogo ou consultar a FAQ |
-| Solicitar uma peça fora do catálogo | `/projeto-especial` | Enviar a solicitação |
+| Procurar um fornecedor de ponteiras para lotes recorrentes ou solicitar uma peça fora do catálogo | `/projeto-especial` | Pedir orçamento com medidas, quantidade por modelo e, se houver, frequência dos pedidos |
 
 Use a [pesquisa de palavras-chave](keyword-research.md) para escolher termos e sinônimos. Mantenha os nomes operacionais usados no pedido. Revise o [texto editorial](../../lib/family-content.js) e os [textos de SEO](../../lib/seo-copy.js) quando a aplicação ou o encaixe mudar.
 
