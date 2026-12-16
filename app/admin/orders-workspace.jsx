@@ -7,8 +7,7 @@ import { AdminOrderDisclosure } from "@/components/admin-order-disclosure";
 import { AdminStageTabs } from "@/components/admin-stage-tabs";
 import { AdminSubmitButton } from "@/components/admin-submit-button";
 import { AdminTopBar } from "@/components/admin-top-bar";
-import { CopyJsonButton } from "@/components/copy-json-button";
-import { CopyOrderNumberButton } from "@/components/copy-order-number-button";
+import { CopyButton, CopyField, CopyValue } from "@/components/admin-copy";
 import { listAdminOrderSummaries, listFullAdminOrders } from "@/lib/admin-order-queries";
 import { adminHref, assertAdminAccess, getAdminAccess, renewAdminSession } from "@/lib/admin-session";
 import {
@@ -213,7 +212,7 @@ export async function AdminOrdersWorkspace({ searchParams, defaultFilter = "todo
         )}
         {!feedback.error && feedback.saved === "arquivado" && selectedRow?.archived && activeFilter !== "arquivados" && (
           <p className="aw-alert aw-alert--success" role="status">
-            Pedido <span className="aw-mono">{selectedRow.order.orderNumber}</span> arquivado. Ele saiu das listas e dos contadores.{" "}
+            Pedido <span className="aw-mono"><CopyValue label="número do pedido" value={selectedRow.order.orderNumber} /></span> arquivado. Ele saiu das listas e dos contadores.{" "}
             <Link href={adminHref(`/admin/pedidos?fila=arquivados&pedido=${encodeURIComponent(selectedOrderId)}#order-${encodeURIComponent(selectedOrderId)}`)}>Ver em Arquivados</Link>
           </p>
         )}
@@ -299,25 +298,27 @@ function PrintFileJobsPanel({ jobs, summary, access }) {
             <article className={`print-file-job print-file-job--${job.status}`} key={job.id}>
               <div className="print-file-job__heading">
                 <div>
-                  <strong>{job.origin.label || job.origin.sourceId}</strong>
-                  <small>{job.origin.source} | {job.origin.sourceItemId || "origem sem item"}</small>
+                  <strong><CopyValue label="origem do job" value={job.origin.label || job.origin.sourceId} /></strong>
+                  <small>{job.origin.source} | <CopyValue label="item de origem" value={job.origin.sourceItemId} fallback="origem sem item" /></small>
                 </div>
                 <span>{formatPrintJobStatus(job.status)}</span>
               </div>
               <dl>
-                <div><dt>Modelo</dt><dd>{job.contract.modelVersion}</dd></div>
-                <div><dt>Material</dt><dd>{formatPrintJobMaterial(job.material)}</dd></div>
+                <Fact label="Modelo" value={job.contract.modelVersion} />
+                <Fact label="Material" value={formatPrintJobMaterial(job.material)} />
                 <div><dt>Prioridade</dt><dd>{formatPriorityLabel(job.priority)}</dd></div>
                 <div><dt>Tentativas</dt><dd>{job.attempts}/{job.maxAttempts}</dd></div>
               </dl>
               {job.artifacts?.length > 0 && (
                 <p className="print-file-job__artifacts">
-                  Artefatos: {job.artifacts.map((artifact) => `${artifact.type.toUpperCase()} ${artifact.name}`).join(" | ")}
+                  Artefatos: {job.artifacts.map((artifact) => (
+                    <CopyValue key={artifact.name} label="nome do arquivo" value={artifact.name}>{artifact.type.toUpperCase()} {artifact.name}</CopyValue>
+                  ))}
                 </p>
               )}
               {job.error && (
                 <p className="print-file-job__error">
-                  {job.error.code}: {job.error.message}
+                  <CopyValue label="erro do job" value={`${job.error.code}: ${job.error.message}`} />
                 </p>
               )}
             </article>
@@ -339,18 +340,15 @@ function GrasshopperSection({ order }) {
         {order.items.map((item) => (
           <article className="aw-cad__item" key={item.id}>
             <div className="aw-cad__item-head">
-              <strong>{formatProductName(item)}</strong>
+              <strong><CopyValue label="nome do produto" value={formatProductName(item)} /></strong>
               <ColorChip color={item.color} compact />
-              <span>{item.quantity} un.</span>
+              <CopyValue label="quantidade" value={item.quantity}>{item.quantity} un.</CopyValue>
             </div>
             <dl className="aw-kv">
-              <div><dt>SKU</dt><dd className="aw-mono">{item.sku || "N/A"}</dd></div>
-              <div><dt>Modelo</dt><dd className="aw-mono">{formatModelKey(item)}</dd></div>
+              <Fact label="SKU" value={item.sku} mono />
+              <Fact label="Modelo" value={formatModelKey(item)} mono />
               {Object.entries(item.values || {}).map(([key, value]) => (
-                <div key={key}>
-                  <dt>{formatParameterLabel(key)}</dt>
-                  <dd>{formatParameterValue(value)}</dd>
-                </div>
+                <Fact key={key} label={formatParameterLabel(key)} value={formatParameterValue(value)} />
               ))}
             </dl>
           </article>
@@ -381,14 +379,14 @@ function AdminOrderCard({ row, access, activeFilter, selected, feedback }) {
           <span className="aw-row__order">
             <span className="aw-row__number">
               <strong className="aw-mono">{order.orderNumber}</strong>
-              <CopyOrderNumberButton orderNumber={order.orderNumber} />
+              <CopyButton label={`número do pedido ${order.orderNumber}`} value={order.orderNumber} />
             </span>
             <small>{productSummary}</small>
             <OrderColorSummary items={order.items} />
           </span>
           <span className="aw-row__customer">
-            <span>{order.customer.name || "Sem nome"}</span>
-            <small>{formatDateTime(order.createdAt)}</small>
+            <CopyValue label="nome do cliente" value={order.customer.name} fallback="Sem nome" />
+            <small><CopyValue label="data do pedido" value={order.createdAt && formatDateTime(order.createdAt)} fallback="data não informada" /></small>
           </span>
           <span className="aw-row__stage">
             <StatusBadge tone={stage.tone} label={stage.label} />
@@ -396,7 +394,7 @@ function AdminOrderCard({ row, access, activeFilter, selected, feedback }) {
           <span className="aw-row__track">
             <StepTrack steps={steps} />
           </span>
-          <span className="aw-row__total">{formatCurrency(order.totalBrl)}</span>
+          <span className="aw-row__total"><CopyValue label="total do pedido" value={formatCurrency(order.totalBrl)} /></span>
           <span className="aw-row__chevron" aria-hidden="true" />
         </summary>
       }
@@ -458,12 +456,12 @@ async function OrderDetail({ orderId, activeFilter, queuePosition, access, feedb
   // do formulario da etapa primeiro.
   const formsFirst = primarySection === "invoice" || primarySection === "shipment";
   const shippingContext = {
-    recipient: [order.customer.name, order.customer.contact].filter(Boolean).join(" · "),
     address: shippingAddress,
     service: order.metadata?.commerce?.shipping ? formatShippingDetail(order.metadata.commerce.shipping) : ""
   };
   const customerDocument = order.customer.document ? formatBrTaxDocument(order.customer.document) : "";
-  const invoiceHasDetails = Boolean(fulfillment.invoice.number || fulfillment.invoice.providerId || fulfillment.invoice.statusDetail);
+  const { invoice } = fulfillment;
+  const invoiceHasDetails = Boolean(invoice.number || invoice.accessKey || invoice.providerId || invoice.statusDetail);
 
   function getCardNextAction() {
     if (archived) {
@@ -562,7 +560,7 @@ async function OrderDetail({ orderId, activeFilter, queuePosition, access, feedb
           {order.technicalReviews?.length > 0 && (
             <details className="aw-disclosure">
               <summary><span>Revisão técnica</span></summary>
-              <pre className="brief-preview">{order.technicalReviews[0].notes}</pre>
+              <pre className="brief-preview"><CopyValue label="revisão técnica" value={order.technicalReviews[0].notes} /></pre>
             </details>
           )}
 
@@ -575,9 +573,9 @@ async function OrderDetail({ orderId, activeFilter, queuePosition, access, feedb
               {order.metadata?.paymentReview && <p className="aw-alert aw-alert--warning">Revisão de pagamento pendente. Confira este pedido no painel do Mercado Pago antes de produzir ou expedir.</p>}
               {order.metadata?.paymentAlerts?.length > 0 && <p className="aw-note">{order.metadata.paymentAlerts.length} alerta(s) de pagamento registrado(s). Confira duplicidade, disputa ou reembolso no painel do Mercado Pago.</p>}
               <dl className="aw-kv aw-kv--3">
-                <div><dt>Preferência</dt><dd className="aw-mono">{payment?.providerPreferenceId || "N/A"}</dd></div>
-                <div><dt>Pagamento</dt><dd className="aw-mono">{order.metadata?.paymentReview?.providerPaymentId || payment?.providerPaymentId || "N/A"}</dd></div>
-                <div><dt>Status</dt><dd>{pt(getPaymentStatusLabel(order.paymentStatus || payment?.status))}</dd></div>
+                <Fact label="Preferência" value={payment?.providerPreferenceId} mono />
+                <Fact label="Pagamento" value={order.metadata?.paymentReview?.providerPaymentId || payment?.providerPaymentId} mono />
+                <Fact label="Status" value={pt(getPaymentStatusLabel(order.paymentStatus || payment?.status))} />
               </dl>
               {payment?.status && order.paymentStatus && payment.status !== order.paymentStatus && (
                 <p className="aw-note">No Mercado Pago o pagamento consta como {pt(getPaymentStatusLabel(payment.status)).toLowerCase()}; o status do pedido foi ajustado manualmente.</p>
@@ -613,42 +611,74 @@ async function OrderDetail({ orderId, activeFilter, queuePosition, access, feedb
         <section className="aw-side-block" aria-labelledby={`customer-${order.id}`}>
           <h3 className="aw-side-block__title" id={`customer-${order.id}`}>Cliente</h3>
           <dl className="aw-facts">
-            <div><dt>Nome</dt><dd>{order.customer.name || "Sem nome"}</dd></div>
-            {customerDocument && <div><dt>CPF/CNPJ</dt><dd className="aw-mono">{customerDocument}</dd></div>}
-            <div><dt>E-mail</dt><dd>{order.customer.email || "Sem e-mail"}</dd></div>
-            <div><dt>Telefone</dt><dd>{order.customer.contact || "Sem telefone"}</dd></div>
-            <div><dt>Entrega</dt><dd>{shippingAddress || "Sem endereço cadastrado"}</dd></div>
+            <Fact label="Nome" value={order.customer.name} fallback="Sem nome" />
+            {customerDocument && <Fact label="CPF/CNPJ" value={customerDocument} mono />}
+            <Fact label="E-mail" value={order.customer.email} fallback="Sem e-mail" />
+            <Fact label="Telefone" value={order.customer.contact} fallback="Sem telefone" />
+            <Fact label="Entrega" value={shippingAddress} fallback="Sem endereço cadastrado" />
           </dl>
+          {shippingAddress && <AddressFields address={order.metadata.shippingAddress} />}
         </section>
 
         {commerce && (
           <section className="aw-side-block" aria-labelledby={`commerce-${order.id}`}>
             <h3 className="aw-side-block__title" id={`commerce-${order.id}`}>Valores</h3>
             <dl className="aw-totals">
-              <div><dt>Produtos</dt><dd>{formatCurrency(commerce.itemsSubtotalBrl)}</dd></div>
-              <div>
-                <dt>Desconto</dt>
-                <dd>{commerce.discount?.applied ? `-${formatCurrency(commerce.discount.amountBrl)}` : formatCurrency(0)}</dd>
-              </div>
-              <div>
-                <dt>Frete</dt>
-                <dd>{formatCurrency(commerce.shipping?.amountBrl || 0)}</dd>
-                <small>{formatShippingDetail(commerce.shipping)}</small>
-              </div>
-              <div className="aw-totals__total"><dt>Total</dt><dd>{formatCurrency(commerce.totalBrl)}</dd></div>
+              <Fact label="Produtos" value={formatCurrency(commerce.itemsSubtotalBrl)} />
+              <Fact label="Desconto" value={commerce.discount?.applied ? `-${formatCurrency(commerce.discount.amountBrl)}` : formatCurrency(0)} />
+              <Fact label="Frete" value={formatCurrency(commerce.shipping?.amountBrl || 0)}>
+                {commerce.shipping && <small><CopyValue label="detalhes do frete" value={formatShippingDetail(commerce.shipping)} /></small>}
+              </Fact>
+              <Fact className="aw-totals__total" label="Total" value={formatCurrency(commerce.totalBrl)} />
             </dl>
           </section>
         )}
 
-        {/* So quando ha numero/ID/detalhe: o status sozinho ja aparece em Andamento. */}
+        {/* So quando ha numero, chave, ID ou detalhe: o status sozinho ja aparece em Andamento. */}
         {invoiceHasDetails && (
           <section className="aw-side-block" aria-labelledby={`invoice-${order.id}`}>
             <h3 className="aw-side-block__title" id={`invoice-${order.id}`}>Nota fiscal</h3>
-            <p className="aw-side-block__text">{formatInvoiceSummary(fulfillment.invoice)}</p>
+            <dl className="aw-facts">
+              <Fact label="Status" value={pt(getInvoiceStatusLabel(invoice.status))} />
+              {invoice.number && <Fact label="Número NF" value={invoice.number} />}
+              {invoice.series && <Fact label="Série" value={invoice.series} />}
+              {invoice.accessKey && <Fact label="Chave de acesso" value={invoice.accessKey} mono />}
+              {invoice.providerId && <Fact label="ID da NF" value={invoice.providerId} mono />}
+              {invoice.statusDetail && <Fact label="Detalhes da NF" value={invoice.statusDetail} />}
+            </dl>
           </section>
         )}
       </aside>
     </div>
+  );
+}
+
+function Fact({ label, value, fallback, mono, className, children }) {
+  return (
+    <div className={className}>
+      <dt>{label}</dt>
+      <dd className={mono ? "aw-mono" : undefined}>
+        <CopyValue label={label} value={value} fallback={fallback} />
+      </dd>
+      {children}
+    </div>
+  );
+}
+
+function AddressFields({ address }) {
+  return (
+    <details className="aw-more">
+      <summary>Campos do endereço</summary>
+      <dl className="aw-kv">
+        {address.street && <Fact label="Rua" value={address.street} />}
+        {address.number && <Fact label="Número" value={address.number} />}
+        {address.complement && <Fact label="Complemento" value={address.complement} />}
+        {address.district && <Fact label="Bairro" value={address.district} />}
+        {address.city && <Fact label="Cidade" value={address.city} />}
+        {address.state && <Fact label="UF" value={address.state} />}
+        {address.postalCode && <Fact label="CEP" value={address.postalCode} />}
+      </dl>
+    </details>
   );
 }
 
@@ -661,7 +691,7 @@ function OrderItemsBlock({ order }) {
           Itens e medidas <span>{order.items.length} {order.items.length === 1 ? "item" : "itens"}</span>
         </h3>
         {hasItems && (
-          <CopyJsonButton text={JSON.stringify(getGrasshopperPayload(order), null, 2)} label="Copiar JSON do pedido" />
+          <CopyButton showLabel value={JSON.stringify(getGrasshopperPayload(order), null, 2)} label="JSON do pedido" />
         )}
       </div>
       {hasItems ? (
@@ -670,20 +700,23 @@ function OrderItemsBlock({ order }) {
             <li className="aw-item" key={item.id}>
               <div className="aw-item__head">
                 <div>
-                  <strong>{formatProductName(item)}</strong>
-                  <small className="aw-mono">{item.sku}</small>
+                  <strong><CopyValue label="nome do produto" value={formatProductName(item)} /></strong>
+                  {item.sku && <small className="aw-mono"><CopyValue label="SKU" value={item.sku} /></small>}
                 </div>
                 <ColorChip color={item.color} />
                 <div className="aw-item__qty">
-                  <span>{item.quantity} un.</span>
-                  <strong>{formatCurrency(item.totalPriceBrl)}</strong>
+                  <CopyValue label="quantidade" value={item.quantity}>{item.quantity} un.</CopyValue>
+                  <strong><CopyValue label="valor do item" value={formatCurrency(item.totalPriceBrl)} /></strong>
                 </div>
               </div>
               <ul className="aw-measures" aria-label="Medidas">
                 {getVisibleMeasures(item).map(([key, value]) => (
-                  <li key={key}><span>{formatParameterLabel(key)}</span> {formatParameterValue(value)}</li>
+                  <li key={key}>
+                    <span>{formatParameterLabel(key)}</span>{" "}
+                    <CopyValue label={formatParameterLabel(key)} value={formatParameterValue(value)} />
+                  </li>
                 ))}
-                {hasRelevantFinish(item.finish) && <li><span>Acabamento</span> {item.finish}</li>}
+                {hasRelevantFinish(item.finish) && <li><span>Acabamento</span> <CopyValue label="acabamento" value={item.finish} /></li>}
               </ul>
             </li>
           ))}
@@ -780,7 +813,9 @@ function StepChecklist({ steps }) {
           <span className="aw-track__mark" aria-hidden="true">{STEP_MARK[step.state]}</span>
           <div>
             <span className="aw-checklist__label">{step.label}</span>
-            <strong>{step.value}</strong>
+            <strong><CopyValue label={step.label} value={step.value} /></strong>
+            {step.carrier && <small><CopyValue label="transportadora" value={step.carrier} /></small>}
+            {step.trackingCode && <small><CopyValue label="código de rastreio" value={step.trackingCode} /></small>}
             {step.detail && <small>{step.detail}</small>}
           </div>
           <span className="aw-visually-hidden">({STEP_STATE_TEXT[step.state]})</span>
@@ -834,13 +869,10 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
                     ))}
                   </select>
                 </label>
-                <label className="field">
-                  <span>Data programada</span>
-                  <input name="scheduledDate" type="date" defaultValue={fulfillment.production.scheduledDate} />
-                </label>
+                <CopyField label="Data programada" name="scheduledDate" type="date" defaultValue={fulfillment.production.scheduledDate} />
               </div>
               {[fulfillment.production.machine, fulfillment.production.operator, fulfillment.production.notes].some(Boolean) && (
-                <p className="aw-note">Registro anterior: {[fulfillment.production.machine, fulfillment.production.operator, fulfillment.production.notes].filter(Boolean).join(" | ")}</p>
+                <p className="aw-note">Registro anterior: <CopyValue label="registro de produção" value={[fulfillment.production.machine, fulfillment.production.operator, fulfillment.production.notes].filter(Boolean).join(" | ")} /></p>
               )}
             </details>
             <FormActions>Salvar produção</FormActions>
@@ -867,13 +899,13 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
               <SectionForm order={order} fulfillment={fulfillment} access={access} section="invoice" activeFilter={activeFilter}>
                 <div className="aw-fields aw-fields--invoice">
                   <StatusField section="invoice" status={fulfillment.invoice.status} options={getAdminInvoiceOptions(order, invoiceConfig)} />
-                  <label className="field"><span>Número NF</span><input name="invoiceNumber" defaultValue={fulfillment.invoice.number} inputMode="numeric" readOnly={cancellationOnly} /></label>
-                  <label className="field"><span>Série</span><input name="invoiceSeries" defaultValue={fulfillment.invoice.series} inputMode="numeric" readOnly={cancellationOnly} /></label>
-                  <label className="field field-wide"><span>Chave de acesso</span><input name="invoiceAccessKey" defaultValue={fulfillment.invoice.accessKey} placeholder="44 dígitos" inputMode="numeric" maxLength={54} readOnly={cancellationOnly} /></label>
+                  <CopyField label="Número NF" name="invoiceNumber" defaultValue={fulfillment.invoice.number} inputMode="numeric" readOnly={cancellationOnly} />
+                  <CopyField label="Série" name="invoiceSeries" defaultValue={fulfillment.invoice.series} inputMode="numeric" readOnly={cancellationOnly} />
+                  <CopyField label="Chave de acesso" wide name="invoiceAccessKey" defaultValue={fulfillment.invoice.accessKey} placeholder="44 dígitos" inputMode="numeric" maxLength={54} readOnly={cancellationOnly} />
                 </div>
                 <details className="aw-more">
                   <summary>Observações da NF</summary>
-                  <label className="field"><span>Observações</span><textarea name="invoiceNotes" defaultValue={fulfillment.invoice.notes} rows={3} /></label>
+                  <CopyField label="Observações" name="invoiceNotes" defaultValue={fulfillment.invoice.notes} rows={3} />
                 </details>
                 <FormActions>Salvar nota fiscal</FormActions>
               </SectionForm>
@@ -906,9 +938,11 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
           open={activeFilter === "expedicao" || primarySection === "shipment"}
         >
           <dl className="aw-kv aw-ship-to">
-            <div><dt>Destinatário</dt><dd>{shippingContext?.recipient || "Sem nome"}</dd></div>
-            <div className="aw-ship-to__wide"><dt>Endereço</dt><dd>{shippingContext?.address || "Sem endereço cadastrado"}</dd></div>
-            {shippingContext?.service && <div className="aw-ship-to__wide"><dt>Frete contratado</dt><dd>{shippingContext.service}</dd></div>}
+            <Fact label="Destinatário" value={order.customer.name} fallback="Sem nome" />
+            {order.customer.contact && <Fact label="Telefone" value={order.customer.contact} />}
+            {order.metadata?.shippingAddress?.postalCode && <Fact label="CEP" value={order.metadata.shippingAddress.postalCode} />}
+            <Fact className="aw-ship-to__wide" label="Endereço" value={shippingContext.address} fallback="Sem endereço cadastrado" />
+            {shippingContext.service && <Fact className="aw-ship-to__wide" label="Frete contratado" value={shippingContext.service} />}
           </dl>
           <p className={`aw-note${isNotificationProblem(fulfillment.shipment.notification) ? " aw-note--warning" : ""}`}>
             {formatShipmentNotificationStatus(fulfillment.shipment.notification)}
@@ -916,12 +950,12 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
           <SectionForm order={order} fulfillment={fulfillment} access={access} section="shipment" activeFilter={activeFilter}>
             <div className="aw-fields">
               <StatusField section="shipment" status={fulfillment.shipment.status} options={ADMIN_SHIPMENT_OPTIONS} />
-              <label className="field"><span>Transportadora</span><input name="carrier" defaultValue={fulfillment.shipment.carrier} placeholder="Correios / Retirada" /></label>
-              <label className="field"><span>Rastreio</span><input name="trackingCode" defaultValue={fulfillment.shipment.trackingCode} /></label>
+              <CopyField label="Transportadora" name="carrier" defaultValue={fulfillment.shipment.carrier} placeholder="Correios / Retirada" />
+              <CopyField label="Rastreio" name="trackingCode" defaultValue={fulfillment.shipment.trackingCode} />
             </div>
             <details className="aw-more">
               <summary>Observações da expedição</summary>
-              <label className="field"><span>Observações</span><textarea name="shipmentNotes" defaultValue={fulfillment.shipment.notes} rows={3} /></label>
+              <CopyField label="Observações" name="shipmentNotes" defaultValue={fulfillment.shipment.notes} rows={3} />
             </details>
             <FormActions>Salvar expedição</FormActions>
           </SectionForm>
@@ -1084,10 +1118,15 @@ function StatusOverrideSection({ order, access, activeFilter }) {
             <span>Marcar a revisão de pagamento como resolvida (libera produção e NF deste pedido)</span>
           </label>
         )}
-        <label className="field field-wide">
-          <span>Motivo do ajuste (obrigatório)</span>
-          <textarea name="overrideReason" rows={2} maxLength={500} required placeholder="Ex.: Pagamento recebido por Pix fora do Mercado Pago." />
-        </label>
+        <CopyField
+          wide
+          label="Motivo do ajuste (obrigatório)"
+          name="overrideReason"
+          rows={2}
+          maxLength={500}
+          required
+          placeholder="Ex.: Pagamento recebido por Pix fora do Mercado Pago."
+        />
         <FormActions>Salvar ajuste de status</FormActions>
       </form>
       {history.length > 0 && (
@@ -1098,8 +1137,8 @@ function StatusOverrideSection({ order, access, activeFilter }) {
               <li key={`${entry.at}-${index}`}>
                 <strong>{formatDateTime(entry.at)}</strong>
                 {" · "}
-                {formatOverrideChanges(entry.changes)}
-                {entry.reason && <small>{entry.reason}</small>}
+                <CopyValue label="alterações de status" value={formatOverrideChanges(entry.changes)} />
+                {entry.reason && <small><CopyValue label="motivo do ajuste" value={entry.reason} /></small>}
               </li>
             ))}
           </ul>
@@ -1122,12 +1161,14 @@ function formatOverrideChanges(changes = {}) {
 
 function ManualInvoiceSheet({ order, invoiceConfig }) {
   const sheet = buildManualInvoiceSheet(order, invoiceConfig);
+  const { payload } = sheet;
+  const tax = payload?.items[0];
 
   return (
     <section className="aw-invoice-sheet" aria-label={`Dados para emissão manual da NF do pedido ${order.orderNumber}`}>
       <div className="aw-section-head">
         <h4>Dados para emissão manual da NF-e</h4>
-        {!sheet.error && <CopyJsonButton text={JSON.stringify(sheet.payload, null, 2)} label="Copiar dados fiscais (JSON)" />}
+        {!sheet.error && <CopyButton showLabel value={JSON.stringify(sheet.payload, null, 2)} label="dados fiscais (JSON)" />}
       </div>
       {invoiceConfig.automationPaused && (
         <p className="aw-note">
@@ -1139,35 +1180,40 @@ function ManualInvoiceSheet({ order, invoiceConfig }) {
         <p className="aw-alert aw-alert--warning">Não foi possível montar os dados fiscais: {sheet.error}</p>
       ) : (
         <dl className="aw-facts aw-facts--sheet">
-          <div>
-            <dt>Destinatário</dt>
-            <dd>{sheet.payload.nome_destinatario} · <span className="aw-mono">{formatBrTaxDocument(sheet.payload.cnpj_destinatario || sheet.payload.cpf_destinatario)}</span></dd>
-          </div>
-          <div>
-            <dt>Endereço</dt>
-            <dd>
-              {[sheet.payload.logradouro_destinatario, sheet.payload.numero_destinatario, sheet.payload.complemento_destinatario].filter(Boolean).join(", ")}
-              {" · "}{sheet.payload.bairro_destinatario} · {sheet.payload.municipio_destinatario}/{sheet.payload.uf_destinatario} · CEP {sheet.payload.cep_destinatario}
-            </dd>
-          </div>
-          <div>
-            <dt>Tributação</dt>
-            <dd className="aw-mono">CFOP {sheet.payload.items[0]?.cfop} · NCM {sheet.payload.items[0]?.codigo_ncm} · CSOSN {sheet.payload.items[0]?.icms_situacao_tributaria}</dd>
-          </div>
-          {sheet.payload.items.map((item) => (
-            <div key={item.numero_item}>
+          <Fact label="Destinatário" value={payload.nome_destinatario} />
+          <Fact label="CPF/CNPJ" value={formatBrTaxDocument(payload.cnpj_destinatario || payload.cpf_destinatario)} mono />
+          <Fact label="CEP" value={payload.cep_destinatario} />
+          <Fact
+            className="field-wide"
+            label="Endereço"
+            value={[
+              [payload.logradouro_destinatario, payload.numero_destinatario, payload.complemento_destinatario].filter(Boolean).join(", "),
+              payload.bairro_destinatario,
+              `${payload.municipio_destinatario}/${payload.uf_destinatario}`,
+              `CEP ${payload.cep_destinatario}`
+            ].join(" · ")}
+          />
+          <Fact label="CFOP" value={tax?.cfop} mono />
+          <Fact label="NCM" value={tax?.codigo_ncm} mono />
+          <Fact label="CSOSN" value={tax?.icms_situacao_tributaria} mono />
+          {payload.items.map((item) => (
+            <div className="field-wide" key={item.numero_item}>
               <dt>Item {item.numero_item}</dt>
-              <dd>
-                {item.descricao} · {item.quantidade_comercial} UN · {formatCurrency(item.valor_bruto)}
-                {item.valor_desconto ? ` · desconto ${formatCurrency(item.valor_desconto)}` : ""}
+              <dd className="aw-invoice-line">
+                <CopyValue label="descrição do item" value={item.descricao} />
+                <CopyValue label="quantidade" value={item.quantidade_comercial}>{item.quantidade_comercial} UN</CopyValue>
+                <CopyValue label="valor bruto" value={formatCurrency(item.valor_bruto)} />
+                {item.valor_desconto > 0 && <span>Desconto <CopyValue label="desconto do item" value={formatCurrency(item.valor_desconto)} /></span>}
               </dd>
             </div>
           ))}
-          <div>
+          <div className="field-wide">
             <dt>Totais</dt>
-            <dd>
-              Produtos {formatCurrency(sheet.payload.valor_produtos)} · Desconto {formatCurrency(sheet.payload.valor_desconto)}
-              {" · "}Frete {formatCurrency(sheet.payload.valor_frete)} · <strong>Total NF {formatCurrency(sheet.payload.valor_total)}</strong>
+            <dd className="aw-invoice-line">
+              <span>Produtos <CopyValue label="produtos da NF" value={formatCurrency(payload.valor_produtos)} /></span>
+              <span>Desconto <CopyValue label="desconto da NF" value={formatCurrency(payload.valor_desconto)} /></span>
+              <span>Frete <CopyValue label="frete da NF" value={formatCurrency(payload.valor_frete)} /></span>
+              <strong>Total NF <CopyValue label="total da NF" value={formatCurrency(payload.valor_total)} /></strong>
             </dd>
           </div>
         </dl>
@@ -1666,11 +1712,11 @@ function getFulfillmentSteps({ order, fulfillment }) {
   else invoiceStep = { state: completed ? "problem" : "todo", value: "A emitir", detail: completed ? "Pedido já expedido sem NF registrada." : "" };
 
   let shipmentStep;
-  if (shipment.status === SHIPMENT_STATUS.DELIVERED) shipmentStep = { state: "done", value: "Entregue", detail: formatTrackingDetail(shipment) };
+  if (shipment.status === SHIPMENT_STATUS.DELIVERED) shipmentStep = { state: "done", value: "Entregue" };
   else if (completed) {
     shipmentStep = isNotificationProblem(shipment.notification)
       ? { state: "problem", value: "Expedido", detail: "E-mail de envio não entregue ao cliente." }
-      : { state: "done", value: "Expedido", detail: [formatTrackingDetail(shipment), "Entrega não confirmada."].filter(Boolean).join(" · ") };
+      : { state: "done", value: "Expedido", detail: "Entrega não confirmada." };
   } else if (cancelled || refunded) shipmentStep = { state: "skip", value: "Não se aplica" };
   else if (production === PRODUCTION_STATUS.READY_TO_SHIP) {
     shipmentStep = needsInvoiceIssue(order, fulfillment)
@@ -1683,12 +1729,12 @@ function getFulfillmentSteps({ order, fulfillment }) {
     { id: "payment", label: "Pagamento", short: "Pag.", ...payment },
     { id: "production", label: "Produção", short: "Prod.", ...productionStep },
     { id: "invoice", label: "Nota fiscal", short: "NF", ...invoiceStep },
-    { id: "shipment", label: "Envio", short: "Envio", ...shipmentStep }
+    {
+      id: "shipment", label: "Envio", short: "Envio", ...shipmentStep,
+      carrier: completed ? shipment.carrier : "",
+      trackingCode: completed ? shipment.trackingCode : ""
+    }
   ];
-}
-
-function formatTrackingDetail(shipment = {}) {
-  return [shipment.carrier, shipment.trackingCode].filter(Boolean).join(" · ");
 }
 
 // Secao que o pedido precisa agora; abre por padrao e recebe destaque.
@@ -1763,17 +1809,6 @@ function formatShippingAddress(order) {
 function formatInvoiceShort(invoice) {
   if (isHomologationInvoice(invoice)) return "NF de homologação";
   return invoice.number ? `NF ${invoice.number}` : pt(getInvoiceStatusLabel(invoice.status));
-}
-
-function formatInvoiceSummary(invoice) {
-  const label = pt(getInvoiceStatusLabel(invoice.status));
-  const details = [
-    invoice.number ? `NF ${invoice.number}${invoice.series ? ` série ${invoice.series}` : ""}` : "",
-    invoice.providerId ? `ID ${invoice.providerId}` : "",
-    invoice.statusDetail || ""
-  ].filter(Boolean);
-
-  return details.length ? `${label} · ${details.join(" · ")}` : label;
 }
 
 function isIssuedInvoice(invoice) {
@@ -1898,6 +1933,7 @@ function ColorChip({ color, compact = false }) {
         {!compact && <small>Cor</small>}
         <strong>{name || "Não informada"}</strong>
       </span>
+      {name && <CopyButton label="cor" value={name} />}
     </span>
   );
 }
