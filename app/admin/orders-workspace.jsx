@@ -53,6 +53,8 @@ import {
 import { deliverShipmentNotification } from "@/lib/shipment-notification";
 import { getShipmentNotificationErrorMessage } from "@/lib/shipment-notification-policy";
 import { getOrderArchive, splitArchivedOrders, wasOrderReactivated } from "@/lib/order-archive";
+import { hasDatabaseUrl } from "@/lib/db";
+import { getInvoicePdfKey, listInvoicePdfKeys } from "@/lib/order-invoice-pdf";
 import {
   applyOrderStatusOverride,
   getOrderById,
@@ -114,6 +116,9 @@ export async function AdminOrdersWorkspace({ searchParams, defaultFilter = "todo
   const counts = countFilters(allRows);
   const stageRows = activeFilter === "impressao" ? printQueueRows : allRows.filter((row) => row.filters.includes(activeFilter));
   const filteredRows = query ? stageRows.filter((row) => matchesQuery(row.order, query)) : stageRows;
+  const invoicePdfKeys = await listInvoicePdfKeys(filteredRows
+    .filter((row) => getInvoicePdfKey(row.fulfillment.invoice))
+    .map((row) => row.order.id));
   const archivedMatches = query && activeFilter !== "arquivados"
     ? archivedRows.filter((row) => matchesQuery(row.order, query)).length
     : 0;
@@ -245,17 +250,21 @@ export async function AdminOrdersWorkspace({ searchParams, defaultFilter = "todo
               <span>Andamento</span>
               <span>Total</span>
             </div>
-            {filteredRows.map((row) => (
-              <AdminOrderCard
-                row={row}
-                access={access}
-                invoiceConfig={invoiceConfig}
-                activeFilter={activeFilter}
-                selectedOrderId={selectedOrderId}
-                feedback={selectedOrderId === row.order.id ? feedback : null}
-                key={row.order.id}
-              />
-            ))}
+            {filteredRows.map((row) => {
+              const accessKey = hasDatabaseUrl() ? getInvoicePdfKey(row.fulfillment.invoice) : "";
+              return (
+                <AdminOrderCard
+                  row={row}
+                  access={access}
+                  invoiceConfig={invoiceConfig}
+                  activeFilter={activeFilter}
+                  selectedOrderId={selectedOrderId}
+                  feedback={selectedOrderId === row.order.id ? feedback : null}
+                  danfe={accessKey ? { accessKey, exists: invoicePdfKeys.has(`${row.order.id}:${accessKey}`) } : null}
+                  key={row.order.id}
+                />
+              );
+            })}
           </div>
         )}
       </section>
@@ -358,7 +367,7 @@ function GrasshopperSection({ order }) {
   );
 }
 
-function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrderId, feedback }) {
+function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrderId, feedback, danfe }) {
   const { order, fulfillment, archived } = row;
   const archive = getOrderArchive(order);
   const hasOpenWork = row.filters.some((filter) => OPEN_WORK_FILTERS.includes(filter));
@@ -458,6 +467,9 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
               {SECTION_LABELS[feedback.saved]} salva. Os dados abaixo já estão atualizados.
             </p>
           )}
+          {!feedback?.error && feedback?.saved === "danfe" && (
+            <p className="aw-alert aw-alert--success" role="status">DANFE anexado ao pedido.</p>
+          )}
           {!feedback?.error && feedback?.saved === "status" && (
             <p className="aw-alert aw-alert--success" role="status">
               Status ajustados manualmente. Os dados abaixo já estão atualizados.
@@ -488,6 +500,8 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
             primarySection={primarySection}
             quickAction={quickAction}
             shippingContext={shippingContext}
+            danfe={danfe}
+            openDanfe={feedback?.saved === "danfe" || String(feedback?.error || "").startsWith("danfe_")}
           />
 
           {formsFirst && <OrderItemsBlock order={order} />}
@@ -732,7 +746,7 @@ function StepChecklist({ steps }) {
   );
 }
 
-function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilter, primarySection, quickAction, shippingContext }) {
+function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilter, primarySection, quickAction, shippingContext, danfe, openDanfe }) {
   const canProduce = canEditAdminOrderSection(order, "production");
   const canInvoice = canEditAdminOrderSection(order, "invoice");
   const canShip = canEditAdminOrderSection(order, "shipment");
@@ -740,7 +754,7 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
   const canCancel = canCancelInvoice(order);
   const shipmentStatus = getAdminSectionStatus("shipment", fulfillment.shipment.status);
 
-  if (!canProduce && !canInvoice && !canShip && !canCancel) {
+  if (!canProduce && !canInvoice && !canShip && !canCancel && !danfe) {
     return (
       <p className="aw-note aw-note--box">
         Nenhuma etapa do fluxo guiado pode ser alterada no estado atual deste pedido. Se precisar corrigir algum status, use o ajuste manual no fim da ficha.
@@ -790,39 +804,44 @@ function OperationForms({ order, fulfillment, access, invoiceConfig, activeFilte
         </OperationSection>
   ) });
 
-  if (canInvoice) sections.push({ key: "invoice", element: (
+  if (canInvoice || danfe) sections.push({ key: "invoice", element: (
         <OperationSection
           key="invoice"
           title="Nota fiscal"
           status={formatInvoiceShort(fulfillment.invoice)}
           primary={primarySection === "invoice"}
-          open={activeFilter === "notafiscal" || primarySection === "invoice"}
+          open={activeFilter === "notafiscal" || primarySection === "invoice" || openDanfe}
         >
-          <p className="aw-note">{cancellationOnly
-            ? "Registre o cancelamento somente depois de confirmá-lo no emissor. Este ajuste não reabre o pedido."
-            : "Emita ou confira a NF no emissor e registre os dados abaixo. Marcar NF cancelada apenas registra um cancelamento já confirmado no emissor."}</p>
-          {!isAutomatedInvoiceProvider(invoiceConfig.provider) && needsInvoiceIssue(order, fulfillment) && (
-            <ManualInvoiceSheet order={order} invoiceConfig={invoiceConfig} />
+          {canInvoice && (
+            <>
+              <p className="aw-note">{cancellationOnly
+                ? "Registre o cancelamento somente depois de confirmá-lo no emissor. Este ajuste não reabre o pedido."
+                : "Emita ou confira a NF no emissor e registre os dados abaixo. Marcar NF cancelada apenas registra um cancelamento já confirmado no emissor."}</p>
+              {!isAutomatedInvoiceProvider(invoiceConfig.provider) && needsInvoiceIssue(order, fulfillment) && (
+                <ManualInvoiceSheet order={order} invoiceConfig={invoiceConfig} />
+              )}
+              <SectionForm order={order} fulfillment={fulfillment} access={access} section="invoice" activeFilter={activeFilter}>
+                <div className="aw-fields aw-fields--invoice">
+                  <StatusField section="invoice" status={fulfillment.invoice.status} options={getAdminInvoiceOptions(order, invoiceConfig)} />
+                  <label className="field"><span>Número NF</span><input name="invoiceNumber" defaultValue={fulfillment.invoice.number} inputMode="numeric" readOnly={cancellationOnly} /></label>
+                  <label className="field"><span>Série</span><input name="invoiceSeries" defaultValue={fulfillment.invoice.series} inputMode="numeric" readOnly={cancellationOnly} /></label>
+                  <label className="field field-wide"><span>Chave de acesso</span><input name="invoiceAccessKey" defaultValue={fulfillment.invoice.accessKey} placeholder="44 dígitos" inputMode="numeric" maxLength={54} readOnly={cancellationOnly} /></label>
+                </div>
+                <details className="aw-more">
+                  <summary>Observações da NF</summary>
+                  <label className="field"><span>Observações</span><textarea name="invoiceNotes" defaultValue={fulfillment.invoice.notes} rows={3} /></label>
+                </details>
+                <FormActions>Salvar nota fiscal</FormActions>
+              </SectionForm>
+              {isAutomatedInvoiceProvider(invoiceConfig.provider) && canRequestInvoice(order, fulfillment) && (
+                <InvoiceRequestForm order={order} access={access} providerLabel={invoiceConfig.providerLabel} />
+              )}
+              {isAutomatedInvoiceProvider(invoiceConfig.provider) && fulfillment.invoice.status === INVOICE_STATUS.API_PENDING && (
+                <InvoiceRefreshForm order={order} access={access} />
+              )}
+            </>
           )}
-          <SectionForm order={order} fulfillment={fulfillment} access={access} section="invoice" activeFilter={activeFilter}>
-            <div className="aw-fields aw-fields--invoice">
-              <StatusField section="invoice" status={fulfillment.invoice.status} options={getAdminInvoiceOptions(order, invoiceConfig)} />
-              <label className="field"><span>Número NF</span><input name="invoiceNumber" defaultValue={fulfillment.invoice.number} inputMode="numeric" readOnly={cancellationOnly} /></label>
-              <label className="field"><span>Série</span><input name="invoiceSeries" defaultValue={fulfillment.invoice.series} inputMode="numeric" readOnly={cancellationOnly} /></label>
-              <label className="field field-wide"><span>Chave de acesso</span><input name="invoiceAccessKey" defaultValue={fulfillment.invoice.accessKey} placeholder="44 dígitos" inputMode="numeric" maxLength={54} readOnly={cancellationOnly} /></label>
-            </div>
-            <details className="aw-more">
-              <summary>Observações da NF</summary>
-              <label className="field"><span>Observações</span><textarea name="invoiceNotes" defaultValue={fulfillment.invoice.notes} rows={3} /></label>
-            </details>
-            <FormActions>Salvar nota fiscal</FormActions>
-          </SectionForm>
-          {isAutomatedInvoiceProvider(invoiceConfig.provider) && canRequestInvoice(order, fulfillment) && (
-            <InvoiceRequestForm order={order} access={access} providerLabel={invoiceConfig.providerLabel} />
-          )}
-          {isAutomatedInvoiceProvider(invoiceConfig.provider) && fulfillment.invoice.status === INVOICE_STATUS.API_PENDING && (
-            <InvoiceRefreshForm order={order} access={access} />
-          )}
+          {danfe && <InvoicePdfForm order={order} danfe={danfe} activeFilter={activeFilter} />}
         </OperationSection>
   ) });
 
@@ -905,6 +924,38 @@ function FormActions({ children }) {
     <div className="aw-form-actions">
       <AdminSubmitButton>{children}</AdminSubmitButton>
     </div>
+  );
+}
+
+function InvoicePdfForm({ order, danfe, activeFilter }) {
+  const url = `/api/admin/pedidos/${encodeURIComponent(order.id)}/danfe`;
+  const form = (
+    <form className="aw-form aw-form--inline" method="post" action={url} encType="multipart/form-data">
+      <input type="hidden" name="accessKey" value={danfe.accessKey} />
+      <input type="hidden" name="filter" value={activeFilter} />
+      <label className="field">
+        <span>DANFE em PDF (até 2 MB)</span>
+        <input name="danfe" type="file" accept="application/pdf,.pdf" required />
+      </label>
+      <AdminSubmitButton className="aw-button aw-button--quiet" pendingLabel="Anexando…">
+        {danfe.exists ? "Salvar novo PDF" : "Anexar DANFE"}
+      </AdminSubmitButton>
+    </form>
+  );
+
+  return (
+    <section className="aw-invoice-sheet" aria-label="DANFE">
+      {danfe.exists ? <>
+        <div className="aw-section-head">
+          <h4>DANFE anexado</h4>
+          <a className="aw-button aw-button--quiet" href={url} download>Baixar DANFE (PDF)</a>
+        </div>
+        <details className="aw-more">
+          <summary>Substituir PDF</summary>
+          {form}
+        </details>
+      </> : form}
+    </section>
   );
 }
 
@@ -1229,6 +1280,9 @@ async function updateOrderArchive(formData) {
 }
 
 function getOperationErrorMessage(code) {
+  if (code === "danfe_invalid_pdf") return "Selecione o PDF do DANFE baixado no emissor.";
+  if (code === "danfe_too_large") return "O DANFE deve ter até 2 MB.";
+  if (code === "danfe_stale") return "A chave da NF-e mudou ou deixou de estar disponível. Confira a nota antes de anexar o DANFE.";
   if (code === "admin_operation_stale") return "Este pedido mudou desde que a ficha foi aberta. Confira os dados atualizados e salve novamente.";
   if (code === "admin_operation_invalid_status") return "Selecione um status operacional válido.";
   if (code === "admin_operation_invalid_invoice") return "Para registrar a NF emitida, informe número, série e chave de acesso com 44 dígitos.";

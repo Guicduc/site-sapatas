@@ -10,7 +10,8 @@ O agente de IA emite a nota no Emissor NF-e Sebrae e registra o resultado no ped
 2. O [aviso ao agente](../../lib/invoice-agent-webhook.js) envia `invoice.manual_pending`, `orderId`, `orderNumber` e `sentAt` por HTTPS. O agente consulta os dados fiscais no admin.
 3. No T3 do DESKTOP-73BRGFA, a tarefa “Pedido pago → thread Codex para emitir NF-e” filtra o evento e evita repetições por `orderId`. A execução depende do navegador da estação e da sessão do emissor. Com a estação desligada, o T3 pode manter o aviso por até 24 horas.
 4. O agente confere pedido, destinatário, produtos, regra fiscal por UF, total e possíveis duplicidades. Emite no Sebrae, baixa o DANFE e registra número, série e chave de 44 dígitos em “Nota fiscal”. A gravação retira o pedido da fila.
-5. Antes da expedição, confira o registro no pedido. O resultado `invoiceAgent: notified` confirma apenas que o T3 aceitou o aviso.
+5. Abra o pedido atualizado e, em “Nota fiscal”, selecione o PDF em “DANFE em PDF” e clique em “Anexar DANFE”. Confira a chave e o total no PDF antes de anexar. A ficha passa a mostrar “Baixar DANFE (PDF)”. O arquivo de até 2 MB requer sessão administrativa e fica vinculado à chave registrada.
+6. Antes da expedição, confira o registro e o DANFE no pedido. O resultado `invoiceAgent: notified` confirma apenas que o T3 aceitou o aviso.
 
 ## Quando a nota continua pendente
 
@@ -19,6 +20,7 @@ O agente de IA emite a nota no Emissor NF-e Sebrae e registra o resultado no ped
 - Em caso de erro HTTP ou tempo esgotado, verifique se o T3 recebeu a solicitação. O limite padrão é 5 segundos. Uma falha de aviso não faz a fila repetir o evento automaticamente.
 - **Antes de assumir manualmente**, coordene a intervenção com a execução do agente. Consulte o emissor por notas autorizadas ou em processamento. Em pedidos antigos com tentativa pela Focus NFe, confira também a referência no painel antigo. Se houver dúvida, aguarde a conciliação.
 - Se a nota já existe, registre-a sem emitir outra. Caso contrário, confira os dados em “Copiar dados fiscais (JSON)” e emita no Sebrae. Em “Nota fiscal”, selecione “NF emitida no emissor”, preencha número, série e chave e use “Salvar nota fiscal”. Se a ficha mudou, recarregue e confira os dados.
+- Se a nota já está registrada e o PDF ainda falta, abra o pedido em “Todos” ou “Arquivados”, confirme a mesma chave no emissor e anexe o DANFE. O envio do PDF pode ser repetido após falha de rede sem emitir outra nota.
 
 ## Cancelamentos e pedidos antigos
 
