@@ -2,7 +2,7 @@
   "productId": "capa-mordente-morsa",
   "status": "draft",
   "name": "Capa de mordente para morsa",
-  "description": "Protege a peça presa na morsa. O par usa duas unidades.",
+  "description": "Encaixa sobre a chapa da morsa para proteger a peça presa. Para cobrir os dois mordentes, peça duas unidades.",
   "category": {
     "slug": "montagem-oficina",
     "formatSlug": "mordente"
@@ -50,6 +50,10 @@
       "morsas",
       "bancada",
       "acabamento"
+    ],
+    "measurementGuide": [
+      "Meça o comprimento e a espessura da chapa metálica. A aba traseira precisa de 9 mm livres abaixo do topo.",
+      "A nervura traseira aperta a chapa. Comece com 0,5 mm de avanço. Quanto maior o avanço, mais apertado fica o encaixe."
     ]
   },
   "visuals": [
@@ -69,13 +73,11 @@
       "alt": "Duas capas grafite revestem os mordentes de uma morsa que segura um bloco de madeira acabada"
     }
   ],
-  "notes": [
-    "O preço é de uma capa; o par da morsa usa duas. A aba traseira precisa de 9 mm livres atrás do mordente."
-  ],
+  "notes": [],
   "parameters": [
     {
       "key": "comprimento",
-      "label": "Comprimento do mordente",
+      "label": "Comprimento da chapa do mordente",
       "type": "dimension",
       "unit": "mm",
       "min": 50,
@@ -86,7 +88,7 @@
     },
     {
       "key": "espessuraMordente",
-      "label": "Espessura da chapa do mordente",
+      "label": "Espessura da chapa metálica",
       "type": "dimension",
       "unit": "mm",
       "min": 6,
@@ -96,7 +98,7 @@
     },
     {
       "key": "alturaProtecao",
-      "label": "Altura da face de proteção",
+      "label": "Altura protegida na frente da chapa",
       "type": "dimension",
       "unit": "mm",
       "min": 12,
@@ -107,7 +109,7 @@
     },
     {
       "key": "interferencia",
-      "label": "Avanço da nervura traseira",
+      "label": "Avanço da nervura de encaixe",
       "type": "dimension",
       "unit": "mm",
       "min": 0.3,

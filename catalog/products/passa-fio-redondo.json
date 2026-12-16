@@ -50,6 +50,9 @@
       "tampos",
       "painéis",
       "marcenaria"
+    ],
+    "measurementGuide": [
+      "Meça o recorte na chapa. A parede do colar é fixa em 1,6 mm. Confira a passagem livre no desenho."
     ]
   },
   "visuals": [
@@ -95,6 +98,7 @@
     },
     {
       "key": "parede",
+      "fixed": true,
       "label": "Parede do colar",
       "type": "dimension",
       "unit": "mm",

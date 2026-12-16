@@ -120,11 +120,11 @@
       "slug": "capa-externa",
       "name": "Capa externa para tubo e perfil",
       "publicName": "Capa externa para tubo e perfil",
-      "seoTitle": "Capa externa para tubo, metalon e cantoneira",
+      "seoTitle": "Capa externa para tubo e metalon",
       "heading": "Capa externa para tubo e perfil, sob medida",
-      "lead": "Escolha o perfil (redondo, retangular, oblongo, triangular, cantoneira ou perna inclinada), informe a medida externa e a profundidade do encaixe e veja preço e prazo na hora.",
+      "lead": "Escolha o perfil redondo, retangular, oblongo ou inclinado e informe as medidas externas do tubo e a profundidade de encaixe.",
       "eyebrow": "Encaixe por fora do perfil",
-      "description": "Capa externa de TPU que veste a ponta do tubo, do metalon, da barra chata ou da cantoneira. Medida externa sob medida, sem pedido mínimo.",
+      "description": "Capa de TPU que veste a ponta do tubo, do metalon ou da barra chata.",
       "baseType": "perfil externo",
       "primaryFixation": "encaixe externo por pressão",
       "cardVisualProductId": "capa-externa-retangular",
@@ -186,43 +186,20 @@
       ]
     },
     {
-      "slug": "reposicao-pe-movel",
-      "name": "Reposição para pé de móvel",
-      "publicName": "Reposição para pé de móvel",
-      "seoTitle": "Capa, sola e base de feltro para pé de móvel",
-      "heading": "Reposição para pé de cadeira e nivelador",
-      "lead": "Capa sobre a sapata existente, sola para nivelador e base para disco de feltro. Informe a medida da peça que já está no móvel.",
-      "eyebrow": "Recupera o apoio existente",
-      "description": "Capa sobre sapata, sola de nivelador e base aparafusada para feltro, em TPU sob medida. Recupera o apoio sem trocar o pé.",
-      "baseType": "pé existente",
-      "primaryFixation": "aro ou parafuso",
-      "cardVisualProductId": "capa-sobre-glide",
-      "image": {
-        "src": "/products/final/capa-sobre-glide-product.png",
-        "alt": "Reposição para pé de móvel Baseforma"
-      },
-      "applications": [
-        "cadeiras",
-        "niveladores",
-        "proteção de piso",
-        "reposição"
-      ]
-    },
-    {
       "slug": "montagem-oficina",
       "name": "Peças para montagem e oficina",
       "publicName": "Peças de montagem e oficina",
-      "seoTitle": "Bucha, pé com porca e capa de morsa sob medida",
-      "heading": "Bucha, pé de equipamento e capa de morsa",
-      "lead": "Peças de montagem sob medida: bucha com flange, pé com porca alojada e capa para mordente de morsa.",
+      "seoTitle": "Capa para mordente de morsa sob medida",
+      "heading": "Capa para mordente de morsa",
+      "lead": "Informe as medidas do mordente para proteger a peça durante o aperto.",
       "eyebrow": "Montagem e bancada",
-      "description": "Bucha com flange, pé de equipamento com porca alojada e capa de mordente para morsa, em TPU sob medida.",
+      "description": "Capa de TPU para revestir o mordente da morsa.",
       "baseType": "montagem",
-      "primaryFixation": "parafuso, porca ou encaixe",
-      "cardVisualProductId": "pe-equipamento-porca",
+      "primaryFixation": "encaixe",
+      "cardVisualProductId": "capa-mordente-morsa",
       "image": {
-        "src": "/products/final/pe-equipamento-porca-product.png",
-        "alt": "Peças de montagem e oficina Baseforma"
+        "src": "/products/final/capa-mordente-morsa-product.png",
+        "alt": "Capa para mordente de morsa"
       },
       "applications": [
         "oficina",
@@ -235,11 +212,11 @@
       "slug": "casa-organizacao",
       "name": "Casa e organização",
       "publicName": "Casa e organização",
-      "seoTitle": "Cunha de porta, organizador de cabos e apoio de vaso",
-      "heading": "Peças para casa, mesa e varanda",
-      "lead": "Cunha batente de porta, protetor de quina, organizador de cabos e apoio drenante para vaso, todos sob medida.",
+      "seoTitle": "Cunha de porta, protetor de quina e organizador de cabos",
+      "heading": "Peças para casa e escritório",
+      "lead": "Escolha a cunha de tamanho padrão ou configure o protetor de quina e o organizador de cabos.",
       "eyebrow": "Uso diário sob medida",
-      "description": "Cunha batente de porta, protetor de quina de tampo, organizador de cabos de mesa e apoio drenante para vaso, em TPU sob medida.",
+      "description": "Cunha de porta, protetor de quina e organizador de cabos em TPU.",
       "baseType": "casa",
       "primaryFixation": "apoio, encaixe ou fita",
       "cardVisualProductId": "organizador-cabo-mesa",
@@ -249,9 +226,7 @@
       },
       "applications": [
         "casa",
-        "escritório",
-        "varanda",
-        "jardim"
+        "escritório"
       ]
     }
   ]

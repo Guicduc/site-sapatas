@@ -36,11 +36,6 @@ const parameterKeys = [
   "largura",
   "profundidadePerfil",
   "trechoReto",
-  "lado",
-  "abaX",
-  "abaY",
-  "espessuraPerfil",
-  "alivioRaiz",
   "angulo",
   "anguloRetencao",
   "espessuraChapa",
@@ -49,16 +44,6 @@ const parameterKeys = [
   "larguraFuro",
   "comprimentoFuro",
   "alturaCabeca",
-  "alturaGlide",
-  "retencao",
-  "alturaAro",
-  "diametroFeltro",
-  "rebaixo",
-  "diametroInterno",
-  "alturaCorpo",
-  "abaEspessura",
-  "rosca",
-  "altura",
   "espessuraMordente",
   "alturaProtecao",
   "interferencia",
@@ -68,9 +53,7 @@ const parameterKeys = [
   "aba",
   "raioTampo",
   "diametroCabo",
-  "quantidadeCanais",
-  "larguraCanal",
-  "profundidadeCanal"
+  "quantidadeCanais"
 ];
 
 async function main() {

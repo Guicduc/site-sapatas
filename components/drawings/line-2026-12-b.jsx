@@ -58,6 +58,10 @@ function mm(value) {
   return `${Number(Number(value).toFixed(2))} mm`;
 }
 
+function decimal(value) {
+  return Number(value.toFixed(2)).toLocaleString("pt-BR");
+}
+
 function fmt(value) {
   return Number(Number(value).toFixed(2));
 }
@@ -81,11 +85,6 @@ function symmetricOutline(cx, half, middle = []) {
 // Chapa cortada: borda limpa no furo (xInner) e linha de ruptura na outra ponta.
 function slabPath(xInner, xOuter, top, bottom) {
   return `M ${fmt(xInner)} ${fmt(top)} H ${fmt(xOuter)} ${tubeBreakPath(fmt(xOuter), fmt(top), fmt(bottom))} H ${fmt(xInner)} Z`;
-}
-
-// Chapa inteira com ruptura nas duas pontas.
-function plateBreakPath(x1, x2, top, bottom) {
-  return `M ${fmt(x1)} ${fmt(top)} H ${fmt(x2)} ${tubeBreakPath(fmt(x2), fmt(top), fmt(bottom))} H ${fmt(x1)} ${tubeBreakPath(fmt(x1), fmt(bottom), fmt(top))} Z`;
 }
 
 // Ruptura horizontal (S) entre x1 e x2 na altura y, partindo de (x1, y).
@@ -157,11 +156,10 @@ function grommetSection({ cx, holeHalf, wall, aba, panel, garra }) {
   return { path: mirroredSections(cx, half), flangeTop, panelTop, panelBottom, lipBottom, rin, rf, F };
 }
 
-// A cota da aba fica na vista superior; no corte ficam furo, painel e parede do colar.
-function GrommetSectionView({ cx, section, hole, holeKey, thickness, wallValue, activeKey, onSelect }) {
-  const { path, flangeTop, panelTop, panelBottom, lipBottom, rin, rf, F } = section;
+// A cota da aba fica na vista superior; no corte ficam o furo e a espessura do painel.
+function GrommetSectionView({ cx, section, hole, holeKey, thickness, activeKey, onSelect }) {
+  const { path, flangeTop, panelTop, panelBottom, lipBottom, rf, F } = section;
   const reach = rf + 80;
-  const panelMid = (panelTop + panelBottom) / 2;
 
   return (
     <>
@@ -173,8 +171,6 @@ function GrommetSectionView({ cx, section, hole, holeKey, thickness, wallValue, 
 
       <Projection x1={cx - F} y1={panelBottom} x2={cx - F} y2={STACK_DIM_Y + 5} />
       <Projection x1={cx + F} y1={panelBottom} x2={cx + F} y2={STACK_DIM_Y + 5} />
-      {/* Parede do colar na altura do painel; o texto vai para a passagem livre (area vazia). */}
-      <Dimension x1={cx + F} y1={panelMid} x2={cx + rin} y2={panelMid} label={mm(wallValue)} paramKey="parede" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={cx - reach - 16} y1={panelTop} x2={cx - reach - 16} y2={panelBottom} label={mm(thickness)} paramKey="espessuraChapa" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={cx - F} y1={STACK_DIM_Y} x2={cx + F} y2={STACK_DIM_Y} label={mm(hole)} paramKey={holeKey} activeKey={activeKey} onSelect={onSelect} />
     </>
@@ -217,7 +213,7 @@ function GrommetRound({ format, values, activeKey, onSelect }) {
       <DrawingNote
         x={fmt(cx + rf * 0.62 + 18)}
         y={fmt(noteY)}
-        text="passagem livre"
+        text={`Passagem livre Ø ${decimal(hole.value - 2 * wall.value)} mm`}
         leader={`M ${fmt(cx + rf * 0.62 + 14)} ${fmt(noteY - 4)} L ${fmt(cx + rin * 0.5)} ${fmt(cy + rin * 0.5)}`}
       />
       <RadialDimension cx={cx} cy={cy} from={F} to={rf} label={mm(aba.label)} paramKey="abaLargura" activeKey={activeKey} onSelect={onSelect} />
@@ -228,7 +224,6 @@ function GrommetRound({ format, values, activeKey, onSelect }) {
         hole={hole.label}
         holeKey="diametroFuro"
         thickness={thickness.label}
-        wallValue={wall.label}
         activeKey={activeKey}
         onSelect={onSelect}
       />
@@ -267,7 +262,12 @@ function GrommetOblong({ format, values, activeKey, onSelect }) {
       <path className="part" d={capsulePath(cx, cy, outerLength, outerWidth)} />
       <path className="technical-hidden" d={capsulePath(cx, cy, holeLength, holeWidth)} />
       <path className="void" d={capsulePath(cx, cy, passageLength, passageWidth)} />
-      <DrawingNote x={cx} y={fmt(cy + 5)} text="passagem livre" anchor="middle" />
+      <DrawingNote
+        x={cx}
+        y={fmt(cy + outerWidth / 2 + 22)}
+        text={`Passagem livre ${decimal(length.value - 2 * wall.value)} × ${decimal(width.value - 2 * wall.value)} mm`}
+        anchor="middle"
+      />
 
       <Projection x1={cx - holeLength / 2} y1={cy} x2={cx - holeLength / 2} y2={lengthDimY - 5} />
       <Projection x1={cx + holeLength / 2} y1={cy} x2={cx + holeLength / 2} y2={lengthDimY - 5} />
@@ -283,7 +283,6 @@ function GrommetOblong({ format, values, activeKey, onSelect }) {
         hole={width.label}
         holeKey="larguraFuro"
         thickness={thickness.label}
-        wallValue={wall.label}
         activeKey={activeKey}
         onSelect={onSelect}
       />
@@ -447,200 +446,6 @@ function PanelPlug({ format, values, activeKey, onSelect }) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Bucha com flange (aba 0 = espacador liso): corte na chapa e vista superior.
-
-function FlangeBushing({ format, values, activeKey, onSelect }) {
-  const inner = measure(format, values, "diametroInterno", 8, 2, 40);
-  const wall = measure(format, values, "parede", 2, 1, 8);
-  const body = measure(format, values, "alturaCorpo", 10, 1, 60);
-  const aba = measure(format, values, "abaLargura", 3, 0, 10);
-  const abaThickness = measure(format, values, "abaEspessura", 1.5, 1, 6);
-  const hasFlange = aba.value >= 0.05;
-  const ri = span(inner, 36, 100, 16) / 2;
-  const wallPx = span(wall, 12, 30, 4);
-  const abaPx = hasFlange ? span(aba, 10, 30, 5) : 0;
-  const flange = hasFlange ? span(abaThickness, 10, 24, 3) : 0;
-  const bodyPx = span(body, 40, 190, 22);
-  const ro = ri + wallPx;
-  const rf = ro + abaPx;
-  const cx = 280;
-  const midY = 230;
-  const top = midY - (flange + bodyPx) / 2;
-  const bodyTop = top + flange;
-  const bottom = bodyTop + bodyPx;
-  const plate = 16;
-  const half = hasFlange
-    ? [[ri, top], [rf, top], [rf, bodyTop], [ro, bodyTop], [ro, bottom], [ri, bottom]]
-    : [[ri, top], [ro, top], [ro, bottom], [ri, bottom]];
-  const sectionPath = mirroredSections(cx, half);
-  const reach = (hasFlange ? rf : ro) + 36;
-  const dimY = (hasFlange ? bottom : bottom + plate) + 30;
-  const tx = 590;
-  const ty = midY;
-  const topRadius = hasFlange ? rf : ro;
-  const abaDimY = ty - topRadius - 18;
-  const titleY = Math.max(dimY + 40, ty + topRadius + 40);
-
-  return (
-    <>
-      <ViewTitle x={cx} y={titleY} lines={["Corte A-A"]} />
-      <ViewTitle x={tx} y={titleY} lines={["Vista superior"]} />
-
-      <line className="technical-centerline" x1={cx} x2={cx} y1={fmt(top - (hasFlange ? 24 : plate + 18))} y2={fmt(bottom + (hasFlange ? 14 : plate + 12))} />
-      {hasFlange ? (
-        <>
-          <path className="void" d={`${slabPath(cx - ro, cx - reach, bodyTop, bottom)} ${slabPath(cx + ro, cx + reach, bodyTop, bottom)}`} />
-          {bodyPx >= 20 && reach - ro >= 58 && <DrawingNote x={fmt(cx - reach + 6)} y={fmt((bodyTop + bottom) / 2 + 4)} text="chapa" muted />}
-        </>
-      ) : (
-        <>
-          <path className="void" d={`${slabPath(cx - ri, cx - reach, top - plate, top)} ${slabPath(cx + ri, cx + reach, top - plate, top)}`} />
-          <path className="void" d={`${slabPath(cx - ri, cx - reach, bottom, bottom + plate)} ${slabPath(cx + ri, cx + reach, bottom, bottom + plate)}`} />
-        </>
-      )}
-      <path className="technical-section base-section" d={sectionPath} />
-      <path className="section-hatch-fill" d={sectionPath} />
-
-      <Projection x1={cx - ro} y1={bottom} x2={cx - ro} y2={dimY + 5} />
-      <Projection x1={cx - ri} y1={bottom} x2={cx - ri} y2={dimY + 5} />
-      <Projection x1={cx + ri} y1={bottom} x2={cx + ri} y2={dimY + 5} />
-      <Dimension x1={cx - ri} y1={dimY} x2={cx - ro} y2={dimY} label={mm(wall.label)} paramKey="parede" activeKey={activeKey} onSelect={onSelect} />
-      <Dimension x1={cx - ri} y1={dimY} x2={cx + ri} y2={dimY} label={mm(inner.label)} paramKey="diametroInterno" activeKey={activeKey} onSelect={onSelect} />
-      <Dimension x1={cx - reach - 16} y1={bodyTop} x2={cx - reach - 16} y2={bottom} label={mm(body.label)} paramKey="alturaCorpo" activeKey={activeKey} onSelect={onSelect} />
-      {hasFlange ? (
-        <Dimension x1={cx + rf + 16} y1={top} x2={cx + rf + 16} y2={bodyTop} label={mm(abaThickness.label)} paramKey="abaEspessura" activeKey={activeKey} onSelect={onSelect} />
-      ) : (
-        // Sem aba a espessura nao se aplica; a cota fica como marcador clicavel ao lado da peca.
-        <Dimension x1={cx + reach + 14} y1={top - plate / 2} x2={cx + reach + 14} y2={top - plate / 2} label={mm(abaThickness.label)} paramKey="abaEspessura" activeKey={activeKey} onSelect={onSelect} />
-      )}
-
-      <CenterCross cx={tx} cy={ty} radius={topRadius} />
-      {hasFlange ? (
-        <>
-          <circle className="part" cx={tx} cy={ty} r={fmt(rf)} />
-          <circle className="technical-hidden" cx={tx} cy={ty} r={fmt(ro)} />
-        </>
-      ) : (
-        <circle className="part" cx={tx} cy={ty} r={fmt(ro)} />
-      )}
-      <circle className="void" cx={tx} cy={ty} r={fmt(ri)} />
-      {hasFlange ? (
-        <>
-          <Projection x1={tx + rf} y1={ty} x2={tx + rf} y2={abaDimY - 5} />
-          <Projection x1={tx + ro} y1={ty} x2={tx + ro} y2={abaDimY - 5} />
-          <Dimension x1={tx + rf} y1={abaDimY} x2={tx + ro} y2={abaDimY} label={mm(aba.label)} paramKey="abaLargura" activeKey={activeKey} onSelect={onSelect} />
-        </>
-      ) : (
-        <>
-          <Dimension x1={tx + ro} y1={abaDimY} x2={tx + ro} y2={abaDimY} label={mm(aba.label)} paramKey="abaLargura" activeKey={activeKey} onSelect={onSelect} />
-          <DrawingNote x={tx} y={fmt(ty + ro + 22)} text="sem aba: espaçador" anchor="middle" />
-        </>
-      )}
-    </>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------
-// Pe de equipamento com porca alojada: corte (equipamento em cima, piso embaixo) e vista inferior.
-
-const NUTS = Object.freeze({
-  4: { flats: 7, height: 3.2, clearance: 4.5 },
-  6: { flats: 10, height: 5.2, clearance: 6.6 },
-  8: { flats: 13, height: 6.8, clearance: 9 }
-});
-
-function NutFoot({ format, values, activeKey, onSelect }) {
-  const thread = measure(format, values, "rosca", 6, 4, 8);
-  const diameter = measure(format, values, "diametro", 30, 22, 60);
-  const height = measure(format, values, "altura", 18, 14, 40);
-  // Mesmo desempate do script CAD (pe-equipamento-porca.py): no empate fica a rosca menor (5 -> M4).
-  const size = [4, 6, 8].reduce((best, item) => (Math.abs(item - thread.value) < Math.abs(best - thread.value) ? item : best), 4);
-  const nut = NUTS[size];
-  const threadLabel = `M${size}`;
-  const diameterPx = span(diameter, 130, 210, 30);
-  const heightPx = span(height, 80, 150, 20);
-  const sx = diameterPx / diameter.value;
-  const sy = heightPx / height.value;
-  const R = diameter.value / 2;
-  const pocketFlats = nut.flats + 0.1;
-  const corner = pocketFlats / Math.sqrt(3);
-  const topRadius = Math.max(R - height.value * Math.tan((6 * Math.PI) / 180), corner + 2);
-  const ceiling = clamp(0.25 * height.value, 3, 8);
-  const cx = 285;
-  const floorY = 330;
-  const topY = floorY - heightPx;
-  const pocketTop = topY + ceiling * sy;
-  const pocketHalf = (pocketFlats / 2) * sx;
-  const holeHalf = (nut.clearance / 2) * sx;
-  const nutBottom = pocketTop + nut.height * sy;
-  const boltHalf = (size / 2) * sx;
-  const plateTop = topY - 14;
-  const plateReach = diameterPx / 2 + 24;
-  const half = [
-    [holeHalf, topY],
-    [topRadius * sx, topY],
-    [R * sx, floorY],
-    [pocketHalf, floorY],
-    [pocketHalf, pocketTop],
-    [holeHalf, pocketTop]
-  ];
-  const sectionPath = mirroredSections(cx, half);
-  const boltTop = plateTop - 18;
-  const boltPath = `M ${fmt(cx - boltHalf)} ${fmt(nutBottom + 4)} V ${fmt(boltTop)} ${horizontalBreak(cx - boltHalf, cx + boltHalf, boltTop)} V ${fmt(nutBottom + 4)} Z`;
-  const threadDimY = (nutBottom + floorY) / 2;
-  const diameterDimY = floorY + 34;
-  const heightDimX = cx - diameterPx / 2 - 20;
-  const bx = 585;
-  const by = 250;
-  const cornerPx = corner * sx;
-  const hexPoints = Array.from({ length: 6 }, (_, index) => {
-    const angle = ((30 + index * 60) * Math.PI) / 180;
-    return [bx + cornerPx * Math.cos(angle), by + cornerPx * Math.sin(angle)];
-  });
-  // Cota da rosca sob o sextavado; se o sextavado quase encosta na borda, a cota sai para fora do disco.
-  const threadInside = cornerPx + 34 <= diameterPx / 2;
-  const bottomThreadDimY = threadInside ? by + cornerPx + 16 : by + diameterPx / 2 + 34;
-  const titleY = Math.max(floorY + 74, by + diameterPx / 2 + (threadInside ? 36 : 74));
-  const draftX = cx + ((topRadius + R) / 2) * sx + 8;
-
-  return (
-    <>
-      <ViewTitle x={cx} y={titleY} lines={["Corte A-A"]} />
-      <ViewTitle x={bx} y={titleY} lines={["Vista inferior"]} />
-
-      <path className="void" d={`${slabPath(cx - holeHalf, cx - plateReach, plateTop, topY)} ${slabPath(cx + holeHalf, cx + plateReach, plateTop, topY)}`} />
-      <DrawingNote x={fmt(cx - plateReach - 10)} y={fmt(plateTop + 11)} text="equipamento" anchor="end" muted />
-      <path className="void" d={boltPath} />
-      <line className="technical-centerline" x1={cx} x2={cx} y1={fmt(boltTop - 12)} y2={fmt(floorY + 16)} />
-      <path className="technical-section base-section" d={sectionPath} />
-      <path className="section-hatch-fill" d={sectionPath} />
-      <rect className="void" x={fmt(cx - (nut.flats / 2) * sx)} y={fmt(pocketTop)} width={fmt(nut.flats * sx)} height={fmt(nut.height * sy)} />
-      <line className="technical-hidden" x1={fmt(cx - boltHalf)} x2={fmt(cx - boltHalf)} y1={fmt(pocketTop)} y2={fmt(nutBottom)} />
-      <line className="technical-hidden" x1={fmt(cx + boltHalf)} x2={fmt(cx + boltHalf)} y1={fmt(pocketTop)} y2={fmt(nutBottom)} />
-      <line className="technical-datum" x1={fmt(cx - diameterPx / 2 - 34)} x2={fmt(cx + diameterPx / 2 + 34)} y1={floorY} y2={floorY} />
-      <DrawingNote x={fmt(cx + diameterPx / 2 + 34)} y={floorY + 16} text="piso" anchor="end" muted />
-      <DrawingNote x={fmt(draftX)} y={fmt((topY + floorY) / 2 + 4)} text="6°" muted />
-
-      <Projection x1={cx - topRadius * sx} y1={topY} x2={heightDimX - 6} y2={topY} />
-      <Dimension x1={heightDimX} y1={topY} x2={heightDimX} y2={floorY} label={mm(height.label)} paramKey="altura" activeKey={activeKey} onSelect={onSelect} />
-      <Projection x1={cx - diameterPx / 2} y1={floorY} x2={cx - diameterPx / 2} y2={diameterDimY + 5} />
-      <Projection x1={cx + diameterPx / 2} y1={floorY} x2={cx + diameterPx / 2} y2={diameterDimY + 5} />
-      <Dimension x1={cx - diameterPx / 2} y1={diameterDimY} x2={cx + diameterPx / 2} y2={diameterDimY} label={mm(diameter.label)} paramKey="diametro" activeKey={activeKey} onSelect={onSelect} />
-      <Dimension x1={cx - pocketHalf} y1={threadDimY} x2={cx + pocketHalf} y2={threadDimY} label={threadLabel} paramKey="rosca" activeKey={activeKey} onSelect={onSelect} />
-
-      <CenterCross cx={bx} cy={by} radius={diameterPx / 2} />
-      <circle className="part" cx={bx} cy={by} r={fmt(diameterPx / 2)} />
-      <path className="void" d={polygon(hexPoints)} />
-      <circle className="void" cx={bx} cy={by} r={fmt(boltHalf)} />
-      <circle className="technical-hidden" cx={bx} cy={by} r={fmt(boltHalf * 0.8)} />
-      <Projection x1={bx - pocketHalf} y1={by + cornerPx / 2} x2={bx - pocketHalf} y2={bottomThreadDimY + 5} />
-      <Projection x1={bx + pocketHalf} y1={by + cornerPx / 2} x2={bx + pocketHalf} y2={bottomThreadDimY + 5} />
-      <Dimension x1={bx - pocketHalf} y1={bottomThreadDimY} x2={bx + pocketHalf} y2={bottomThreadDimY} label={threadLabel} paramKey="rosca" activeKey={activeKey} onSelect={onSelect} />
-    </>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------
 // Capa de mordente: corte sobre a chapa do mordente e vista frontal (face lisa de trabalho).
 
 function ViseJaw({ format, values, activeKey, onSelect }) {
@@ -679,7 +484,7 @@ function ViseJaw({ format, values, activeKey, onSelect }) {
   const jawBottom = faceBottom + 36;
   const jawPath = `M ${fmt(sx0 + frontWall)} ${fmt(jawBottom)} V ${fmt(y0 + strap)} H ${fmt(sx0 + fe)} V ${fmt(jawBottom)} ${horizontalBreak(sx0 + fe, sx0 + frontWall, jawBottom)} Z`;
   const beadY = backBottom - 1.3 * sy;
-  const jawDimY = (backBottom + faceBottom) / 2;
+  const jawDimY = jawBottom + 22;
   const protectionDimX = sx0 - 18;
   const notesY = y0 - 40;
   const bracketX = sx0 + outer + 9;
@@ -691,7 +496,7 @@ function ViseJaw({ format, values, activeKey, onSelect }) {
   const frontRight = fx + lengthPx / 2;
   const lengthDimY = y0 - 24;
   const frontJawPath = `M ${fmt(frontLeft)} ${fmt(jawBottom)} V ${fmt(faceBottom)} H ${fmt(frontRight)} V ${fmt(jawBottom)} ${horizontalBreak(frontRight, frontLeft, jawBottom)} Z`;
-  const titleY = jawBottom + 40;
+  const titleY = jawDimY + 32;
 
   return (
     <>
@@ -720,6 +525,8 @@ function ViseJaw({ format, values, activeKey, onSelect }) {
       <Projection x1={sx0 + frontWall} y1={y0 + strap} x2={protectionDimX - 6} y2={y0 + strap} />
       <Projection x1={sx0} y1={faceBottom} x2={protectionDimX - 6} y2={faceBottom} />
       <Dimension x1={protectionDimX} y1={y0 + strap} x2={protectionDimX} y2={faceBottom} label={mm(protection.label)} paramKey="alturaProtecao" activeKey={activeKey} onSelect={onSelect} />
+      <Projection x1={sx0 + frontWall} y1={jawBottom} x2={sx0 + frontWall} y2={jawDimY + 5} />
+      <Projection x1={sx0 + fe} y1={jawBottom} x2={sx0 + fe} y2={jawDimY + 5} />
       <Dimension x1={sx0 + frontWall} y1={jawDimY} x2={sx0 + fe} y2={jawDimY} label={mm(jaw.label)} paramKey="espessuraMordente" activeKey={activeKey} onSelect={onSelect} />
       <Dimension x1={sx0 + fe - interferencePx} y1={beadY} x2={sx0 + fe} y2={beadY} label={mm(interference.label)} paramKey="interferencia" activeKey={activeKey} onSelect={onSelect} />
 
@@ -841,7 +648,8 @@ function CornerGuard({ format, values, activeKey, onSelect }) {
   const abaPx = span(aba, 100, 170, 30);
   const rPx = span(radius, 0, 50, 14);
   const pPx = span(wall, 9, 20, 3);
-  const inPx = 20;
+  // A aba superior avança 6 mm. A curva interna só existe quando o raio do tampo supera essa medida.
+  const inPx = span({ ...radius, value: 6 }, 0, 50, 14);
   const x0 = 175;
   const y0 = 130;
   const reach = rPx + abaPx;
@@ -878,7 +686,7 @@ function CornerGuard({ format, values, activeKey, onSelect }) {
 
   const sx = 535;
   const lip = 10;
-  const flangeIn = 30;
+  const flangeIn = inPx;
   const tPx = span(thickness, 50, 170, 22);
   const sectionHeight = pPx + tPx + lip + 10;
   const s0 = 245 - sectionHeight / 2;
@@ -988,6 +796,7 @@ function CableOrganizer({ format, values, activeKey, onSelect }) {
   return (
     <>
       <ViewTitle x={viewLabelX} y={ty - 8} lines={["Vista", "superior"]} />
+      <DrawingNote x={cx} y={42} anchor="middle" text={`Largura total ${decimal(widthMm)} mm · Altura total ${decimal(heightMm)} mm`} />
       {centers.map((center) => (
         <rect
           key={`cable-top-${center}`}
@@ -1026,99 +835,16 @@ function CableOrganizer({ format, values, activeKey, onSelect }) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Apoio drenante de vaso: vista superior com os canais em cruz e vista frontal sob o vaso.
-
-function PotRiser({ format, values, activeKey, onSelect }) {
-  const diameter = measure(format, values, "diametro", 42, 28, 60);
-  const height = measure(format, values, "altura", 12, 8, 20);
-  const channel = measure(format, values, "larguraCanal", 6, 3, 10);
-  const depth = measure(format, values, "profundidadeCanal", 3, 2, 5);
-  const diameterPx = span(diameter, 140, 210, 30);
-  const R = diameterPx / 2;
-  const heightPx = span(height, 48, 104, 10);
-  const channelPx = Math.min(span(channel, 14, 44, 8), diameterPx * 0.36);
-  const depthPx = Math.min(span(depth, 10, 30, 3), heightPx - 16);
-  const hw = channelPx / 2;
-  const cx = STACK_CX;
-  const ty = 165;
-  const reachEdge = Math.sqrt(R * R - hw * hw);
-  const pad = (sxSign, sySign) => {
-    const sweep = sxSign * sySign > 0 ? 1 : 0;
-    return `M ${fmt(cx + sxSign * hw)} ${fmt(ty + sySign * hw)} L ${fmt(cx + sxSign * reachEdge)} ${fmt(ty + sySign * hw)} A ${fmt(R)} ${fmt(R)} 0 0 ${sweep} ${fmt(cx + sxSign * hw)} ${fmt(ty + sySign * reachEdge)} Z`;
-  };
-  const padsPath = [pad(1, 1), pad(-1, 1), pad(-1, -1), pad(1, -1)].join(" ");
-  const diameterTopDimY = ty - R - 24;
-  const channelDimY = ty + R + 20;
-
-  const topY = FLOOR_Y - heightPx;
-  const chamfer = 5;
-  const left = cx - R;
-  const right = cx + R;
-  const frontPath = polygon([
-    [left, topY],
-    [cx - hw, topY],
-    [cx - hw, topY + depthPx],
-    [cx + hw, topY + depthPx],
-    [cx + hw, topY],
-    [right, topY],
-    [right, FLOOR_Y - chamfer],
-    [right - chamfer, FLOOR_Y],
-    [left + chamfer, FLOOR_Y],
-    [left, FLOOR_Y - chamfer]
-  ]);
-  const potBottom = topY;
-  const potTop = topY - 20;
-  const potReach = R + 40;
-  const depthDimX = right + 20;
-
-  return (
-    <>
-      <ViewTitle x={viewLabelX} y={ty - 8} lines={["Vista", "superior"]} />
-      <CenterCross cx={cx} cy={ty} radius={R} />
-      <circle className="part muted" cx={cx} cy={ty} r={fmt(R)} />
-      <path className="part" d={padsPath} />
-      <Projection x1={cx - R} y1={ty} x2={cx - R} y2={diameterTopDimY - 5} />
-      <Projection x1={cx + R} y1={ty} x2={cx + R} y2={diameterTopDimY - 5} />
-      <Dimension x1={cx - R} y1={diameterTopDimY} x2={cx + R} y2={diameterTopDimY} label={mm(diameter.label)} paramKey="diametro" activeKey={activeKey} onSelect={onSelect} />
-      <Projection x1={cx - hw} y1={ty + reachEdge} x2={cx - hw} y2={channelDimY + 5} />
-      <Projection x1={cx + hw} y1={ty + reachEdge} x2={cx + hw} y2={channelDimY + 5} />
-      <Dimension x1={cx - hw} y1={channelDimY} x2={cx + hw} y2={channelDimY} label={mm(channel.label)} paramKey="larguraCanal" activeKey={activeKey} onSelect={onSelect} />
-
-      <ViewTitle x={viewLabelX} y={STACK_TITLE_Y} lines={["Vista", "frontal"]} />
-      <path className="void" d={plateBreakPath(cx - potReach, cx + potReach, potTop, potBottom)} />
-      <DrawingNote x={fmt(cx + potReach - 12)} y={fmt(potBottom - 5)} text="vaso" anchor="end" muted />
-      <line className="technical-datum" x1={fmt(left - 30)} x2={fmt(right + 30)} y1={FLOOR_Y} y2={FLOOR_Y} />
-      <DrawingNote x={fmt(right + 30)} y={FLOOR_Y + 16} text="piso" anchor="end" muted />
-      <path className="part" d={frontPath} />
-      <line className="technical-hidden" x1={fmt(left)} x2={fmt(cx - hw)} y1={fmt(topY + depthPx)} y2={fmt(topY + depthPx)} />
-      <line className="technical-hidden" x1={fmt(cx + hw)} x2={fmt(right)} y1={fmt(topY + depthPx)} y2={fmt(topY + depthPx)} />
-      <line className="technical-centerline" x1={cx} x2={cx} y1={fmt(potTop - 8)} y2={fmt(FLOOR_Y + 14)} />
-
-      <Projection x1={left} y1={topY} x2={left - 26} y2={topY} />
-      <Dimension x1={left - 20} y1={topY} x2={left - 20} y2={FLOOR_Y} label={mm(height.label)} paramKey="altura" activeKey={activeKey} onSelect={onSelect} />
-      <Projection x1={cx + hw} y1={topY + depthPx} x2={depthDimX + 6} y2={topY + depthPx} />
-      <Projection x1={right} y1={topY} x2={depthDimX + 6} y2={topY} />
-      <Dimension x1={depthDimX} y1={topY} x2={depthDimX} y2={topY + depthPx} label={mm(depth.label)} paramKey="profundidadeCanal" activeKey={activeKey} onSelect={onSelect} />
-      <Projection x1={left} y1={FLOOR_Y} x2={left} y2={STACK_DIM_Y + 5} />
-      <Projection x1={right} y1={FLOOR_Y} x2={right} y2={STACK_DIM_Y + 5} />
-      <Dimension x1={left} y1={STACK_DIM_Y} x2={right} y2={STACK_DIM_Y} label={mm(diameter.label)} paramKey="diametro" activeKey={activeKey} onSelect={onSelect} />
-    </>
-  );
-}
-
 export const lineRenderersB = Object.freeze({
   "grommet-round": GrommetRound,
   "grommet-oblong": GrommetOblong,
   "panel-bumper": PanelBumper,
   "panel-plug": PanelPlug,
-  "flange-bushing": FlangeBushing,
-  "nut-foot": NutFoot,
   "vise-jaw": ViseJaw,
   "door-wedge": DoorWedge,
   "corner-guard": CornerGuard,
-  "cable-organizer": CableOrganizer,
-  "pot-riser": PotRiser
+  "cable-organizer": CableOrganizer
 });
 
 // Vistas lado a lado: o desenho compacto do mobile mostra o desenho inteiro.
-export const lineSideBySideB = Object.freeze(["flange-bushing", "nut-foot", "vise-jaw", "corner-guard"]);
+export const lineSideBySideB = Object.freeze(["vise-jaw", "corner-guard"]);

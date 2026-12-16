@@ -36,3 +36,19 @@ test("rascunho visivel na previa nunca segue para pagamento", async () => {
   assert.equal(draft.status, ORDER_STATUS.NEEDS_TECHNICAL_REVIEW);
   assert.match(draft.items[0].validationIssues.join(" "), /rascunho/);
 });
+
+test("links antigos não alteram dimensões fixas da cunha e dos passa-fios", async () => {
+  const { parsePrefillValues } = await import("../lib/configurator-prefill.js");
+  const { getCategoryBySlug, getFormat, getInitialValues, validateConfiguration } = await import("../lib/configurator-data.js");
+  for (const [category, slug, key, attempted] of [
+    ["casa-organizacao", "cunha-porta", "comprimento", 150],
+    ["passa-fio", "redondo", "parede", 2],
+    ["passa-fio", "oblongo", "parede", 2]
+  ]) {
+    const format = getFormat(getCategoryBySlug(category), slug);
+    const defaults = getInitialValues(format);
+    assert.deepEqual(parsePrefillValues(format, { [key]: attempted }), {});
+    assert.deepEqual(validateConfiguration(format, defaults), []);
+    assert.ok(validateConfiguration(format, { ...defaults, [key]: attempted }).length);
+  }
+});

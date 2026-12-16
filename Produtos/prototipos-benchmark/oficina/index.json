@@ -31,7 +31,6 @@
         "unit": "mm"
       }
     ],
-    "notes": "Sola removível para nivelador de base circular. O aro tem 2 mm de parede e lábio com interferência radial de 0,5 mm. Medir a borda do nivelador e testar a retenção ao arrastar.",
-    "ghFile": "Sola_Nivelador.gh"
+    "notes": "Sola removível para nivelador de base circular. O aro tem 2 mm de parede e lábio com interferência radial de 0,5 mm. Medir a borda do nivelador e testar a retenção ao arrastar."
   }
 ]

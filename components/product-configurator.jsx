@@ -82,7 +82,7 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
     color: initialColor || null
   });
   const [values, setValues] = useState(() => withPrefill(format, prefillRef.current));
-  const [activeKey, setActiveKey] = useState(format.parameters[0]?.key || "");
+  const [activeKey, setActiveKey] = useState(format.parameters.find((parameter) => !parameter.fixed)?.key || "");
   const [color, setColor] = useState(() => prefillColor(category, format, prefillRef.current));
   const [finish, setFinish] = useState(category.finishes[0] || "não se aplica");
   const [quantity, setQuantity] = useState(initialQuantity || 1);
@@ -111,7 +111,7 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
   useEffect(() => {
     const nextFormat = getFormat(category, formatSlug) || category.formats[0];
     setValues(withPrefill(nextFormat, prefillRef.current));
-    setActiveKey(nextFormat.parameters[0]?.key || "");
+    setActiveKey(nextFormat.parameters.find((parameter) => !parameter.fixed)?.key || "");
     setColor(prefillColor(category, nextFormat, prefillRef.current));
     setFinish(category.finishes[0] || "não se aplica");
     setAdded(false);
@@ -139,7 +139,7 @@ export function ProductConfigurator({ category, initialFormatSlug, initialValues
   );
   const pricingAvailable = priceBreakdown.pricingAvailable !== false;
   const visibleParameters = format.parameters.filter((parameter) => {
-    return parameter.type !== "boolean" && (!parameter.dependsOn || values[parameter.dependsOn]);
+    return !parameter.fixed && parameter.type !== "boolean" && (!parameter.dependsOn || values[parameter.dependsOn]);
   });
   const fieldErrors = visibleParameters
     .filter((parameter) => inputErrors[parameter.key])
@@ -1149,24 +1149,16 @@ const LINE_2026_12_ICONS = {
   "cap-round": (<><circle cx="24" cy="24" r="16" /><circle cx="24" cy="24" r="11" /></>),
   "cap-rect": (<><rect x="8" y="12" width="32" height="24" rx="4" /><rect x="13" y="17" width="22" height="14" rx="2" /></>),
   "cap-oblong": (<><rect x="6" y="14" width="36" height="20" rx="10" /><rect x="11" y="19" width="26" height="10" rx="5" /></>),
-  "cap-triangle": (<><path d="M24 8 L42 38 H6 Z" /><path d="M24 17 L34 33 H14 Z" /></>),
-  "cap-angle": (<path d="M9 9 H39 V17 H17 V39 H9 Z M12 12 V36 H14 V14 H36 V12 Z" />),
   "cap-inclined": (<><path d="M14 38 L20 10 H34 L30 38 Z" /><path d="M6 40 H42" /></>),
   "sled-round-clip": (<><circle cx="24" cy="22" r="11" /><path d="M10 22 C10 34 16 38 24 38 C32 38 38 34 38 22 M8 41 H40" /></>),
   "grommet-round": (<><circle cx="24" cy="24" r="17" /><circle cx="24" cy="24" r="12" /><circle cx="24" cy="24" r="9" /></>),
   "grommet-oblong": (<><rect x="4" y="13" width="40" height="22" rx="11" /><rect x="10" y="18" width="28" height="12" rx="6" /></>),
   "panel-bumper": (<><rect x="12" y="10" width="24" height="8" rx="3" /><path d="M20 18 V26 L16 34 H32 L28 26 V18" /></>),
   "panel-plug": (<><rect x="10" y="12" width="28" height="6" rx="2" /><path d="M15 18 V34 H33 V18" /></>),
-  "glide-cap": (<><path d="M10 14 V38 H38 V14" /><path d="M10 14 H14 M34 14 H38 M16 22 H32 V30 H16 Z" /></>),
-  "leveler-sole": (<><path d="M6 28 V36 H42 V28" /><path d="M14 28 H34 M24 12 V28 M18 24 H30" /></>),
-  "felt-base": (<><rect x="8" y="16" width="32" height="14" rx="3" /><path d="M12 30 V34 H36 V30 M24 16 V24" /></>),
-  "flange-bushing": (<><path d="M8 32 H40 V38 H8 Z" /><path d="M16 32 V10 H32 V32 M21 10 V32 M27 10 V32" /></>),
-  "nut-foot": (<><path d="M12 12 H36 L40 38 H8 Z" /><path d="M19 30 L21 26 H27 L29 30 L27 34 H21 Z" /></>),
   "vise-jaw": (<path d="M10 10 H38 V16 H16 V38 H10 Z" />),
   "door-wedge": (<><path d="M5 38 L36 20 H43 V38 Z" /><circle cx="36" cy="30" r="3" /></>),
   "corner-guard": (<><path d="M10 10 H38 V16 H16 V38 H10 Z" /><path d="M16 16 H38 V38 H16 Z" /></>),
   "cable-organizer": (<><rect x="5" y="20" width="38" height="16" rx="3" /><circle cx="14" cy="22" r="4" /><circle cx="24" cy="22" r="4" /><circle cx="34" cy="22" r="4" /></>),
-  "pot-riser": (<><circle cx="24" cy="24" r="17" /><path d="M24 7 V41 M7 24 H41" /></>)
 };
 
 function ConfiguratorFields({
@@ -1232,6 +1224,8 @@ function ConfiguratorFields({
     }
   }
 
+  const fixedSize = format.parameters.every((parameter) => parameter.fixed);
+
   return (
     <div className="parameter-panel" ref={panelRef}>
       <div className="parameter-panel__heading">
@@ -1239,29 +1233,39 @@ function ConfiguratorFields({
           <h2 className="eyebrow configurator-section-title">Medidas</h2>
           <p className="parameter-panel__format">{format.name}</p>
         </div>
-        <div className="measurement-unit-control">
-          <span id={measurementUnitLabelId}>Unidade</span>
-          <div role="group" aria-labelledby={measurementUnitLabelId}>
-            <button
-              type="button"
-              className={measurementSystem === MEASUREMENT_SYSTEMS.METRIC ? "is-selected" : ""}
-              aria-pressed={measurementSystem === MEASUREMENT_SYSTEMS.METRIC}
-              onClick={() => onMeasurementSystemChange(MEASUREMENT_SYSTEMS.METRIC)}
-            >
-              mm
-            </button>
-            <button
-              type="button"
-              className={measurementSystem === MEASUREMENT_SYSTEMS.IMPERIAL ? "is-selected" : ""}
-              aria-pressed={measurementSystem === MEASUREMENT_SYSTEMS.IMPERIAL}
-              onClick={() => onMeasurementSystemChange(MEASUREMENT_SYSTEMS.IMPERIAL)}
-            >
-              pol
-            </button>
+        {!fixedSize && (
+          <div className="measurement-unit-control">
+            <span id={measurementUnitLabelId}>Unidade</span>
+            <div role="group" aria-labelledby={measurementUnitLabelId}>
+              <button
+                type="button"
+                className={measurementSystem === MEASUREMENT_SYSTEMS.METRIC ? "is-selected" : ""}
+                aria-pressed={measurementSystem === MEASUREMENT_SYSTEMS.METRIC}
+                onClick={() => onMeasurementSystemChange(MEASUREMENT_SYSTEMS.METRIC)}
+              >
+                mm
+              </button>
+              <button
+                type="button"
+                className={measurementSystem === MEASUREMENT_SYSTEMS.IMPERIAL ? "is-selected" : ""}
+                aria-pressed={measurementSystem === MEASUREMENT_SYSTEMS.IMPERIAL}
+                onClick={() => onMeasurementSystemChange(MEASUREMENT_SYSTEMS.IMPERIAL)}
+              >
+                pol
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
+      {fixedSize && <p>{format.description}</p>}
+      {format.measurementGuide?.length > 0 && (
+        <details className="note-list">
+          <summary>Como medir</summary>
+          {format.measurementGuide.map((note) => <p key={note}>{note}</p>)}
+        </details>
+      )}
       {format.parameters.map((parameter) => {
+        if (parameter.fixed) return null;
         if (parameter.dependsOn && !values[parameter.dependsOn]) {
           return null;
         }

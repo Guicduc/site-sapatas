@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Rhino 7 IronPython script.
+# Rhino IronPython script.
 # Opens Grasshopper definitions, generates product parameter variations, exports final
 # solids to 3MF/STL, and writes the canonical slicer pricing dataset.
 
@@ -64,11 +64,6 @@ PARAMETER_COLUMNS = [
     "largura",
     "profundidadePerfil",
     "trechoReto",
-    "lado",
-    "abaX",
-    "abaY",
-    "espessuraPerfil",
-    "alivioRaiz",
     "angulo",
     "anguloRetencao",
     "espessuraChapa",
@@ -77,16 +72,6 @@ PARAMETER_COLUMNS = [
     "larguraFuro",
     "comprimentoFuro",
     "alturaCabeca",
-    "alturaGlide",
-    "retencao",
-    "alturaAro",
-    "diametroFeltro",
-    "rebaixo",
-    "diametroInterno",
-    "alturaCorpo",
-    "abaEspessura",
-    "rosca",
-    "altura",
     "espessuraMordente",
     "alturaProtecao",
     "interferencia",
@@ -97,8 +82,6 @@ PARAMETER_COLUMNS = [
     "raioTampo",
     "diametroCabo",
     "quantidadeCanais",
-    "larguraCanal",
-    "profundidadeCanal",
 ]
 
 SLICE_COLUMNS = [
@@ -590,7 +573,7 @@ PRODUCT_CONFIGS = [
         "sample_strategy": "product_halton",
         "parameters": TRENO_QUADRADA_DIMENSIONS,
     },
-    # Linha 2026-12: 21 pecas da pesquisa de borracha (Produtos/prototipos-benchmark).
+    # Linha 2026-12: 13 pecas da pesquisa de borracha (Produtos/prototipos-benchmark).
     {
         "source_gh": "Produtos/Scripts-GH/Capa_Externa_Redonda.gh",
         "product_family": "capa-externa-redonda",
@@ -598,16 +581,17 @@ PRODUCT_CONFIGS = [
         "format_slug": "redonda",
         "variant_slug": "padrao",
         "has_neck": False,
-        "slider_order": ["diametro","profundidade"],
+        "slider_order": ["diametro","profundidade","alturaBase"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 80,
-            "required_samples": [{}],
+            "target_per_group": 120,
+            "required_samples": [{}, {"alturaBase": 2}, {"alturaBase": 10}],
         },
         "sample_strategy": "product_halton",
         "parameters": {
             "diametro": parameter(12, 50, 25, 1),
             "profundidade": parameter(8, 32, 18, 1),
+            "alturaBase": parameter(2, 10, 3, 1),
         },
     },
     {
@@ -617,17 +601,18 @@ PRODUCT_CONFIGS = [
         "format_slug": "retangular",
         "variant_slug": "padrao",
         "has_neck": False,
-        "slider_order": ["largura","profundidadePerfil","profundidade"],
+        "slider_order": ["largura","profundidadePerfil","profundidade","alturaBase"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 120,
-            "required_samples": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}, {"alturaBase": 2}, {"alturaBase": 10}],
         },
         "sample_strategy": "product_halton",
         "parameters": {
             "largura": parameter(10, 70, 40, 1),
             "profundidadePerfil": parameter(3, 60, 25, 1),
             "profundidade": parameter(8, 32, 18, 1),
+            "alturaBase": parameter(2, 10, 3, 1),
         },
     },
     {
@@ -637,58 +622,18 @@ PRODUCT_CONFIGS = [
         "format_slug": "oblonga",
         "variant_slug": "padrao",
         "has_neck": False,
-        "slider_order": ["largura","trechoReto","profundidade"],
+        "slider_order": ["largura","trechoReto","profundidade","alturaBase"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 120,
-            "required_samples": [{}],
+            "target_per_group": 180,
+            "required_samples": [{}, {"alturaBase": 2}, {"alturaBase": 10}],
         },
         "sample_strategy": "product_halton",
         "parameters": {
             "largura": parameter(10, 40, 20, 1),
             "trechoReto": parameter(5, 60, 20, 1),
             "profundidade": parameter(8, 32, 18, 1),
-        },
-    },
-    {
-        "source_gh": "Produtos/Scripts-GH/Capa_Externa_Triangular.gh",
-        "product_family": "capa-externa-triangular",
-        "category_slug": "capa-externa",
-        "format_slug": "triangular",
-        "variant_slug": "padrao",
-        "has_neck": False,
-        "slider_order": ["lado","profundidade"],
-        "sampling": {
-            "halton_groups": [{}],
-            "target_per_group": 80,
-            "required_samples": [{}],
-        },
-        "sample_strategy": "product_halton",
-        "parameters": {
-            "lado": parameter(15, 55, 30, 1),
-            "profundidade": parameter(8, 32, 18, 1),
-        },
-    },
-    {
-        "source_gh": "Produtos/Scripts-GH/Capa_Cantoneira_L.gh",
-        "product_family": "capa-cantoneira-l",
-        "category_slug": "capa-externa",
-        "format_slug": "cantoneira-l",
-        "variant_slug": "padrao",
-        "has_neck": False,
-        "slider_order": ["abaX","abaY","espessuraPerfil","alivioRaiz","profundidade"],
-        "sampling": {
-            "halton_groups": [{}],
-            "target_per_group": 240,
-            "required_samples": [{}],
-        },
-        "sample_strategy": "product_halton",
-        "parameters": {
-            "abaX": parameter(14, 50, 30, 1),
-            "abaY": parameter(14, 50, 25, 1),
-            "espessuraPerfil": parameter(2, 6, 3, 0.5),
-            "alivioRaiz": parameter(2, 6, 3, 0.5),
-            "profundidade": parameter(8, 32, 18, 1),
+            "alturaBase": parameter(2, 10, 3, 1),
         },
     },
     {
@@ -785,8 +730,8 @@ PRODUCT_CONFIGS = [
         "slider_order": ["diametroFuro","espessuraChapa","abaLargura","alturaCabeca"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 180,
-            "required_samples": [{}],
+            "target_per_group": 181,
+            "required_samples": [{}, {"alturaCabeca": 12}],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -815,108 +760,6 @@ PRODUCT_CONFIGS = [
             "espessuraChapa": parameter(0.5, 20, 3, 0.5),
             "abaLargura": parameter(1, 6, 2, 0.5),
             "alturaCabeca": parameter(1, 5, 1.6, 0.1),
-        },
-    },
-    {
-        "source_gh": "Produtos/Scripts-GH/Capa_Sobre_Glide.gh",
-        "product_family": "capa-sobre-glide",
-        "category_slug": "reposicao-pe-movel",
-        "format_slug": "capa-glide",
-        "variant_slug": "padrao",
-        "has_neck": False,
-        "slider_order": ["diametro","alturaGlide","retencao"],
-        "sampling": {
-            "halton_groups": [{}],
-            "target_per_group": 120,
-            "required_samples": [{}],
-        },
-        "sample_strategy": "product_halton",
-        "parameters": {
-            "diametro": parameter(16, 45, 26, 1),
-            "alturaGlide": parameter(4, 18, 9, 1),
-            "retencao": parameter(0.5, 1, 0.8, 0.1),
-        },
-    },
-    {
-        "source_gh": "Produtos/Scripts-GH/Sola_Nivelador.gh",
-        "product_family": "sola-nivelador",
-        "category_slug": "reposicao-pe-movel",
-        "format_slug": "sola-nivelador",
-        "variant_slug": "padrao",
-        "has_neck": False,
-        "slider_order": ["diametro","alturaAro","espessura"],
-        "sampling": {
-            "halton_groups": [{}],
-            "target_per_group": 120,
-            "required_samples": [{}],
-        },
-        "sample_strategy": "product_halton",
-        "parameters": {
-            "diametro": parameter(21, 50, 32, 1),
-            "alturaAro": parameter(3, 8, 5, 1),
-            "espessura": parameter(2, 5, 3, 0.1),
-        },
-    },
-    {
-        "source_gh": "Produtos/Scripts-GH/Base_Refil_Feltro.gh",
-        "product_family": "base-refil-feltro",
-        "category_slug": "reposicao-pe-movel",
-        "format_slug": "base-feltro",
-        "variant_slug": "padrao",
-        "has_neck": False,
-        "slider_order": ["diametroFeltro","rebaixo","diametroParafuso"],
-        "sampling": {
-            "halton_groups": [{}],
-            "target_per_group": 120,
-            "required_samples": [{}],
-        },
-        "sample_strategy": "product_halton",
-        "parameters": {
-            "diametroFeltro": parameter(16, 40, 24, 1),
-            "rebaixo": parameter(0.8, 2, 1.2, 0.2),
-            "diametroParafuso": parameter(3, 5, 4, 0.5),
-        },
-    },
-    {
-        "source_gh": "Produtos/Scripts-GH/Bucha_Flange.gh",
-        "product_family": "bucha-flange",
-        "category_slug": "montagem-oficina",
-        "format_slug": "bucha-flange",
-        "variant_slug": "padrao",
-        "has_neck": False,
-        "slider_order": ["diametroInterno","parede","alturaCorpo","abaLargura","abaEspessura"],
-        "sampling": {
-            "halton_groups": [{}],
-            "target_per_group": 240,
-            "required_samples": [{}],
-        },
-        "sample_strategy": "product_halton",
-        "parameters": {
-            "diametroInterno": parameter(2, 40, 8, 0.1),
-            "parede": parameter(1, 8, 2, 0.1),
-            "alturaCorpo": parameter(1, 60, 10, 0.5),
-            "abaLargura": parameter(0, 10, 3, 0.5),
-            "abaEspessura": parameter(1, 6, 1.5, 0.1),
-        },
-    },
-    {
-        "source_gh": "Produtos/Scripts-GH/Pe_Equipamento_Porca.gh",
-        "product_family": "pe-equipamento-porca",
-        "category_slug": "montagem-oficina",
-        "format_slug": "pe-porca",
-        "variant_slug": "padrao",
-        "has_neck": False,
-        "slider_order": ["rosca","diametro","altura"],
-        "sampling": {
-            "halton_groups": [{}],
-            "target_per_group": 120,
-            "required_samples": [{}],
-        },
-        "sample_strategy": "product_halton",
-        "parameters": {
-            "rosca": parameter(4, 8, 6, 2),
-            "diametro": parameter(22, 60, 30, 1),
-            "altura": parameter(14, 40, 18, 1),
         },
     },
     {
@@ -1003,27 +846,6 @@ PRODUCT_CONFIGS = [
             "alturaBase": parameter(1.5, 6, 2.5, 0.5),
         },
     },
-    {
-        "source_gh": "Produtos/Scripts-GH/Apoio_Vaso_Drenante.gh",
-        "product_family": "apoio-vaso-drenante",
-        "category_slug": "casa-organizacao",
-        "format_slug": "apoio-vaso",
-        "variant_slug": "padrao",
-        "has_neck": False,
-        "slider_order": ["diametro","altura","larguraCanal","profundidadeCanal"],
-        "sampling": {
-            "halton_groups": [{}],
-            "target_per_group": 180,
-            "required_samples": [{}],
-        },
-        "sample_strategy": "product_halton",
-        "parameters": {
-            "diametro": parameter(28, 60, 42, 1),
-            "altura": parameter(8, 20, 12, 1),
-            "larguraCanal": parameter(3, 10, 6, 1),
-            "profundidadeCanal": parameter(2, 5, 3, 0.5),
-        },
-    },
 ]
 
 
@@ -1041,7 +863,8 @@ def ensure_dirs():
 
 
 def load_grasshopper():
-    clr.AddReferenceToFileAndPath(r"C:\Program Files\Rhino 7\Plug-ins\Grasshopper\Grasshopper.dll")
+    Rhino.RhinoApp.GetPlugInObject("Grasshopper").RunHeadless()
+    clr.AddReference("Grasshopper")
     import Grasshopper
     return Grasshopper
 

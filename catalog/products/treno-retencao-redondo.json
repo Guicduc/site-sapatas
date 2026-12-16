@@ -2,7 +2,7 @@
   "productId": "treno-retencao-redondo",
   "status": "draft",
   "name": "Sapata trenó redonda com retenção",
-  "description": "Abraça o tubo redondo da base trenó com garras de retenção.",
+  "description": "Para tubos redondos horizontais. As garras passam da linha de centro do tubo e prendem a sapata sem pino nem furo. Você escolhe até onde elas avançam.",
   "category": {
     "slug": "sapata-u",
     "formatSlug": "redonda"
@@ -50,6 +50,10 @@
       "cadeiras base trenó",
       "mesas base trenó",
       "tubos redondos"
+    ],
+    "measurementGuide": [
+      "Para tubos redondos horizontais. As garras passam da linha de centro do tubo e prendem a sapata sem pino nem furo. Você escolhe até onde elas avançam.",
+      "Meça o diâmetro externo do tubo. Quanto maior o ângulo das garras, menor a abertura para encaixar a sapata."
     ]
   },
   "visuals": [
@@ -69,9 +73,7 @@
       "alt": "Sapata grafite abraçando o tubo cromado horizontal da base trenó de uma cadeira"
     }
   ],
-  "notes": [
-    "Informe o diâmetro externo real do tubo da base trenó."
-  ],
+  "notes": [],
   "parameters": [
     {
       "key": "diametro",
@@ -108,7 +110,7 @@
     },
     {
       "key": "anguloRetencao",
-      "label": "Abraço acima da linha de centro",
+      "label": "Ângulo das garras acima do centro do tubo",
       "type": "dimension",
       "unit": "°",
       "min": 18,

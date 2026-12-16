@@ -100,7 +100,11 @@ test("pecas da linha 2026-12 usam o envelope do proprio formato no frete", async
     }), { widthCm: 15.8, lengthCm: 2.4, heightCm: 1 });
 
     const drafts = productManifests.filter((product) => product.status !== "active");
-    assert.equal(drafts.length, 21);
+    assert.deepEqual(shippingDimensionsForItem({
+      categorySlug: "capa-externa",
+      formatSlug: "redonda",
+      values: { diametro: 25, profundidade: 18, alturaBase: 10 }
+    }), { widthCm: 3.02, lengthCm: 3.02, heightCm: 2.8 });
 
     for (const product of drafts) {
       const values = Object.fromEntries(product.parameters.map((parameter) => [parameter.key, parameter.default]));

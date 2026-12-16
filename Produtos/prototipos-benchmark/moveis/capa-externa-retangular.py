@@ -22,11 +22,9 @@ def profile(offset, z):
     return rg.Curve.CreateFilletCornersCurve(outline, radius, 0.01, 0.01)
 
 
-# The cutter crosses the rim but leaves a 3 mm sole.
 wall = 2.4
-sole = 3.0
-outside = prism(profile(folga + wall, 0), profundidade + sole)
-inside = prism(profile(folga, sole), profundidade + 1.0)
+outside = prism(profile(folga + wall, 0), profundidade + alturaBase)
+inside = prism(profile(folga, alturaBase), profundidade + 1.0)
 shells = rg.Brep.CreateBooleanDifference(outside, inside, 0.01)
 if not shells or len(shells) != 1 or not shells[0].IsSolid:
     raise ValueError("Nao foi possivel fechar o copo.")

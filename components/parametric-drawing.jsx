@@ -1445,11 +1445,12 @@ export function ViewTitle({ x, y, lines, anchor = "middle" }) {
 }
 
 export function Dimension({ x1, y1, x2, y2, label, paramKey, activeKey, onSelect }) {
-  const active = activeKey === paramKey;
   const measurementSystem = useContext(MeasurementSystemContext);
   const decorative = useContext(DecorativeContext);
   const parameters = useContext(ParametersContext);
   const parameter = parameters.find((item) => item.key === paramKey);
+  const active = !parameter?.fixed && activeKey === paramKey;
+  const editable = !decorative && !parameter?.fixed;
   const displayLabel = formatDimensionLabel(label, getParameterMeasurementSystem(parameter, measurementSystem));
   const startX = Number(x1);
   const startY = Number(y1);
@@ -1487,18 +1488,19 @@ export function Dimension({ x1, y1, x2, y2, label, paramKey, activeKey, onSelect
   return (
     <g
       className={`dimension${active ? " is-active" : ""}${short ? " is-short" : ""}`}
-      role={decorative ? undefined : "button"}
-      tabIndex={decorative ? -1 : 0}
-      aria-label={decorative ? undefined : `Editar medida de ${displayLabel}`}
-      onClick={() => onSelect(paramKey)}
-      onKeyDown={(event) => {
+      style={editable ? undefined : { cursor: "default" }}
+      role={editable ? "button" : undefined}
+      tabIndex={editable ? 0 : undefined}
+      aria-label={!editable ? undefined : `Editar medida de ${displayLabel}`}
+      onClick={editable ? () => onSelect(paramKey) : undefined}
+      onKeyDown={!editable ? undefined : (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           onSelect(paramKey);
         }
       }}
     >
-      {/* Cota de comprimento zero (ex.: bucha sem aba) fica clicavel pelo texto, sem setas empilhadas. */}
+      {/* Cota de comprimento zero fica clicavel pelo texto, sem setas empilhadas. */}
       <line
         x1={lineX1}
         y1={lineY1}

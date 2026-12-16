@@ -2,7 +2,7 @@
   "productId": "ponteira-inclinada",
   "status": "draft",
   "name": "Ponteira externa para perna inclinada",
-  "description": "Corrige o apoio da perna inclinada: o assento acompanha o tubo e a sola fica plana no piso.",
+  "description": "Para tubo redondo com a ponta cortada perpendicularmente ao seu eixo. O encaixe acompanha a inclinação da perna e a sola fica plana no piso.",
   "category": {
     "slug": "capa-externa",
     "formatSlug": "inclinada"
@@ -48,6 +48,10 @@
       "cadeiras de pernas abertas",
       "banquetas",
       "mobiliário de design"
+    ],
+    "measurementGuide": [
+      "Com o móvel apoiado no piso, meça o ângulo da perna em relação à vertical. Uma perna reta mede 0°.",
+      "Meça a profundidade de encaixe ao longo do tubo."
     ]
   },
   "visuals": [
@@ -67,9 +71,7 @@
       "alt": "Ponteira grafite instalada na perna inclinada de uma banqueta, com a sola apoiada no piso"
     }
   ],
-  "notes": [
-    "Meça o ângulo da perna em relação à vertical, com o móvel apoiado no piso."
-  ],
+  "notes": [],
   "parameters": [
     {
       "key": "diametro",
@@ -84,7 +86,7 @@
     },
     {
       "key": "profundidade",
-      "label": "Profundidade útil de encaixe",
+      "label": "Profundidade de encaixe ao longo do tubo",
       "type": "dimension",
       "unit": "mm",
       "min": 8,
@@ -95,7 +97,7 @@
     },
     {
       "key": "angulo",
-      "label": "Inclinação a partir da vertical",
+      "label": "Inclinação da perna em relação à vertical",
       "type": "dimension",
       "unit": "°",
       "min": 0,

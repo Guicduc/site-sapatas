@@ -16,12 +16,14 @@
     "parameterOrder": [
       "largura",
       "profundidadePerfil",
-      "profundidade"
+      "profundidade",
+      "alturaBase"
     ],
     "parameterCodes": {
       "largura": "LA",
       "profundidadePerfil": "PP",
-      "profundidade": "PR"
+      "profundidade": "PR",
+      "alturaBase": "AB"
     },
     "colorCodes": {
       "Preto": "PR",
@@ -48,6 +50,10 @@
       "metalon",
       "barra chata",
       "tubos quadrados"
+    ],
+    "measurementGuide": [
+      "Meça as duas faces externas do perfil. Para perfil quadrado, use a mesma medida nas duas.",
+      "A profundidade indica quanto o tubo entra na capa. A altura da base é a espessura de material sob a ponta do tubo."
     ]
   },
   "visuals": [
@@ -67,9 +73,7 @@
       "alt": "Capa grafite envolvendo a ponta do metalon retangular de um móvel"
     }
   ],
-  "notes": [
-    "Meça as duas faces externas do perfil. Para perfil quadrado, use a mesma medida nas duas."
-  ],
+  "notes": [],
   "parameters": [
     {
       "key": "largura",
@@ -102,6 +106,17 @@
       "max": 32,
       "step": 1,
       "default": 18,
+      "role": "neck-height"
+    },
+    {
+      "key": "alturaBase",
+      "label": "Altura da base",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 3,
       "role": "base-height"
     }
   ],
@@ -112,11 +127,12 @@
       "public": true,
       "cad": {
         "script": "Produtos/Scripts-GH/Capa_Externa_Retangular.gh",
-        "modelVersion": "capa-externa-retangular-gh-v1",
+        "modelVersion": "capa-externa-retangular-gh-v2",
         "sliderOrder": [
           "largura",
           "profundidadePerfil",
-          "profundidade"
+          "profundidade",
+          "alturaBase"
         ],
         "technicalDefaults": {
           "folga": 0.2

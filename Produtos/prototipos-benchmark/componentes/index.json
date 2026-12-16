@@ -234,8 +234,7 @@
         "unit": "mm"
       }
     ],
-    "notes": "Bucha isoladora, de passagem ou de redução. Diâmetro externo do corpo = interno + 2 × parede. Altura total = espessura da aba + altura do corpo. Com aba 0 a peça vira espaçador liso e a espessura da aba é ignorada. Chanfros de até 0,4 mm nas bordas internas para o parafuso entrar. Imprimir com a aba na mesa. TPU sob aperto de parafuso deforma com o tempo: não usar como espaçador de precisão sob carga.",
-    "ghFile": "Bucha_Flange.gh"
+    "notes": "Bucha isoladora, de passagem ou de redução. Diâmetro externo do corpo = interno + 2 × parede. Altura total = espessura da aba + altura do corpo. Com aba 0 a peça vira espaçador liso e a espessura da aba é ignorada. Chanfros de até 0,4 mm nas bordas internas para o parafuso entrar. Imprimir com a aba na mesa. TPU sob aperto de parafuso deforma com o tempo: não usar como espaçador de precisão sob carga."
   },
   {
     "id": "pe-equipamento-porca",
@@ -269,8 +268,7 @@
         "unit": "mm"
       }
     ],
-    "notes": "Parâmetro discreto: rosca aceita só 4, 6 e 8 (M4, M6, M8), com porca sextavada ISO 4032 (s = 7, 10 e 13 mm; m = 3,2, 5,2 e 6,8 mm) e furo de passagem médio ISO 273 (4,5, 6,6 e 9 mm). O parafuso vem de dentro do equipamento, atravessa um teto de TPU de 3 a 8 mm (0,25 × altura) e aperta a porca contra esse teto, de modo que o pé fica preso pelo aperto, não só pelo atrito. Alojamento sextavado com s + 0,1 mm, aberto na face do piso, onde a porca entra e fica embutida. Corpo com 6° de saída. Imprimir com a face do equipamento na mesa. O parafuso pode ter até espessura da chapa do equipamento + altura − 1 mm, para não encostar no piso. Pé antivibração só depois de ensaio de carga.",
-    "ghFile": "Pe_Equipamento_Porca.gh"
+    "notes": "Parâmetro discreto: rosca aceita só 4, 6 e 8 (M4, M6, M8), com porca sextavada ISO 4032 (s = 7, 10 e 13 mm; m = 3,2, 5,2 e 6,8 mm) e furo de passagem médio ISO 273 (4,5, 6,6 e 9 mm). O parafuso vem de dentro do equipamento, atravessa um teto de TPU de 3 a 8 mm (0,25 × altura) e aperta a porca contra esse teto, de modo que o pé fica preso pelo aperto, não só pelo atrito. Alojamento sextavado com s + 0,1 mm, aberto na face do piso, onde a porca entra e fica embutida. Corpo com 6° de saída. Imprimir com a face do equipamento na mesa. O parafuso pode ter até espessura da chapa do equipamento + altura − 1 mm, para não encostar no piso. Pé antivibração só depois de ensaio de carga."
   },
   {
     "id": "cunha-batente-porta",

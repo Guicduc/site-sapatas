@@ -2,7 +2,7 @@
   "productId": "cunha-batente-porta",
   "status": "draft",
   "name": "Cunha batente de porta",
-  "description": "Segura a porta aberta. A ponta acompanha a fresta da sua porta.",
+  "description": "Cunha de tamanho único com 110 mm de comprimento, 35 mm de largura e 24 mm de altura. A ponta tem 2 mm.",
   "category": {
     "slug": "casa-organizacao",
     "formatSlug": "cunha-porta"
@@ -50,6 +50,9 @@
       "portas",
       "janelas",
       "casa"
+    ],
+    "measurementGuide": [
+      "Meça a fresta sob a porta no ponto em que deseja travá-la. A fresta precisa ser maior que 2 mm e menor que 24 mm."
     ]
   },
   "visuals": [
@@ -69,9 +72,7 @@
       "alt": "Cunha grafite segurando uma porta clara aberta, com a ponta sob a porta e o furo lateral visível"
     }
   ],
-  "notes": [
-    "Meça a fresta entre a porta e o piso: a ponta precisa entrar por baixo dela."
-  ],
+  "notes": [],
   "parameters": [
     {
       "key": "comprimento",
@@ -82,7 +83,8 @@
       "max": 160,
       "step": 1,
       "default": 110,
-      "role": "secondary-width"
+      "role": "secondary-width",
+      "fixed": true
     },
     {
       "key": "largura",
@@ -93,7 +95,8 @@
       "max": 60,
       "step": 1,
       "default": 35,
-      "role": "primary-width"
+      "role": "primary-width",
+      "fixed": true
     },
     {
       "key": "alturaMaxima",
@@ -104,7 +107,8 @@
       "max": 40,
       "step": 1,
       "default": 24,
-      "role": "base-height"
+      "role": "base-height",
+      "fixed": true
     },
     {
       "key": "alturaPonta",
@@ -114,7 +118,8 @@
       "min": 1,
       "max": 6,
       "step": 0.1,
-      "default": 2
+      "default": 2,
+      "fixed": true
     }
   ],
   "variants": [

@@ -40,8 +40,7 @@
         "unit": "mm"
       }
     ],
-    "notes": "Unidade com quatro saídas de água. Distribuir ao menos três apoios à mesma altura sob a base rígida de um vaso. Imprimir com os canais para cima. Conferir estabilidade, vazão com substrato úmido e envelhecimento do TPU nas condições de uso. Preço por apoio.",
-    "ghFile": "Apoio_Vaso_Drenante.gh"
+    "notes": "Unidade com quatro saídas de água. Distribuir ao menos três apoios à mesma altura sob a base rígida de um vaso. Imprimir com os canais para cima. Conferir estabilidade, vazão com substrato úmido e envelhecimento do TPU nas condições de uso. Preço por apoio."
   },
   {
     "id": "capa-mordente-morsa",

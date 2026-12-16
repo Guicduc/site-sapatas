@@ -44,6 +44,8 @@ O adaptador nao calcula preco, nao monta SKU, nao altera carrinho e nao duplica 
 
 ## Parametros
 
+Use `fixed: true` para medidas que continuam no modelo CAD e no SKU, mas não são ajustáveis na loja. O registro restringe os limites ao valor padrão na interface e na validação do pedido. O manifesto mantém os limites originais de fatiamento. Quando todas as medidas são fixas, descreva o tamanho em `description`. Use `ui.measurementGuide` para listar orientações em “Como medir”.
+
 Tipos suportados inicialmente:
 
 - `dimension`: numero com unidade, limite e passo;

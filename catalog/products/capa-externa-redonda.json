@@ -15,11 +15,13 @@
     "versionMarker": "V2",
     "parameterOrder": [
       "diametro",
-      "profundidade"
+      "profundidade",
+      "alturaBase"
     ],
     "parameterCodes": {
       "diametro": "DI",
-      "profundidade": "PR"
+      "profundidade": "PR",
+      "alturaBase": "AB"
     },
     "colorCodes": {
       "Preto": "PR",
@@ -46,6 +48,9 @@
       "tubos redondos",
       "pernas de cadeira",
       "serralheria"
+    ],
+    "measurementGuide": [
+      "A profundidade indica quanto o tubo entra na capa. A altura da base é a espessura de material sob a ponta do tubo."
     ]
   },
   "visuals": [
@@ -87,6 +92,17 @@
       "max": 32,
       "step": 1,
       "default": 18,
+      "role": "neck-height"
+    },
+    {
+      "key": "alturaBase",
+      "label": "Altura da base",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 3,
       "role": "base-height"
     }
   ],
@@ -97,10 +113,11 @@
       "public": true,
       "cad": {
         "script": "Produtos/Scripts-GH/Capa_Externa_Redonda.gh",
-        "modelVersion": "capa-externa-redonda-gh-v1",
+        "modelVersion": "capa-externa-redonda-gh-v2",
         "sliderOrder": [
           "diametro",
-          "profundidade"
+          "profundidade",
+          "alturaBase"
         ],
         "technicalDefaults": {
           "folga": 0

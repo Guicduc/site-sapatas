@@ -22,6 +22,15 @@
         "unit": "mm"
       },
       {
+        "key": "alturaBase",
+        "label": "Altura da base",
+        "min": 2,
+        "default": 3,
+        "max": 10,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
         "key": "folga",
         "label": "Folga por lado",
         "min": -0.3,
@@ -31,7 +40,7 @@
         "unit": "mm"
       }
     ],
-    "notes": "Encaixe pelo diâmetro externo. Sola de 3 mm, parede de 2,4 mm e chanfro de entrada de 0,6 mm. Folga negativa aperta o encaixe. Imprimir com a sola na mesa. Conferir retenção no tubo pintado.",
+    "notes": "Encaixe pelo diâmetro externo. Sola ajustável de 2 a 10 mm (padrão de 3 mm), parede de 2,4 mm e chanfro de entrada de 0,6 mm. Folga negativa aperta o encaixe. Imprimir com a sola na mesa. Conferir retenção no tubo pintado.",
     "ghFile": "Capa_Externa_Redonda.gh",
     "technicalDefaults": {
       "folga": 0
@@ -45,19 +54,22 @@
         "largura": 60,
         "profundidadePerfil": 40,
         "profundidade": 18,
-        "folga": 0
+        "folga": 0,
+        "alturaBase": 3
       },
       {
         "largura": 64,
         "profundidadePerfil": 42,
         "profundidade": 18,
-        "folga": 0
+        "folga": 0,
+        "alturaBase": 3
       },
       {
         "largura": 65,
         "profundidadePerfil": 35,
         "profundidade": 18,
-        "folga": 0
+        "folga": 0,
+        "alturaBase": 3
       }
     ],
     "parameters": [
@@ -89,6 +101,15 @@
         "unit": "mm"
       },
       {
+        "key": "alturaBase",
+        "label": "Altura da base",
+        "min": 2,
+        "default": 3,
+        "max": 10,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
         "key": "folga",
         "label": "Folga por lado",
         "min": -0.3,
@@ -98,7 +119,7 @@
         "unit": "mm"
       }
     ],
-    "notes": "Abrange perfis quadrados quando as duas medidas coincidem e barras chatas com seção a partir de 3 mm. Canto interno de 0,5 mm, parede de 2,4 mm, sola de 3 mm. Imprimir com a sola na mesa. Conferir o raio real dos cantos da barra. Na entrada reta, começar o teste com folga positiva de 0,2 mm por lado em perfil pintado ou com quinas pouco arredondadas.",
+    "notes": "Abrange perfis quadrados quando as duas medidas coincidem e barras chatas com seção a partir de 3 mm. Canto interno de 0,5 mm, parede de 2,4 mm, sola ajustável de 2 a 10 mm (padrão de 3 mm). Imprimir com a sola na mesa. Conferir o raio real dos cantos da barra. Na entrada reta, começar o teste com folga positiva de 0,2 mm por lado em perfil pintado ou com quinas pouco arredondadas.",
     "ghFile": "Capa_Externa_Retangular.gh",
     "technicalDefaults": {
       "folga": 0.2
@@ -136,6 +157,15 @@
         "unit": "mm"
       },
       {
+        "key": "alturaBase",
+        "label": "Altura da base",
+        "min": 2,
+        "default": 3,
+        "max": 10,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
         "key": "folga",
         "label": "Folga por lado",
         "min": -0.3,
@@ -145,7 +175,7 @@
         "unit": "mm"
       }
     ],
-    "notes": "Seção de estádio, com duas extremidades semicirculares. Comprimento total do perfil = largura + trecho reto. Parede de 2,4 mm e sola de 3 mm. Imprimir com a sola na mesa. Confirmar que a seção real termina em semicírculos. Na entrada reta, começar o teste com folga positiva de 0,2 mm por lado em perfil pintado ou com quinas pouco arredondadas.",
+    "notes": "Seção de estádio, com duas extremidades semicirculares. Comprimento total do perfil = largura + trecho reto. Parede de 2,4 mm e sola ajustável de 2 a 10 mm (padrão de 3 mm). Imprimir com a sola na mesa. Confirmar que a seção real termina em semicírculos. Na entrada reta, começar o teste com folga positiva de 0,2 mm por lado em perfil pintado ou com quinas pouco arredondadas.",
     "ghFile": "Capa_Externa_Oblonga.gh",
     "technicalDefaults": {
       "folga": 0.2
@@ -184,7 +214,6 @@
       }
     ],
     "notes": "Encaixe para triângulo equilátero de faces retas. Folga medida perpendicularmente a cada face. Parede de 2,4 mm e sola de 3 mm. Imprimir com a sola na mesa e conferir os vértices do perfil. Na entrada reta, começar o teste com folga positiva de 0,2 mm por lado em perfil pintado ou com quinas pouco arredondadas.",
-    "ghFile": "Capa_Externa_Triangular.gh",
     "technicalDefaults": {
       "folga": 0.2
     }
@@ -249,7 +278,6 @@
       }
     ],
     "notes": "Capa para cantoneira de abas iguais ou diferentes e espessura uniforme. Sola de 3 mm e parede de 2,4 mm. Imprimir com a sola na mesa. Filetes e cordões de solda do perfil real pedem prova de encaixe. O alívio diagonal deve cobrir o raio de raiz do perfil laminado. Medir as duas abas e esse raio antes do teste. Na entrada reta, começar o teste com folga positiva de 0,2 mm por lado em perfil pintado ou com quinas pouco arredondadas.",
-    "ghFile": "Capa_Cantoneira_L.gh",
     "technicalDefaults": {
       "folga": 0.2
     }
@@ -372,13 +400,12 @@
         "label": "Avanço radial do lábio",
         "min": 0.5,
         "default": 0.8,
-        "max": 1.0,
+        "max": 1,
         "step": 0.1,
         "unit": "mm"
       }
     ],
-    "notes": "O lábio abraça o ombro logo acima da sapata antiga. Vão interno com folga radial de 0,2 mm, sola de 3 mm e parede de 2,4 mm. Imprimir com a sola na mesa. Confirmar diâmetro do pescoço, altura do ombro e retorno do lábio. O avanço máximo de 1 mm dá interferência radial de 0,8 mm em relação à sapata nominal.",
-    "ghFile": "Capa_Sobre_Glide.gh"
+    "notes": "O lábio abraça o ombro logo acima da sapata antiga. Vão interno com folga radial de 0,2 mm, sola de 3 mm e parede de 2,4 mm. Imprimir com a sola na mesa. Confirmar diâmetro do pescoço, altura do ombro e retorno do lábio. O avanço máximo de 1 mm dá interferência radial de 0,8 mm em relação à sapata nominal."
   },
   {
     "id": "base-refil-feltro",
@@ -412,7 +439,6 @@
         "unit": "mm"
       }
     ],
-    "notes": "Imprimir com o alojamento voltado para cima. Montar a face plana no móvel com parafuso de cabeça escareada de 90° e aplicar o feltro adesivo. Usar feltro mais espesso que o alojamento e conferir a saliência sob carga. A cotação da impressão cobre a base de TPU; parafuso, feltro e montagem são adicionais.",
-    "ghFile": "Base_Refil_Feltro.gh"
+    "notes": "Imprimir com o alojamento voltado para cima. Montar a face plana no móvel com parafuso de cabeça escareada de 90° e aplicar o feltro adesivo. Usar feltro mais espesso que o alojamento e conferir a saliência sob carga. A cotação da impressão cobre a base de TPU; parafuso, feltro e montagem são adicionais."
   }
 ]

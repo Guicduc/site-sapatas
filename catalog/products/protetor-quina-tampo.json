@@ -2,7 +2,7 @@
   "productId": "protetor-quina-tampo",
   "status": "draft",
   "name": "Protetor de quina para tampo",
-  "description": "Clipe que contorna a quina do tampo na espessura e no raio do seu móvel.",
+  "description": "Cobre o canto do tampo e se prende pelas bordas de cima e de baixo.",
   "category": {
     "slug": "casa-organizacao",
     "formatSlug": "protetor-quina"
@@ -50,6 +50,10 @@
       "mesas",
       "tampos",
       "acabamento"
+    ],
+    "measurementGuide": [
+      "Observe o tampo de cima. Para canto reto, use raio zero. Para canto arredondado, meça do encontro imaginário das duas bordas até o início da curva.",
+      "As duas abas têm o mesmo comprimento reto, medido a partir do fim da curva. A borda superior cobre 6 mm do tampo."
     ]
   },
   "visuals": [
@@ -69,9 +73,7 @@
       "alt": "Protetor grafite encaixado na quina de uma mesa de madeira, cobrindo as duas bordas do tampo"
     }
   ],
-  "notes": [
-    "Meça a espessura do tampo e o raio do canto (0 para canto vivo)."
-  ],
+  "notes": [],
   "parameters": [
     {
       "key": "espessuraTampo",
@@ -86,7 +88,7 @@
     },
     {
       "key": "aba",
-      "label": "Trecho reto de cada aba",
+      "label": "Trecho reto de cada aba após a curva",
       "type": "dimension",
       "unit": "mm",
       "min": 20,
@@ -97,7 +99,7 @@
     },
     {
       "key": "parede",
-      "label": "Espessura das paredes",
+      "label": "Espessura da parede do protetor",
       "type": "dimension",
       "unit": "mm",
       "min": 2,
@@ -108,7 +110,7 @@
     },
     {
       "key": "raioTampo",
-      "label": "Raio do canto do tampo (0 = canto vivo)",
+      "label": "Raio da quina do tampo (0 para canto reto)",
       "type": "dimension",
       "unit": "mm",
       "min": 0,

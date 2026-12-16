@@ -50,6 +50,9 @@
       "portas de armário",
       "tampas",
       "chapas metálicas"
+    ],
+    "measurementGuide": [
+      "Meça o furo e a espessura total da chapa no ponto do furo."
     ]
   },
   "visuals": [
@@ -69,9 +72,7 @@
       "alt": "Batente grafite encaixado na face interna da porta entreaberta de um armário, junto ao marco de madeira"
     }
   ],
-  "notes": [
-    "Meça o furo e a espessura total da chapa no ponto do furo."
-  ],
+  "notes": [],
   "parameters": [
     {
       "key": "diametroFuro",

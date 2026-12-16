@@ -12,7 +12,7 @@ def revolve(section):
     return solid
 
 r = diametro / 2.0 + folga
-h = profundidade + 3.0
+h = profundidade + alturaBase
 # The chamfer guides the tube into the 2.4 mm wall.
 a = revolve([(r + 1.8, 0), (r + 2.4, 0.6), (r + 2.4, h),
-             (r + 0.6, h), (r, h - 0.6), (r, 3.0)])
+             (r + 0.6, h), (r, h - 0.6), (r, alturaBase)])

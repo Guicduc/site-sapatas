@@ -2,7 +2,7 @@
   "productId": "organizador-cabo-mesa",
   "status": "draft",
   "name": "Organizador de cabos de mesa",
-  "description": "Prende cabos na borda da mesa. Escolha quantos canais e o diâmetro do cabo.",
+  "description": "Mantém os cabos separados sobre a mesa. Cada canal recebe um cabo do mesmo diâmetro.",
   "category": {
     "slug": "casa-organizacao",
     "formatSlug": "organizador-cabo"
@@ -50,6 +50,10 @@
       "mesas de trabalho",
       "escritório",
       "cabeceira"
+    ],
+    "measurementGuide": [
+      "Meça o diâmetro externo do cabo, incluindo a capa. O canal já inclui 0,4 mm de folga no diâmetro.",
+      "Use fita dupla face para fixar a base na mesa. A fita não acompanha a peça."
     ]
   },
   "visuals": [
@@ -69,13 +73,11 @@
       "alt": "Organizador grafite preso à borda de uma mesa de madeira, segurando três cabos USB"
     }
   ],
-  "notes": [
-    "Fixe com fita dupla face; a fita não acompanha a peça."
-  ],
+  "notes": [],
   "parameters": [
     {
       "key": "diametroCabo",
-      "label": "Diâmetro do cabo",
+      "label": "Diâmetro externo do cabo",
       "type": "dimension",
       "unit": "mm",
       "min": 3,
@@ -86,7 +88,7 @@
     },
     {
       "key": "quantidadeCanais",
-      "label": "Quantidade de canais",
+      "label": "Número de cabos",
       "type": "dimension",
       "unit": "un",
       "min": 1,
@@ -97,7 +99,7 @@
     },
     {
       "key": "comprimento",
-      "label": "Comprimento ao longo do cabo",
+      "label": "Comprimento da base no sentido do cabo",
       "type": "dimension",
       "unit": "mm",
       "min": 10,
@@ -108,7 +110,7 @@
     },
     {
       "key": "alturaBase",
-      "label": "Espessura sob os canais",
+      "label": "Espessura da base sob os canais",
       "type": "dimension",
       "unit": "mm",
       "min": 1.5,
