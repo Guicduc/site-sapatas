@@ -3,10 +3,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { AdminAccessRequired } from "@/components/admin-access-required";
+import { AdminOrderDisclosure } from "@/components/admin-order-disclosure";
 import { AdminStageTabs } from "@/components/admin-stage-tabs";
 import { AdminSubmitButton } from "@/components/admin-submit-button";
 import { AdminTopBar } from "@/components/admin-top-bar";
 import { CopyButton, CopyField, CopyValue } from "@/components/admin-copy";
+import { listAdminOrderSummaries, listFullAdminOrders } from "@/lib/admin-order-queries";
 import { adminHref, assertAdminAccess, getAdminAccess, renewAdminSession } from "@/lib/admin-session";
 import {
   ADMIN_OVERRIDE_INVOICE_OPTIONS,
@@ -51,13 +53,12 @@ import {
 } from "@/lib/invoice-provider";
 import { deliverShipmentNotification } from "@/lib/shipment-notification";
 import { getShipmentNotificationErrorMessage } from "@/lib/shipment-notification-policy";
-import { getOrderArchive, splitArchivedOrders, wasOrderReactivated } from "@/lib/order-archive";
+import { getOrderArchive, isOrderArchived, wasOrderReactivated } from "@/lib/order-archive";
 import { hasDatabaseUrl } from "@/lib/db";
 import { getInvoicePdfKey, listInvoicePdfKeys } from "@/lib/order-invoice-pdf";
 import {
   applyOrderStatusOverride,
   getOrderById,
-  listOrders,
   setOrderArchived,
   updateOrderFulfillmentState
 } from "@/lib/order-store";
@@ -102,26 +103,23 @@ export async function AdminOrdersWorkspace({ searchParams, defaultFilter = "todo
   const activeFilter = normalizeFilter(searchParams?.fila || searchParams?.tab || defaultFilter);
   const query = cleanFormValue(searchParams?.q).slice(0, 80);
   const [{ active: orders, archived: archivedOrders }, printJobs] = await Promise.all([
-    listAdminOrders(),
-    listPrintJobs({ limit: 200 })
+    listAdminOrderSummaries(),
+    activeFilter === "impressao" ? listPrintJobs({ limit: 200 }) : []
   ]);
   const queue = buildProductionQueue(orders.filter((order) => isPrintQueueRelevant(order, normalizeFulfillment(order))));
   const rows = buildOrderRows(orders, queue);
   // Arquivados ficam fora da fila, dos contadores e de todos os outros filtros.
   const archivedRows = buildOrderRows(archivedOrders, [], { archived: true });
   const allRows = [...rows, ...archivedRows];
-  const printQueueRows = buildPrintQueueRows(rows);
   const printJobSummary = summarizePrintJobs(printJobs);
   const counts = countFilters(allRows);
-  const stageRows = activeFilter === "impressao" ? printQueueRows : allRows.filter((row) => row.filters.includes(activeFilter));
+  const stageRows = activeFilter === "impressao"
+    ? buildPrintQueueRows(rows)
+    : allRows.filter((row) => row.filters.includes(activeFilter));
   const filteredRows = query ? stageRows.filter((row) => matchesQuery(row.order, query)) : stageRows;
-  const invoicePdfKeys = await listInvoicePdfKeys(filteredRows
-    .filter((row) => getInvoicePdfKey(row.fulfillment.invoice))
-    .map((row) => row.order.id));
   const archivedMatches = query && activeFilter !== "arquivados"
     ? archivedRows.filter((row) => matchesQuery(row.order, query)).length
     : 0;
-  const invoiceConfig = getInvoiceConfig();
   const activeLabel = FILTERS.find((filter) => filter.id === activeFilter)?.label || "Todos";
   const selectedOrderId = searchParams?.pedido;
   const selectedRow = allRows.find((row) => row.order.id === selectedOrderId);
@@ -249,21 +247,16 @@ export async function AdminOrdersWorkspace({ searchParams, defaultFilter = "todo
               <span>Andamento</span>
               <span>Total</span>
             </div>
-            {filteredRows.map((row) => {
-              const accessKey = hasDatabaseUrl() ? getInvoicePdfKey(row.fulfillment.invoice) : "";
-              return (
-                <AdminOrderCard
-                  row={row}
-                  access={access}
-                  invoiceConfig={invoiceConfig}
-                  activeFilter={activeFilter}
-                  selectedOrderId={selectedOrderId}
-                  feedback={selectedOrderId === row.order.id ? feedback : null}
-                  danfe={accessKey ? { accessKey, exists: invoicePdfKeys.has(`${row.order.id}:${accessKey}`) } : null}
-                  key={row.order.id}
-                />
-              );
-            })}
+            {filteredRows.map((row) => (
+              <AdminOrderCard
+                row={row}
+                access={access}
+                activeFilter={activeFilter}
+                selected={selectedOrderId === row.order.id}
+                feedback={feedback}
+                key={`${activeFilter}:${row.order.id}:${row.order.updatedAt}`}
+              />
+            ))}
           </div>
         )}
       </section>
@@ -365,14 +358,94 @@ function GrasshopperSection({ order }) {
   );
 }
 
-function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrderId, feedback, danfe }) {
-  const { order, fulfillment, archived } = row;
-  const archive = getOrderArchive(order);
-  const hasOpenWork = row.filters.some((filter) => OPEN_WORK_FILTERS.includes(filter));
-  const payment = order.payments?.[0];
+function AdminOrderCard({ row, access, activeFilter, selected, feedback }) {
+  const { order, queuePosition } = row;
   const stage = getOrderStage(row);
   const steps = getFulfillmentSteps(row);
   const productSummary = formatOrderProducts(order);
+
+  return (
+    <AdminOrderDisclosure
+      orderId={order.id}
+      activeFilter={activeFilter}
+      queuePosition={queuePosition}
+      tone={stage.tone}
+      loadDetail={loadOrderDetail}
+      initialDetail={selected ? (
+        <OrderDetail orderId={order.id} activeFilter={activeFilter} queuePosition={queuePosition} access={access} feedback={feedback} />
+      ) : null}
+      summary={
+        <summary className="aw-row">
+          <span className="aw-row__order">
+            <span className="aw-row__number">
+              <strong className="aw-mono">{order.orderNumber}</strong>
+              <CopyButton label={`número do pedido ${order.orderNumber}`} value={order.orderNumber} />
+            </span>
+            <small>{productSummary}</small>
+            <OrderColorSummary items={order.items} />
+          </span>
+          <span className="aw-row__customer">
+            <CopyValue label="nome do cliente" value={order.customer.name} fallback="Sem nome" />
+            <small><CopyValue label="data do pedido" value={order.createdAt && formatDateTime(order.createdAt)} fallback="data não informada" /></small>
+          </span>
+          <span className="aw-row__stage">
+            <StatusBadge tone={stage.tone} label={stage.label} />
+          </span>
+          <span className="aw-row__track">
+            <StepTrack steps={steps} />
+          </span>
+          <span className="aw-row__total"><CopyValue label="total do pedido" value={formatCurrency(order.totalBrl)} /></span>
+          <span className="aw-row__chevron" aria-hidden="true" />
+        </summary>
+      }
+    />
+  );
+}
+
+async function loadOrderDetail(orderId, activeFilter, queuePosition) {
+  "use server";
+
+  const id = cleanFormValue(orderId);
+  const filter = normalizeFilter(activeFilter);
+  let access;
+  try {
+    access = await assertAdminAccess();
+  } catch (error) {
+    if (error.message !== "admin_unauthorized") throw error;
+    const next = `/admin/pedidos?fila=${filter}&pedido=${encodeURIComponent(id)}#order-${encodeURIComponent(id)}`;
+    return (
+      <p className="aw-alert aw-alert--warning" role="alert">
+        Sessão expirada. <a href={`/admin?next=${encodeURIComponent(next)}`}>Entrar novamente</a>
+      </p>
+    );
+  }
+  return (
+    <OrderDetail
+      orderId={id}
+      activeFilter={filter}
+      queuePosition={Number.isInteger(queuePosition) && queuePosition > 0 ? queuePosition : null}
+      access={access}
+    />
+  );
+}
+
+async function OrderDetail({ orderId, activeFilter, queuePosition, access, feedback }) {
+  // A posição é informativa. As permissões e os formulários usam o estado atual do pedido.
+  const order = await getOrderById(orderId);
+  if (!order) return <p className="aw-alert aw-alert--danger" role="alert">Pedido não encontrado. Atualize a lista.</p>;
+
+  const fulfillment = normalizeFulfillment(order);
+  const archived = isOrderArchived(order);
+  const row = { order, fulfillment, queuePosition };
+  const invoiceConfig = getInvoiceConfig();
+  const accessKey = hasDatabaseUrl() ? getInvoicePdfKey(fulfillment.invoice) : "";
+  const danfe = accessKey
+    ? { accessKey, exists: (await listInvoicePdfKeys([order.id])).has(`${order.id}:${accessKey}`) }
+    : null;
+  const archive = getOrderArchive(order);
+  const hasOpenWork = getRowFilters(row).some((filter) => OPEN_WORK_FILTERS.includes(filter));
+  const payment = order.payments?.[0];
+  const steps = getFulfillmentSteps(row);
   const shippingAddress = formatShippingAddress(order);
   const invoiceFocus = activeFilter === "notafiscal" && needsInvoiceIssue(order, fulfillment)
     && canEditAdminOrderSection(order, "invoice");
@@ -405,207 +478,178 @@ function AdminOrderCard({ row, access, invoiceConfig, activeFilter, selectedOrde
         detail: "Confira a emissão no emissor e registre número, série e chave neste pedido."
       };
     }
-    return row.nextAction;
+    return getNextOrderAction(row);
   }
   const commerce = order.metadata?.commerce;
 
   return (
-    <details
-      className={`aw-order aw-order--${stage.tone}`}
-      id={`order-${order.id}`}
-      open={selectedOrderId === order.id}
-    >
-      <summary className="aw-row">
-        <span className="aw-row__order">
-          <span className="aw-row__number">
-            <strong className="aw-mono">{order.orderNumber}</strong>
-            <CopyButton label={`número do pedido ${order.orderNumber}`} value={order.orderNumber} />
-          </span>
-          <small>{productSummary}</small>
-          <OrderColorSummary items={order.items} />
-        </span>
-        <span className="aw-row__customer">
-          <CopyValue label="nome do cliente" value={order.customer.name} fallback="Sem nome" />
-          <small><CopyValue label="data do pedido" value={order.createdAt && formatDateTime(order.createdAt)} fallback="data não informada" /></small>
-        </span>
-        <span className="aw-row__stage">
-          <StatusBadge tone={stage.tone} label={stage.label} />
-        </span>
-        <span className="aw-row__track">
-          <StepTrack steps={steps} />
-        </span>
-        <span className="aw-row__total"><CopyValue label="total do pedido" value={formatCurrency(order.totalBrl)} /></span>
-        <span className="aw-row__chevron" aria-hidden="true" />
-      </summary>
-
-      <div className="aw-detail">
-        <div className="aw-detail__main">
-          <section className={`aw-next aw-next--${nextAction.tone}${quickAction ? " aw-next--with-action" : ""}`} aria-label="Próxima ação">
-            <ToneIcon tone={nextAction.tone} />
-            <div>
-              <p>Próxima ação</p>
-              <strong>{nextAction.title}</strong>
-              <small>{nextAction.detail}</small>
-            </div>
-            {quickAction && (
-              <SectionForm order={order} fulfillment={fulfillment} access={access} section="production" activeFilter={activeFilter}>
-                <input type="hidden" name="status" value={quickAction.status} />
-                <div className="aw-next__action">
-                  <AdminSubmitButton>{quickAction.label}</AdminSubmitButton>
-                </div>
-              </SectionForm>
-            )}
-          </section>
-
-          {feedback?.error && (
-            <p className="aw-alert aw-alert--danger" role="alert">{getOperationErrorMessage(feedback.error)}</p>
-          )}
-          {!feedback?.error && SECTION_LABELS[feedback?.saved] && (
-            <p className="aw-alert aw-alert--success" role="status">
-              {SECTION_LABELS[feedback.saved]} salva. Os dados abaixo já estão atualizados.
-            </p>
-          )}
-          {!feedback?.error && feedback?.saved === "danfe" && (
-            <p className="aw-alert aw-alert--success" role="status">DANFE anexado ao pedido.</p>
-          )}
-          {!feedback?.error && feedback?.saved === "status" && (
-            <p className="aw-alert aw-alert--success" role="status">
-              Status ajustados manualmente. Os dados abaixo já estão atualizados.
-            </p>
-          )}
-          {!feedback?.error && feedback?.saved === "desarquivado" && !archived && (
-            <p className="aw-alert aw-alert--success" role="status">
-              Pedido desarquivado. Ele voltou às listas operacionais.
-            </p>
-          )}
-          {wasOrderReactivated(order) && (
-            <p className="aw-alert aw-alert--warning" role="status">
-              Este pedido estava arquivado e voltou às listas porque o pagamento mudou depois do arquivamento. Confira a situação antes de arquivar de novo.
-            </p>
-          )}
-          {archived && (
-            <ArchiveForm order={order} access={access} activeFilter={activeFilter} archive={false} />
-          )}
-
-          {!formsFirst && <OrderItemsBlock order={order} />}
-
-          <OperationForms
-            order={order}
-            fulfillment={fulfillment}
-            access={access}
-            invoiceConfig={invoiceConfig}
-            activeFilter={activeFilter}
-            primarySection={primarySection}
-            quickAction={quickAction}
-            shippingContext={shippingContext}
-            danfe={danfe}
-            openDanfe={feedback?.saved === "danfe" || String(feedback?.error || "").startsWith("danfe_")}
-          />
-
-          {formsFirst && <OrderItemsBlock order={order} />}
-
-          <div className="aw-disclosures">
-            {order.items.length > 0 && (
-              <details className="aw-disclosure">
-                <summary><span>Dados para fabricação e JSON</span></summary>
-                <GrasshopperSection order={order} />
-              </details>
-            )}
-
-            {order.technicalReviews?.length > 0 && (
-              <details className="aw-disclosure">
-                <summary><span>Revisão técnica</span></summary>
-                <pre className="brief-preview"><CopyValue label="revisão técnica" value={order.technicalReviews[0].notes} /></pre>
-              </details>
-            )}
-
-            {(payment || order.metadata?.paymentReview || order.metadata?.paymentAlerts?.length > 0) && (
-              <details className="aw-disclosure" open={Boolean(order.metadata?.paymentReview) || undefined}>
-                <summary>
-                  <span>Pagamento Mercado Pago</span>
-                  <small>{pt(getPaymentStatusLabel(order.paymentStatus || payment?.status))}</small>
-                </summary>
-                {order.metadata?.paymentReview && <p className="aw-alert aw-alert--warning">Revisão de pagamento pendente. Confira este pedido no painel do Mercado Pago antes de produzir ou expedir.</p>}
-                {order.metadata?.paymentAlerts?.length > 0 && <p className="aw-note">{order.metadata.paymentAlerts.length} alerta(s) de pagamento registrado(s). Confira duplicidade, disputa ou reembolso no painel do Mercado Pago.</p>}
-                <dl className="aw-kv aw-kv--3">
-                  <Fact label="Preferência" value={payment?.providerPreferenceId} mono />
-                  <Fact label="Pagamento" value={order.metadata?.paymentReview?.providerPaymentId || payment?.providerPaymentId} mono />
-                  <Fact label="Status" value={pt(getPaymentStatusLabel(order.paymentStatus || payment?.status))} />
-                </dl>
-                {payment?.status && order.paymentStatus && payment.status !== order.paymentStatus && (
-                  <p className="aw-note">No Mercado Pago o pagamento consta como {pt(getPaymentStatusLabel(payment.status)).toLowerCase()}; o status do pedido foi ajustado manualmente.</p>
-                )}
-              </details>
-            )}
-
-            <StatusOverrideSection order={order} access={access} activeFilter={activeFilter} />
-
-            {!archived && (
-              <details className="aw-disclosure">
-                <summary><span>Arquivar pedido</span></summary>
-                <p className="aw-note">
-                  Tira o pedido das listas e dos contadores do painel. Não cancela pedido, pagamento nem nota fiscal, e o cliente continua vendo o pedido na conta. Ele fica na aba Arquivados e pode ser desarquivado a qualquer momento.
-                </p>
-                {hasOpenWork && (
-                  <p className="aw-alert aw-alert--warning">
-                    Este pedido ainda tem pendências de produção, nota fiscal, expedição ou conferência. Arquivado, ele some dessas filas.
-                  </p>
-                )}
-                <ArchiveForm order={order} access={access} activeFilter={activeFilter} archive />
-              </details>
-            )}
+    <div className="aw-detail">
+      <div className="aw-detail__main">
+        <section className={`aw-next aw-next--${nextAction.tone}${quickAction ? " aw-next--with-action" : ""}`} aria-label="Próxima ação">
+          <ToneIcon tone={nextAction.tone} />
+          <div>
+            <p>Próxima ação</p>
+            <strong>{nextAction.title}</strong>
+            <small>{nextAction.detail}</small>
           </div>
+          {quickAction && (
+            <SectionForm order={order} fulfillment={fulfillment} access={access} section="production" activeFilter={activeFilter}>
+              <input type="hidden" name="status" value={quickAction.status} />
+              <div className="aw-next__action">
+                <AdminSubmitButton>{quickAction.label}</AdminSubmitButton>
+              </div>
+            </SectionForm>
+          )}
+        </section>
+
+        {feedback?.error && (
+          <p className="aw-alert aw-alert--danger" role="alert">{getOperationErrorMessage(feedback.error)}</p>
+        )}
+        {!feedback?.error && SECTION_LABELS[feedback?.saved] && (
+          <p className="aw-alert aw-alert--success" role="status">
+            {SECTION_LABELS[feedback.saved]} salva. Os dados abaixo já estão atualizados.
+          </p>
+        )}
+        {!feedback?.error && feedback?.saved === "danfe" && (
+          <p className="aw-alert aw-alert--success" role="status">DANFE anexado ao pedido.</p>
+        )}
+        {!feedback?.error && feedback?.saved === "status" && (
+          <p className="aw-alert aw-alert--success" role="status">
+            Status ajustados manualmente. Os dados abaixo já estão atualizados.
+          </p>
+        )}
+        {!feedback?.error && feedback?.saved === "desarquivado" && !archived && (
+          <p className="aw-alert aw-alert--success" role="status">
+            Pedido desarquivado. Ele voltou às listas operacionais.
+          </p>
+        )}
+        {wasOrderReactivated(order) && (
+          <p className="aw-alert aw-alert--warning" role="status">
+            Este pedido estava arquivado e voltou às listas porque o pagamento mudou depois do arquivamento. Confira a situação antes de arquivar de novo.
+          </p>
+        )}
+        {archived && (
+          <ArchiveForm order={order} access={access} activeFilter={activeFilter} archive={false} />
+        )}
+
+        {!formsFirst && <OrderItemsBlock order={order} />}
+
+        <OperationForms
+          order={order}
+          fulfillment={fulfillment}
+          access={access}
+          invoiceConfig={invoiceConfig}
+          activeFilter={activeFilter}
+          primarySection={primarySection}
+          quickAction={quickAction}
+          shippingContext={shippingContext}
+          danfe={danfe}
+          openDanfe={feedback?.saved === "danfe" || String(feedback?.error || "").startsWith("danfe_")}
+        />
+
+        {formsFirst && <OrderItemsBlock order={order} />}
+
+        <div className="aw-disclosures">
+          {order.items.length > 0 && (
+            <details className="aw-disclosure">
+              <summary><span>Dados para fabricação e JSON</span></summary>
+              <GrasshopperSection order={order} />
+            </details>
+          )}
+
+          {order.technicalReviews?.length > 0 && (
+            <details className="aw-disclosure">
+              <summary><span>Revisão técnica</span></summary>
+              <pre className="brief-preview"><CopyValue label="revisão técnica" value={order.technicalReviews[0].notes} /></pre>
+            </details>
+          )}
+
+          {(payment || order.metadata?.paymentReview || order.metadata?.paymentAlerts?.length > 0) && (
+            <details className="aw-disclosure" open={Boolean(order.metadata?.paymentReview) || undefined}>
+              <summary>
+                <span>Pagamento Mercado Pago</span>
+                <small>{pt(getPaymentStatusLabel(order.paymentStatus || payment?.status))}</small>
+              </summary>
+              {order.metadata?.paymentReview && <p className="aw-alert aw-alert--warning">Revisão de pagamento pendente. Confira este pedido no painel do Mercado Pago antes de produzir ou expedir.</p>}
+              {order.metadata?.paymentAlerts?.length > 0 && <p className="aw-note">{order.metadata.paymentAlerts.length} alerta(s) de pagamento registrado(s). Confira duplicidade, disputa ou reembolso no painel do Mercado Pago.</p>}
+              <dl className="aw-kv aw-kv--3">
+                <Fact label="Preferência" value={payment?.providerPreferenceId} mono />
+                <Fact label="Pagamento" value={order.metadata?.paymentReview?.providerPaymentId || payment?.providerPaymentId} mono />
+                <Fact label="Status" value={pt(getPaymentStatusLabel(order.paymentStatus || payment?.status))} />
+              </dl>
+              {payment?.status && order.paymentStatus && payment.status !== order.paymentStatus && (
+                <p className="aw-note">No Mercado Pago o pagamento consta como {pt(getPaymentStatusLabel(payment.status)).toLowerCase()}; o status do pedido foi ajustado manualmente.</p>
+              )}
+            </details>
+          )}
+
+          <StatusOverrideSection order={order} access={access} activeFilter={activeFilter} />
+
+          {!archived && (
+            <details className="aw-disclosure">
+              <summary><span>Arquivar pedido</span></summary>
+              <p className="aw-note">
+                Tira o pedido das listas e dos contadores do painel. Não cancela pedido, pagamento nem nota fiscal, e o cliente continua vendo o pedido na conta. Ele fica na aba Arquivados e pode ser desarquivado a qualquer momento.
+              </p>
+              {hasOpenWork && (
+                <p className="aw-alert aw-alert--warning">
+                  Este pedido ainda tem pendências de produção, nota fiscal, expedição ou conferência. Arquivado, ele some dessas filas.
+                </p>
+              )}
+              <ArchiveForm order={order} access={access} activeFilter={activeFilter} archive />
+            </details>
+          )}
         </div>
-
-        <aside className="aw-detail__side" aria-label={`Resumo do pedido ${order.orderNumber}`}>
-          <section className="aw-side-block" aria-labelledby={`progress-${order.id}`}>
-            <h3 className="aw-side-block__title" id={`progress-${order.id}`}>Andamento</h3>
-            <StepChecklist steps={steps} />
-          </section>
-
-          <section className="aw-side-block" aria-labelledby={`customer-${order.id}`}>
-            <h3 className="aw-side-block__title" id={`customer-${order.id}`}>Cliente</h3>
-            <dl className="aw-facts">
-              <Fact label="Nome" value={order.customer.name} fallback="Sem nome" />
-              {customerDocument && <Fact label="CPF/CNPJ" value={customerDocument} mono />}
-              <Fact label="E-mail" value={order.customer.email} fallback="Sem e-mail" />
-              <Fact label="Telefone" value={order.customer.contact} fallback="Sem telefone" />
-              <Fact label="Entrega" value={shippingAddress} fallback="Sem endereço cadastrado" />
-            </dl>
-            {shippingAddress && <AddressFields address={order.metadata.shippingAddress} />}
-          </section>
-
-          {commerce && (
-            <section className="aw-side-block" aria-labelledby={`commerce-${order.id}`}>
-              <h3 className="aw-side-block__title" id={`commerce-${order.id}`}>Valores</h3>
-              <dl className="aw-totals">
-                <Fact label="Produtos" value={formatCurrency(commerce.itemsSubtotalBrl)} />
-                <Fact label="Desconto" value={commerce.discount?.applied ? `-${formatCurrency(commerce.discount.amountBrl)}` : formatCurrency(0)} />
-                <Fact label="Frete" value={formatCurrency(commerce.shipping?.amountBrl || 0)}>
-                  {commerce.shipping && <small><CopyValue label="detalhes do frete" value={formatShippingDetail(commerce.shipping)} /></small>}
-                </Fact>
-                <Fact className="aw-totals__total" label="Total" value={formatCurrency(commerce.totalBrl)} />
-              </dl>
-            </section>
-          )}
-
-          {/* So quando ha numero, chave, ID ou detalhe: o status sozinho ja aparece em Andamento. */}
-          {invoiceHasDetails && (
-            <section className="aw-side-block" aria-labelledby={`invoice-${order.id}`}>
-              <h3 className="aw-side-block__title" id={`invoice-${order.id}`}>Nota fiscal</h3>
-              <dl className="aw-facts">
-                <Fact label="Status" value={pt(getInvoiceStatusLabel(invoice.status))} />
-                {invoice.number && <Fact label="Número NF" value={invoice.number} />}
-                {invoice.series && <Fact label="Série" value={invoice.series} />}
-                {invoice.accessKey && <Fact label="Chave de acesso" value={invoice.accessKey} mono />}
-                {invoice.providerId && <Fact label="ID da NF" value={invoice.providerId} mono />}
-                {invoice.statusDetail && <Fact label="Detalhes da NF" value={invoice.statusDetail} />}
-              </dl>
-            </section>
-          )}
-        </aside>
       </div>
-    </details>
+
+      <aside className="aw-detail__side" aria-label={`Resumo do pedido ${order.orderNumber}`}>
+        <section className="aw-side-block" aria-labelledby={`progress-${order.id}`}>
+          <h3 className="aw-side-block__title" id={`progress-${order.id}`}>Andamento</h3>
+          <StepChecklist steps={steps} />
+        </section>
+
+        <section className="aw-side-block" aria-labelledby={`customer-${order.id}`}>
+          <h3 className="aw-side-block__title" id={`customer-${order.id}`}>Cliente</h3>
+          <dl className="aw-facts">
+            <Fact label="Nome" value={order.customer.name} fallback="Sem nome" />
+            {customerDocument && <Fact label="CPF/CNPJ" value={customerDocument} mono />}
+            <Fact label="E-mail" value={order.customer.email} fallback="Sem e-mail" />
+            <Fact label="Telefone" value={order.customer.contact} fallback="Sem telefone" />
+            <Fact label="Entrega" value={shippingAddress} fallback="Sem endereço cadastrado" />
+          </dl>
+          {shippingAddress && <AddressFields address={order.metadata.shippingAddress} />}
+        </section>
+
+        {commerce && (
+          <section className="aw-side-block" aria-labelledby={`commerce-${order.id}`}>
+            <h3 className="aw-side-block__title" id={`commerce-${order.id}`}>Valores</h3>
+            <dl className="aw-totals">
+              <Fact label="Produtos" value={formatCurrency(commerce.itemsSubtotalBrl)} />
+              <Fact label="Desconto" value={commerce.discount?.applied ? `-${formatCurrency(commerce.discount.amountBrl)}` : formatCurrency(0)} />
+              <Fact label="Frete" value={formatCurrency(commerce.shipping?.amountBrl || 0)}>
+                {commerce.shipping && <small><CopyValue label="detalhes do frete" value={formatShippingDetail(commerce.shipping)} /></small>}
+              </Fact>
+              <Fact className="aw-totals__total" label="Total" value={formatCurrency(commerce.totalBrl)} />
+            </dl>
+          </section>
+        )}
+
+        {/* So quando ha numero, chave, ID ou detalhe: o status sozinho ja aparece em Andamento. */}
+        {invoiceHasDetails && (
+          <section className="aw-side-block" aria-labelledby={`invoice-${order.id}`}>
+            <h3 className="aw-side-block__title" id={`invoice-${order.id}`}>Nota fiscal</h3>
+            <dl className="aw-facts">
+              <Fact label="Status" value={pt(getInvoiceStatusLabel(invoice.status))} />
+              {invoice.number && <Fact label="Número NF" value={invoice.number} />}
+              {invoice.series && <Fact label="Série" value={invoice.series} />}
+              {invoice.accessKey && <Fact label="Chave de acesso" value={invoice.accessKey} mono />}
+              {invoice.providerId && <Fact label="ID da NF" value={invoice.providerId} mono />}
+              {invoice.statusDetail && <Fact label="Detalhes da NF" value={invoice.statusDetail} />}
+            </dl>
+          </section>
+        )}
+      </aside>
+    </div>
   );
 }
 
@@ -1347,7 +1391,7 @@ async function syncPrintFileJobs(formData) {
     return;
   }
 
-  const { active: orders } = await listAdminOrders();
+  const { active: orders } = await listFullAdminOrders();
   await syncSiteOrderPrintJobs(orders);
   revalidateAdminOrderPaths();
 }
@@ -1410,21 +1454,6 @@ async function cancelAutomatedInvoice(formData) {
   revalidateAdminOrderPaths();
 }
 
-// Pedidos do painel separados em ativos e arquivados. As duas consultas tem
-// limite proprio, para que arquivados nao ocupem a janela dos pedidos ativos.
-// Um pedido marcado cujo pagamento mudou volta para os ativos.
-async function listAdminOrders() {
-  const [unmarked, marked] = await Promise.all([
-    listOrders({ limit: 200, archive: "exclude" }),
-    listOrders({ limit: 200, archive: "only" })
-  ]);
-  const { active: reactivated, archived } = splitArchivedOrders(marked);
-  const active = reactivated.length
-    ? [...unmarked, ...reactivated].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    : unmarked;
-  return { active, archived };
-}
-
 function buildOrderRows(orders, queue, { archived = false } = {}) {
   const queueByOrderId = new Map(queue.map((item) => [item.order.id, item]));
 
@@ -1435,12 +1464,10 @@ function buildOrderRows(orders, queue, { archived = false } = {}) {
       order,
       fulfillment,
       archived,
-      queuePosition: queued?.queuePosition || null,
-      capacity: queued?.capacity || null
+      queuePosition: queued?.queuePosition || null
     };
     return {
       ...row,
-      nextAction: getNextOrderAction(row),
       filters: archived ? ["arquivados"] : getRowFilters(row)
     };
   });
@@ -2046,16 +2073,15 @@ function formatShipmentNotificationStatus(notification = {}) {
     || "Ao salvar a expedição como Expedido, o cliente recebe um e-mail. Transportadora e rastreio entram na mensagem quando informados.";
 }
 
+const adminDateTime = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
+
 function formatDateTime(value) {
   if (!value) return "data não informada";
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "data não informada";
 
-  return new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short"
-  }).format(date);
+  return adminDateTime.format(date);
 }
 
 function cleanFormValue(value) {
