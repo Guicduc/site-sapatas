@@ -584,8 +584,14 @@ PRODUCT_CONFIGS = [
         "slider_order": ["diametro","profundidade","alturaBase"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 120,
-            "required_samples": [{}, {"alturaBase": 2}, {"alturaBase": 10}],
+            # 3 eixos: mesma ordem de grandeza da sapata esferica (~1000).
+            "target_per_group": 1000,
+            # Cantos min/max e extremos de cada eixo vem do sampler generico.
+            "include_boundaries": True,
+            # Padrao, extremos ja usados e tubos redondos comuns (1/2" a 2").
+            "required_samples": [{}, {"alturaBase": 2}, {"alturaBase": 10}] + [
+                {"diametro": diametro} for diametro in (13, 16, 19, 22, 25, 32, 38, 50)
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -604,8 +610,17 @@ PRODUCT_CONFIGS = [
         "slider_order": ["largura","profundidadePerfil","profundidade","alturaBase"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 180,
-            "required_samples": [{}, {"alturaBase": 2}, {"alturaBase": 10}],
+            # 4 eixos: mesma ordem de grandeza do treno quadrado com pinos (~1400).
+            "target_per_group": 1400,
+            "include_boundaries": True,
+            # Padrao, extremos ja usados, metalons comuns e duas barras chatas.
+            "required_samples": [{}, {"alturaBase": 2}, {"alturaBase": 10}] + [
+                {"largura": largura, "profundidadePerfil": perfil}
+                for largura, perfil in (
+                    (15, 15), (20, 20), (25, 25), (30, 20), (30, 30), (40, 20), (40, 40),
+                    (50, 30), (50, 50), (60, 40), (60, 60), (70, 30), (25, 3), (38, 5),
+                )
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -625,8 +640,15 @@ PRODUCT_CONFIGS = [
         "slider_order": ["largura","trechoReto","profundidade","alturaBase"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 180,
-            "required_samples": [{}, {"alturaBase": 2}, {"alturaBase": 10}],
+            # 4 eixos: mesma ordem de grandeza do treno quadrado com pinos (~1400).
+            "target_per_group": 1400,
+            "include_boundaries": True,
+            # Padrao, extremos ja usados e oblongos comuns (largura x total):
+            # 16x30, 20x40, 20x48, 25x50, 30x60, 30x70, 40x80.
+            "required_samples": [{}, {"alturaBase": 2}, {"alturaBase": 10}] + [
+                {"largura": largura, "trechoReto": trecho}
+                for largura, trecho in ((16, 14), (20, 20), (20, 28), (25, 25), (30, 30), (30, 40), (40, 40))
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -646,8 +668,14 @@ PRODUCT_CONFIGS = [
         "slider_order": ["diametro","profundidade","angulo"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 120,
-            "required_samples": [{}],
+            # 3 eixos: mesma ordem de grandeza da sapata esferica (~1000).
+            "target_per_group": 1000,
+            "include_boundaries": True,
+            # Padrao, tubos redondos comuns no angulo padrao e angulos redondos
+            # no diametro padrao.
+            "required_samples": [{}]
+            + [{"diametro": diametro} for diametro in (13, 16, 19, 22, 25, 32, 38, 50)]
+            + [{"angulo": angulo} for angulo in (5, 10, 20, 25)],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -666,8 +694,13 @@ PRODUCT_CONFIGS = [
         "slider_order": ["diametro","comprimento","espessura","anguloRetencao"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 180,
-            "required_samples": [{}],
+            # 4 eixos, mesma categoria da sapata U (~1500 por superficie).
+            "target_per_group": 1500,
+            "include_boundaries": True,
+            # Padrao e tubos redondos comuns dentro de 12-32 mm.
+            "required_samples": [{}] + [
+                {"diametro": diametro} for diametro in (13, 16, 19, 22, 25, 32)
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -686,9 +719,18 @@ PRODUCT_CONFIGS = [
         "has_neck": False,
         "slider_order": ["diametroFuro","espessuraChapa","parede","abaLargura"],
         "sampling": {
-            "halton_groups": [{}],
-            "target_per_group": 180,
-            "required_samples": [{}],
+            # Parede do colar e fixa em 1,6 mm no site: so ela fica fora do Halton.
+            "halton_groups": [{"parede": 1.6}],
+            "target_per_group": 1200,
+            "include_boundaries": True,
+            "required_samples": [{}] + [
+                {"diametroFuro": diameter, "espessuraChapa": thickness}
+                for diameter in (8, 10, 12, 16, 20, 25, 30, 35, 40, 50, 60)
+                for thickness in (3, 12, 15, 18, 25)
+            ] + [
+                {"abaLargura": flange}
+                for flange in (1.5, 2, 4, 5, 8)
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -707,9 +749,20 @@ PRODUCT_CONFIGS = [
         "has_neck": False,
         "slider_order": ["larguraFuro","comprimentoFuro","espessuraChapa","parede","abaLargura"],
         "sampling": {
-            "halton_groups": [{}],
-            "target_per_group": 240,
-            "required_samples": [{}],
+            # Parede do colar e fixa em 1,6 mm no site: so ela fica fora do Halton.
+            "halton_groups": [{"parede": 1.6}],
+            "target_per_group": 1500,
+            "include_boundaries": True,
+            "required_samples": [{}] + [
+                {"larguraFuro": width, "comprimentoFuro": length, "espessuraChapa": thickness}
+                for width in (8, 10, 12, 16, 20, 25, 30)
+                for length in (30, 40, 50, 60, 80, 100, 120, 150)
+                for thickness in (3, 15, 18)
+                if length >= width + 10
+            ] + [
+                {"abaLargura": flange}
+                for flange in (1.5, 2, 4, 5, 8)
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -730,8 +783,16 @@ PRODUCT_CONFIGS = [
         "slider_order": ["diametroFuro","espessuraChapa","abaLargura","alturaCabeca"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 181,
-            "required_samples": [{}, {"alturaCabeca": 12}],
+            "target_per_group": 1200,
+            "include_boundaries": True,
+            "required_samples": [{}, {"alturaCabeca": 12}] + [
+                {"diametroFuro": diameter, "espessuraChapa": thickness}
+                for diameter in (3, 4, 5, 6, 8, 10, 12)
+                for thickness in (1, 3, 6, 10)
+            ] + [
+                {"alturaCabeca": head}
+                for head in (1.5, 2, 3, 6, 8)
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -751,8 +812,16 @@ PRODUCT_CONFIGS = [
         "slider_order": ["diametroFuro","espessuraChapa","abaLargura","alturaCabeca"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 180,
-            "required_samples": [{}],
+            "target_per_group": 1200,
+            "include_boundaries": True,
+            "required_samples": [{}] + [
+                {"diametroFuro": diameter, "espessuraChapa": thickness}
+                for diameter in (6, 8, 10, 12, 16, 20, 25, 30, 40, 50)
+                for thickness in (1, 3, 6, 15, 18, 20)
+            ] + [
+                {"alturaCabeca": head}
+                for head in (1, 2, 3, 4, 5)
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -772,8 +841,22 @@ PRODUCT_CONFIGS = [
         "slider_order": ["comprimento","espessuraMordente","alturaProtecao","interferencia"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 180,
-            "required_samples": [{}],
+            "target_per_group": 1200,
+            "include_boundaries": True,
+            "required_samples": [
+                {},
+                {"comprimento": 75},
+                {"comprimento": 125},
+                {"comprimento": 150},
+                {"espessuraMordente": 8},
+                {"espessuraMordente": 10},
+                {"espessuraMordente": 15},
+                {"alturaProtecao": 18},
+                {"alturaProtecao": 30},
+                {"interferencia": 0.3},
+                {"interferencia": 0.8},
+                {"interferencia": 1},
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -814,8 +897,24 @@ PRODUCT_CONFIGS = [
         "slider_order": ["espessuraTampo","aba","parede","raioTampo"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 180,
-            "required_samples": [{}],
+            "target_per_group": 1200,
+            "include_boundaries": True,
+            "required_samples": [
+                {},
+                {"espessuraTampo": 15},
+                {"espessuraTampo": 20},
+                {"espessuraTampo": 25},
+                {"espessuraTampo": 30},
+                {"espessuraTampo": 36},
+                {"espessuraTampo": 40},
+                {"aba": 25},
+                {"aba": 40},
+                {"parede": 3},
+                {"parede": 5},
+                {"raioTampo": 3},
+                {"raioTampo": 5},
+                {"raioTampo": 10},
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -835,8 +934,24 @@ PRODUCT_CONFIGS = [
         "slider_order": ["diametroCabo","quantidadeCanais","comprimento","alturaBase"],
         "sampling": {
             "halton_groups": [{}],
-            "target_per_group": 180,
-            "required_samples": [{}],
+            "target_per_group": 1200,
+            "include_boundaries": True,
+            "required_samples": [
+                {},
+                {"quantidadeCanais": 1},
+                {"quantidadeCanais": 2},
+                {"quantidadeCanais": 4},
+                {"quantidadeCanais": 5},
+                {"diametroCabo": 4},
+                {"diametroCabo": 5},
+                {"diametroCabo": 8},
+                {"diametroCabo": 10},
+                {"comprimento": 25},
+                {"comprimento": 30},
+                {"alturaBase": 2},
+                {"alturaBase": 3},
+                {"alturaBase": 4},
+            ],
         },
         "sample_strategy": "product_halton",
         "parameters": {
@@ -1037,6 +1152,23 @@ def product_variation_plan(product_config):
         values = dict(defaults)
         values.update(overrides)
         add_planned_variation(plan, seen, values)
+
+    # Cubra os limites antes da sequência Halton, sem variar medidas fixas do grupo.
+    if sampling.get("include_boundaries"):
+        for group in halton_groups:
+            center = dict(defaults)
+            center.update(group)
+            keys = [key for key in product_config["slider_order"] if key not in group]
+            bounds = [(parameters[key]["min"], parameters[key]["max"]) for key in keys]
+            for key, endpoints in zip(keys, bounds):
+                for endpoint in endpoints:
+                    values = dict(center)
+                    values[key] = endpoint
+                    add_planned_variation(plan, seen, values)
+            for corner in itertools.product(*bounds):
+                values = dict(center)
+                values.update(zip(keys, corner))
+                add_planned_variation(plan, seen, values)
 
     if TARGETED_SAMPLES_ONLY:
         return plan

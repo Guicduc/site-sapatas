@@ -12,7 +12,8 @@ import { calculateUnitProductionCost } from "../../lib/pricing-cost.js";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "../..");
 const catalogDir = path.join(repoRoot, "catalog", "products");
-const outputPath = path.join(repoRoot, "Produtos", "logs", "pricing-coverage-audit.json");
+const draftsOnly = process.argv.includes("--drafts-only");
+const outputPath = path.join(repoRoot, "Produtos", "logs", draftsOnly ? "pricing-coverage-drafts.json" : "pricing-coverage-audit.json");
 const neighborCount = 8;
 const highErrorThreshold = 0.25;
 const maxMedianRelativeError = Number(process.env.PRICING_COVERAGE_MAX_MEDIAN_ERROR || 0.08);
@@ -20,7 +21,7 @@ const maxHighErrorRate = Number(process.env.PRICING_COVERAGE_MAX_HIGH_ERROR_RATE
 const checkMode = process.argv.includes("--check");
 
 async function main() {
-  const products = await readActiveProducts();
+  const products = await readProducts(draftsOnly ? "draft" : "active");
   const surfaces = publicSurfaces(products);
   const reports = surfaces.map((surface) => auditSurface(surface));
   const modelReports = surfaces.map((surface) => auditRuntimeModel(surface));
@@ -152,13 +153,13 @@ function auditRuntimeModel(surface) {
   };
 }
 
-async function readActiveProducts() {
+async function readProducts(status) {
   const names = (await fs.readdir(catalogDir)).filter((name) => name.endsWith(".json")).sort();
   const products = [];
 
   for (const name of names) {
     const product = JSON.parse(await fs.readFile(path.join(catalogDir, name), "utf8"));
-    if (product.status === "active") {
+    if (product.status === status) {
       products.push(product);
     }
   }
