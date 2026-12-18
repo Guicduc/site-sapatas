@@ -151,6 +151,22 @@ npm run export:gh
 ```
 
 O modo direcionado exporta somente assinaturas requeridas que ainda nao existem no dataset.
+Com `include_boundaries`, isso também inclui os extremos de cada medida e todas as
+combinações de mínimos e máximos. Medidas fixadas em `halton_groups` ficam constantes.
+
+Para aumentar a cobertura, ajuste `target_per_group` e use `GH_APPEND_DATASET=true`
+com `GH_TARGETED_SAMPLES_ONLY=false`. Restrinja `GH_ONLY` aos nomes dos arquivos
+Grasshopper desejados, separados por vírgulas. A meta inclui as amostras existentes
+do grupo. Nos passa-fios só contam as linhas com parede de 1,6 mm. Use
+`ORCA_SLICE_ONLY_MISSING=true` ao fatiar para preservar as linhas já válidas.
+
+Depois de regenerar os preços, execute também as verificações dos rascunhos.
+Elas gravam relatórios separados e mantêm os mesmos limites de erro da loja.
+
+```powershell
+npm run pricing:coverage -- --drafts-only
+npm run pricing:check -- --drafts-only
+```
 
 A sapata trenó quadrada usa dois arquivos Grasshopper e duas superfícies de preço:
 

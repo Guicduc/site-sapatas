@@ -1,0 +1,145 @@
+{
+  "productId": "organizador-cabo-mesa",
+  "status": "draft",
+  "name": "Organizador de cabos de mesa",
+  "description": "Mantém os cabos separados sobre a mesa. Cada canal recebe um cabo do mesmo diâmetro.",
+  "category": {
+    "slug": "casa-organizacao",
+    "formatSlug": "organizador-cabo"
+  },
+  "seo": {
+    "familySlug": "organizador-cabo-mesa"
+  },
+  "skuPrefix": "BF-CO-OC",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "diametroCabo",
+      "quantidadeCanais",
+      "comprimento",
+      "alturaBase"
+    ],
+    "parameterCodes": {
+      "diametroCabo": "DC",
+      "quantidadeCanais": "QC",
+      "comprimento": "CO",
+      "alturaBase": "AB"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "cable-organizer",
+  "ui": {
+    "fixation": "fita dupla face",
+    "summaryName": "Organizador de cabos de mesa",
+    "applications": [
+      "mesas de trabalho",
+      "escritório",
+      "cabeceira"
+    ],
+    "measurementGuide": [
+      "Meça o diâmetro externo do cabo, incluindo a capa. O canal já inclui 0,4 mm de folga no diâmetro.",
+      "Use fita dupla face para fixar a base na mesa. A fita não acompanha a peça."
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/organizador-cabo-mesa-product.png",
+      "alt": "Organizador grafite com três canais circulares e rasgos de entrada voltados para a frente"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/organizador-cabo-mesa-product.png",
+      "alt": "Organizador grafite com três canais circulares e rasgos de entrada voltados para a frente"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/organizador-cabo-mesa-uso.png",
+      "alt": "Organizador grafite preso à borda de uma mesa de madeira, segurando três cabos USB"
+    }
+  ],
+  "notes": [],
+  "parameters": [
+    {
+      "key": "diametroCabo",
+      "label": "Diâmetro externo do cabo",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 3,
+      "max": 12,
+      "step": 0.5,
+      "default": 6,
+      "role": "primary-width"
+    },
+    {
+      "key": "quantidadeCanais",
+      "label": "Número de cabos",
+      "type": "dimension",
+      "unit": "un",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 3,
+      "role": "fastener-count"
+    },
+    {
+      "key": "comprimento",
+      "label": "Comprimento da base no sentido do cabo",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "default": 16,
+      "role": "secondary-width"
+    },
+    {
+      "key": "alturaBase",
+      "label": "Espessura da base sob os canais",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 1.5,
+      "max": 6,
+      "step": 0.5,
+      "default": 2.5,
+      "role": "base-height"
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Organizador_Cabo_Mesa.gh",
+        "modelVersion": "organizador-cabo-mesa-gh-v1",
+        "sliderOrder": [
+          "diametroCabo",
+          "quantidadeCanais",
+          "comprimento",
+          "alturaBase"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "casa-organizacao:organizador-cabo:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}

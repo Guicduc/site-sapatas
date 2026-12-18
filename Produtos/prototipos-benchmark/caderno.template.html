@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baseforma | Aprovação de peças</title>
+<style>
+*{box-sizing:border-box}body{font-family:"Segoe UI",Arial,sans-serif;color:#252925;background:#f8f7f2;margin:0}
+header,main{max-width:1400px;margin:auto;padding:18px clamp(16px,3vw,48px)}header{border-bottom:1px solid #c8ccc6;display:flex;align-items:center;justify-content:space-between;gap:1em}
+h1{font-size:clamp(16px,2vw,24px);margin:0}a{color:#245943}main{display:grid;grid-template-columns:minmax(190px,24%) 1fr;gap:clamp(15px,3vw,44px)}
+nav{border-right:1px solid #c8ccc6;padding-right:14px}nav a{display:block;text-decoration:none;padding:7px 9px;font-size:15px;color:inherit}nav a[aria-current]{background:#dce7de;border-left:3px solid #285d46;font-weight:600}
+h2{font-size:clamp(24px,3vw,38px);line-height:1.1;margin:8px 0}h3{margin:20px 0 8px;font-size:18px}p{line-height:1.48;max-width:82ch;margin:8px 0}video{width:100%;max-height:51vh;background:#efefe9;border:1px solid #c8ccc6;display:block;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:.45em;text-align:right;border-bottom:1px solid #d8dad2}td:first-child,th:first-child{text-align:left}small{color:#4d5f54}
+summary{cursor:pointer;padding:.5em 0}label{display:none}article{min-width:0}select{padding:8px;width:100%}a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #34795d}
+@media(max-width:740px){header,main{padding:12px}main{display:block}nav{display:none}label{display:block;margin-bottom:18px}video{max-height:none}th,td{padding:5px 2px;font-size:13px}}
+</style>
+<header><h1>Baseforma · Aprovação de peças</h1><a href="precos.csv">Tabela de preços (CSV)</a></header>
+<main><nav aria-label="Peças em ordem de prioridade" id="menu"></nav>
+<article><label>Escolher peça<select id="select"></select></label>
+<small id="stage"></small><h2 id="title"></h2><p id="reason"></p>
+<video id="video" controls playsinline preload="metadata" aria-label="Configurações do modelo Grasshopper"></video>
+<a id="gh">Abrir definição Grasshopper</a> · <a id="stl">STL da medida padrão</a>
+<h3>Encaixe e fabricação</h3><p id="notes"></p>
+<h3>Preço por corpo impresso</h3><table><thead><tr><th>Configuração</th><th>TPU (g)</th><th>Minutos</th><th>Custo</th><th>Sugerido</th></tr></thead><tbody id="prices"></tbody></table>
+<p id="kit"></p>
+<p id="trial"></p>
+<p><small>Orca Slicer, P2S, TPU a 220 °C e camada de 0,2 mm. Custo de impressão e preço sugerido por unidade. Feltro, ferragens, adesivo, montagem e frete são adicionais quando aplicáveis. Os valores se referem às configurações fatiadas.</small></p>
+<details><summary>Medidas das configurações acima</summary><div id="dimensions"></div></details>
+</article></main>
+<script>
+const pieces=/*DATA*/[];
+const stages={P1:"Primeira rodada",P2:"Segunda rodada",P3:"Sob consulta"};
+const fmt=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
+const brl=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const el=id=>document.getElementById(id);
+function tag(name,text){const n=document.createElement(name);n.textContent=text;return n}
+for(const [key,stage] of Object.entries(stages)){
+  el("menu").append(tag("h3",stage));
+  const group=document.createElement("optgroup");group.label=stage;el("select").append(group);
+  for(const p of pieces.filter(p=>p.prioridade===key)){
+    const a=tag("a",p.title);a.href="#"+p.id;el("menu").append(a);
+    const opt=tag("option",p.title);opt.value=p.id;group.append(opt);
+  }
+}
+function show(){
+  const p=pieces.find(p=>"#"+p.id===location.hash)||pieces[0];
+  el("select").value=p.id;
+  for(const a of el("menu").querySelectorAll("a")){
+    if(a.hash==="#"+p.id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+  }
+  el("stage").textContent=stages[p.prioridade]+" · "+p.uso;
+  el("title").textContent=p.title;el("notes").textContent=p.notes;el("reason").textContent=p.motivo;
+  el("video").src="videos/"+p.id+".mp4#t=0.05";el("gh").href="definicoes/"+p.id+".gh";
+  el("stl").href="amostras/"+p.id+"/default.stl";el("prices").replaceChildren();el("dimensions").replaceChildren();
+  const titles={min:"Mínima",default:"Padrão",max:"Máxima"};
+  const individual=[...p.parameters].sort((a,b)=>(a.unit!=="°")-(b.unit!=="°")).slice(0,2);
+  for(const x of individual)titles[x.key+"-max"]=x.label+" ↑";
+  const unit=p.prices.find(s=>s.configuracao==="default");
+  el("kit").textContent="Multiplicador proposto: "+fmt.format(unit.multiplicador_proposto)+"× o custo de impressão."+
+    (Number(unit.unidades_por_conjunto)>1?" Conjunto padrão com "+unit.unidades_por_conjunto+" corpos impressos: "+brl.format(unit.preco_corpos_conjunto_brl)+".":"");
+  el("trial").replaceChildren();
+  if(p.trial){
+    const t=p.trial;
+    el("trial").append("A mesma peça padrão com 35% de preenchimento usa "+fmt.format(t.gramas)+" g em "+fmt.format(t.minutos)+" min. Preço sugerido por unidade: "+brl.format(t.preco_sugerido_corpo_brl)+". ");
+    const a=tag("a","Comparar os fatiamentos");a.href="ensaio-carga.csv";el("trial").append(a);
+  }
+  for(const s of p.prices.filter(s=>titles[s.configuracao]||s.configuracao.startsWith("pesquisa-"))){
+    const v=JSON.parse(s.parametros);
+    const title=titles[s.configuracao]||(v.largura+" × "+v.profundidadePerfil+" mm");
+    const tr=tag("tr","");
+    for(const val of [title,fmt.format(s.gramas),fmt.format(s.minutos),brl.format(s.custo_tpu_impresso_brl),brl.format(s.preco_sugerido_corpo_brl)])tr.append(tag("td",val));
+    el("prices").append(tr);const line=tag("p","");line.append(tag("strong",title+" · "));
+    line.append(p.parameters.map(param=>param.label+" "+fmt.format(v[param.key])+" "+param.unit).join(" / "));el("dimensions").append(line);
+  }
+}
+el("select").addEventListener("change",()=>{location.hash=el("select").value});
+window.addEventListener("hashchange",show);show();
+</script></html>

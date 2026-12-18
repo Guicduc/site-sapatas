@@ -1,0 +1,89 @@
+[
+  {
+    "id": "apoio-vaso-drenante",
+    "title": "Apoio drenante para vaso",
+    "parameters": [
+      {
+        "key": "diametro",
+        "label": "Diâmetro de apoio",
+        "min": 28,
+        "default": 42,
+        "max": 60,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "altura",
+        "label": "Elevação do vaso",
+        "min": 8,
+        "default": 12,
+        "max": 20,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "larguraCanal",
+        "label": "Largura dos canais",
+        "min": 3,
+        "default": 6,
+        "max": 10,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "profundidadeCanal",
+        "label": "Profundidade dos canais",
+        "min": 2,
+        "default": 3,
+        "max": 5,
+        "step": 0.5,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Unidade com quatro saídas de água. Distribuir ao menos três apoios à mesma altura sob a base rígida de um vaso. Imprimir com os canais para cima. Conferir estabilidade, vazão com substrato úmido e envelhecimento do TPU nas condições de uso. Preço por apoio."
+  },
+  {
+    "id": "capa-mordente-morsa",
+    "title": "Capa de mordente para morsa",
+    "parameters": [
+      {
+        "key": "comprimento",
+        "label": "Comprimento do mordente",
+        "min": 50,
+        "default": 100,
+        "max": 160,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "espessuraMordente",
+        "label": "Espessura da chapa do mordente",
+        "min": 6,
+        "default": 12,
+        "max": 20,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaProtecao",
+        "label": "Altura da face de proteção",
+        "min": 12,
+        "default": 22,
+        "max": 35,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "interferencia",
+        "label": "Avanço da nervura traseira",
+        "min": 0.3,
+        "default": 0.5,
+        "max": 1,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Duas capas iguais compõem o par. O arquivo e o preço de impressão correspondem a uma unidade. A aba traseira precisa de 9 mm livres atrás do mordente. A nervura comprime a chapa e a face lisa protege o acabamento da peça. Imprimir apoiando o dorso plano da capa na mesa. Conferir retenção e deformação durante um aperto leve de acabamento.",
+    "ghFile": "Capa_Mordente_Morsa.gh"
+  }
+]

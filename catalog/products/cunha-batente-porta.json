@@ -1,0 +1,147 @@
+{
+  "productId": "cunha-batente-porta",
+  "status": "draft",
+  "name": "Cunha batente de porta",
+  "description": "Cunha de tamanho único com 110 mm de comprimento, 35 mm de largura e 24 mm de altura. A ponta tem 2 mm.",
+  "category": {
+    "slug": "casa-organizacao",
+    "formatSlug": "cunha-porta"
+  },
+  "seo": {
+    "familySlug": "cunha-batente-porta"
+  },
+  "skuPrefix": "BF-CO-CP",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "comprimento",
+      "largura",
+      "alturaMaxima",
+      "alturaPonta"
+    ],
+    "parameterCodes": {
+      "comprimento": "CO",
+      "largura": "LA",
+      "alturaMaxima": "AM",
+      "alturaPonta": "PT"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "door-wedge",
+  "ui": {
+    "fixation": "apoio por atrito no piso",
+    "summaryName": "Cunha batente de porta",
+    "applications": [
+      "portas",
+      "janelas",
+      "casa"
+    ],
+    "measurementGuide": [
+      "Meça a fresta sob a porta no ponto em que deseja travá-la. A fresta precisa ser maior que 2 mm e menor que 24 mm."
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/cunha-batente-porta-product.png",
+      "alt": "Cunha grafite com rampa, platô traseiro e abertura transversal em forma de gota"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/cunha-batente-porta-product.png",
+      "alt": "Cunha grafite com rampa, platô traseiro e abertura transversal em forma de gota"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/cunha-batente-porta-uso.png",
+      "alt": "Cunha grafite segurando uma porta clara aberta, com a ponta sob a porta e o furo lateral visível"
+    }
+  ],
+  "notes": [],
+  "parameters": [
+    {
+      "key": "comprimento",
+      "label": "Comprimento",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 60,
+      "max": 160,
+      "step": 1,
+      "default": 110,
+      "role": "secondary-width",
+      "fixed": true
+    },
+    {
+      "key": "largura",
+      "label": "Largura",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 20,
+      "max": 60,
+      "step": 1,
+      "default": 35,
+      "role": "primary-width",
+      "fixed": true
+    },
+    {
+      "key": "alturaMaxima",
+      "label": "Altura máxima",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 12,
+      "max": 40,
+      "step": 1,
+      "default": 24,
+      "role": "base-height",
+      "fixed": true
+    },
+    {
+      "key": "alturaPonta",
+      "label": "Altura da ponta",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 1,
+      "max": 6,
+      "step": 0.1,
+      "default": 2,
+      "fixed": true
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Cunha_Batente_Porta.gh",
+        "modelVersion": "cunha-batente-porta-gh-v1",
+        "sliderOrder": [
+          "comprimento",
+          "largura",
+          "alturaMaxima",
+          "alturaPonta"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "casa-organizacao:cunha-porta:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}

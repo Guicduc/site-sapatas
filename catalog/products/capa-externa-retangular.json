@@ -1,0 +1,148 @@
+{
+  "productId": "capa-externa-retangular",
+  "status": "draft",
+  "name": "Capa externa retangular",
+  "description": "Veste a ponta do metalon, do tubo quadrado ou da barra chata.",
+  "category": {
+    "slug": "capa-externa",
+    "formatSlug": "retangular"
+  },
+  "seo": {
+    "familySlug": "capa-externa-retangular"
+  },
+  "skuPrefix": "BF-CE-RT",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "largura",
+      "profundidadePerfil",
+      "profundidade",
+      "alturaBase"
+    ],
+    "parameterCodes": {
+      "largura": "LA",
+      "profundidadePerfil": "PP",
+      "profundidade": "PR",
+      "alturaBase": "AB"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "cap-rect",
+  "ui": {
+    "fixation": "encaixe externo por pressão",
+    "summaryName": "Capa externa para metalon e barra chata",
+    "applications": [
+      "metalon",
+      "barra chata",
+      "tubos quadrados"
+    ],
+    "measurementGuide": [
+      "Meça as duas faces externas do perfil. Para perfil quadrado, use a mesma medida nas duas.",
+      "A profundidade indica quanto o tubo entra na capa. A altura da base é a espessura de material sob a ponta do tubo."
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/capa-externa-retangular-product.png",
+      "alt": "Capa de TPU grafite com cavidade retangular e cantos levemente arredondados"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/capa-externa-retangular-product.png",
+      "alt": "Capa de TPU grafite com cavidade retangular e cantos levemente arredondados"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/capa-externa-retangular-uso.png",
+      "alt": "Capa grafite envolvendo a ponta do metalon retangular de um móvel"
+    }
+  ],
+  "notes": [],
+  "parameters": [
+    {
+      "key": "largura",
+      "label": "Largura externa",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 10,
+      "max": 70,
+      "step": 1,
+      "default": 40,
+      "role": "primary-width"
+    },
+    {
+      "key": "profundidadePerfil",
+      "label": "Segunda medida externa",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 3,
+      "max": 60,
+      "step": 1,
+      "default": 25,
+      "role": "secondary-width"
+    },
+    {
+      "key": "profundidade",
+      "label": "Profundidade útil de encaixe",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "default": 18,
+      "role": "neck-height"
+    },
+    {
+      "key": "alturaBase",
+      "label": "Altura da base",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 3,
+      "role": "base-height"
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Capa_Externa_Retangular.gh",
+        "modelVersion": "capa-externa-retangular-gh-v2",
+        "sliderOrder": [
+          "largura",
+          "profundidadePerfil",
+          "profundidade",
+          "alturaBase"
+        ],
+        "technicalDefaults": {
+          "folga": 0.2
+        }
+      },
+      "pricing": {
+        "surfaceId": "capa-externa:retangular:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}

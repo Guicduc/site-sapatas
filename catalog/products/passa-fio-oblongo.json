@@ -1,0 +1,158 @@
+{
+  "productId": "passa-fio-oblongo",
+  "status": "draft",
+  "name": "Passa-fio oblongo",
+  "description": "Acabamento para recorte oblongo de passagem de cabos.",
+  "category": {
+    "slug": "passa-fio",
+    "formatSlug": "oblongo"
+  },
+  "seo": {
+    "familySlug": "passa-fio-oblongo"
+  },
+  "skuPrefix": "BF-PF-OB",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "larguraFuro",
+      "comprimentoFuro",
+      "espessuraChapa",
+      "parede",
+      "abaLargura"
+    ],
+    "parameterCodes": {
+      "larguraFuro": "LF",
+      "comprimentoFuro": "CF",
+      "espessuraChapa": "EC",
+      "parede": "PA",
+      "abaLargura": "AL"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "grommet-oblong",
+  "ui": {
+    "fixation": "colar com lábio de trava",
+    "summaryName": "Passa-fio oblongo para painel",
+    "applications": [
+      "mesas de escritório",
+      "racks",
+      "painéis"
+    ],
+    "measurementGuide": [
+      "Meça o recorte na chapa. A parede do colar é fixa em 1,6 mm. Confira a passagem livre no desenho."
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/passa-fio-oblongo-product.png",
+      "alt": "Passa-fio oblongo em TPU grafite, com aba baixa e rasgos nas duas pontas arredondadas"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/passa-fio-oblongo-product.png",
+      "alt": "Passa-fio oblongo em TPU grafite, com aba baixa e rasgos nas duas pontas arredondadas"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/passa-fio-oblongo-uso.png",
+      "alt": "Três cabos passam pelo ilhós oblongo instalado no painel metálico superior de um rack"
+    }
+  ],
+  "notes": [],
+  "parameters": [
+    {
+      "key": "larguraFuro",
+      "label": "Largura do furo oblongo",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 8,
+      "max": 30,
+      "step": 0.5,
+      "default": 16,
+      "role": "primary-width"
+    },
+    {
+      "key": "comprimentoFuro",
+      "label": "Comprimento total do furo",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 30,
+      "max": 150,
+      "step": 1,
+      "default": 50,
+      "role": "secondary-width"
+    },
+    {
+      "key": "espessuraChapa",
+      "label": "Espessura do painel",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 0.5,
+      "max": 25,
+      "step": 0.5,
+      "default": 3,
+      "role": "wall-thickness"
+    },
+    {
+      "key": "parede",
+      "fixed": true,
+      "label": "Parede do colar",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 1.2,
+      "max": 3,
+      "step": 0.1,
+      "default": 1.6,
+      "role": "wall-thickness"
+    },
+    {
+      "key": "abaLargura",
+      "label": "Aba além do furo, por lado",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 1.5,
+      "max": 8,
+      "step": 0.5,
+      "default": 3
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Passa_Fio_Oblongo.gh",
+        "modelVersion": "passa-fio-oblongo-gh-v1",
+        "sliderOrder": [
+          "larguraFuro",
+          "comprimentoFuro",
+          "espessuraChapa",
+          "parede",
+          "abaLargura"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "passa-fio:oblongo:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}

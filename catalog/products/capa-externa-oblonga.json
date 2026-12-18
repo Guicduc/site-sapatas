@@ -1,0 +1,147 @@
+{
+  "productId": "capa-externa-oblonga",
+  "status": "draft",
+  "name": "Capa externa oblonga",
+  "description": "Veste a ponta do tubo oblongo, com duas extremidades semicirculares.",
+  "category": {
+    "slug": "capa-externa",
+    "formatSlug": "oblonga"
+  },
+  "seo": {
+    "familySlug": "capa-externa-oblonga"
+  },
+  "skuPrefix": "BF-CE-OB",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "largura",
+      "trechoReto",
+      "profundidade",
+      "alturaBase"
+    ],
+    "parameterCodes": {
+      "largura": "LA",
+      "trechoReto": "TR",
+      "profundidade": "PR",
+      "alturaBase": "AB"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "cap-oblong",
+  "ui": {
+    "fixation": "encaixe externo por pressão",
+    "summaryName": "Capa externa para tubo oblongo",
+    "applications": [
+      "tubos oblongos",
+      "perfis de estádio",
+      "reposição"
+    ],
+    "measurementGuide": [
+      "A profundidade indica quanto o tubo entra na capa. A altura da base é a espessura de material sob a ponta do tubo."
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/capa-externa-oblonga-product.png",
+      "alt": "Capa grafite com abertura alongada, lados paralelos e extremidades semicirculares"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/capa-externa-oblonga-product.png",
+      "alt": "Capa grafite com abertura alongada, lados paralelos e extremidades semicirculares"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/capa-externa-oblonga-uso.png",
+      "alt": "Capa grafite encaixada por fora de uma perna metálica de perfil oblongo"
+    }
+  ],
+  "notes": [],
+  "parameters": [
+    {
+      "key": "largura",
+      "label": "Largura do perfil",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "default": 20,
+      "role": "primary-width"
+    },
+    {
+      "key": "trechoReto",
+      "label": "Trecho reto entre semicírculos",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "default": 20,
+      "role": "secondary-width"
+    },
+    {
+      "key": "profundidade",
+      "label": "Profundidade útil de encaixe",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "default": 18,
+      "role": "neck-height"
+    },
+    {
+      "key": "alturaBase",
+      "label": "Altura da base",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 3,
+      "role": "base-height"
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Capa_Externa_Oblonga.gh",
+        "modelVersion": "capa-externa-oblonga-gh-v2",
+        "sliderOrder": [
+          "largura",
+          "trechoReto",
+          "profundidade",
+          "alturaBase"
+        ],
+        "technicalDefaults": {
+          "folga": 0.2
+        }
+      },
+      "pricing": {
+        "surfaceId": "capa-externa:oblonga:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}

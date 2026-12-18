@@ -4,14 +4,16 @@ import { fileURLToPath } from "node:url";
 
 import {
   calculatePriceBreakdown,
+  calculateUnitSalePrice,
   getInitialValues,
-  productCategories,
   validateConfiguration
 } from "../../lib/configurator-data.js";
+import { buildRegistryProductCategories } from "../../lib/product-registry.js";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "../..");
-const outputPath = path.join(repoRoot, "Produtos", "logs", "pricing-sweep-diagnostics.json");
+const draftsOnly = process.argv.includes("--drafts-only");
+const outputPath = path.join(repoRoot, "Produtos", "logs", draftsOnly ? "pricing-sweep-drafts.json" : "pricing-sweep-diagnostics.json");
 const checkMode = process.argv.includes("--check");
 const monotonicToleranceBrl = Number(process.env.PRICING_MONOTONIC_TOLERANCE_BRL || 0.05);
 const inverseDimensionKeys = new Set(["paredeTubo"]);
@@ -20,8 +22,9 @@ async function main() {
   const sweepSummary = [];
   const failures = [];
 
-  for (const category of productCategories) {
-    for (const format of category.formats.filter((item) => item.status === "active")) {
+  const status = draftsOnly ? "draft" : "active";
+  for (const category of buildRegistryProductCategories({ includeDrafts: draftsOnly })) {
+    for (const format of category.formats.filter((item) => item.status === status)) {
       for (const variant of variantsForFormat(format)) {
         const defaults = valuesForVariant(format, variant);
         const surfaceId = calculatePriceBreakdown(format, defaults, 1).surfaceId;
@@ -30,7 +33,7 @@ async function main() {
           : null;
 
         for (const parameter of format.parameters) {
-          if (parameter.type === "boolean" || (parameter.dependsOn && !defaults[parameter.dependsOn])) {
+          if (parameter.fixed || parameter.type === "boolean" || (parameter.dependsOn && !defaults[parameter.dependsOn])) {
             continue;
           }
 
@@ -42,7 +45,7 @@ async function main() {
               return {
                 value,
                 unitPriceBrl: breakdown.unitPriceBrl,
-                rawUnitPriceBrl: rawUnitPrice(format, breakdown),
+                rawUnitPriceBrl: rawUnitPrice(breakdown),
                 pricingMode: breakdown.pricingMode,
                 configurationValid: configurationIssues.length === 0,
                 pricingAvailable: breakdown.pricingAvailable,
@@ -134,34 +137,31 @@ async function main() {
 }
 
 function variantsForFormat(format) {
+  if (format.pricingVariantSlug) return [format.pricingVariantSlug];
   return format.parameters.some((parameter) => parameter.key === "pescoco")
     ? ["sem-haste", "haste"]
     : ["sem-haste"];
 }
 
 function valuesForVariant(format, variant) {
+  if (format.pricingVariantSlug) return getInitialValues(format);
   return {
     ...getInitialValues(format),
     ...(variant === "haste" ? { pescoco: true } : { pescoco: false })
   };
 }
 
-function rawUnitPrice(format, breakdown) {
+function rawUnitPrice(breakdown) {
   if (!breakdown.pricingAvailable) {
     return 0;
   }
-  const multiplier = format.skuPrefix?.includes("PI") ? 1.7 : 4;
-  return Math.max(0.3, roundMoneyUp(Number(breakdown.orcaDirectUnitCostBrl || 0) * multiplier));
-}
-
-function roundMoneyUp(value) {
-  return Math.ceil(Number(value || 0) / 0.25) * 0.25;
+  return calculateUnitSalePrice(breakdown.orcaDirectUnitCostBrl, breakdown.saleMultiplier);
 }
 
 function sweepContexts(format, variant, sweptParameter) {
   const defaults = valuesForVariant(format, variant);
   const activeParameters = format.parameters.filter((parameter) => {
-    return parameter.type !== "boolean" && (!parameter.dependsOn || defaults[parameter.dependsOn]);
+    return !parameter.fixed && parameter.type !== "boolean" && (!parameter.dependsOn || defaults[parameter.dependsOn]);
   });
   const contexts = [{ id: "default", values: defaults }];
 

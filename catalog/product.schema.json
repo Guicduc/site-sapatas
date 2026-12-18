@@ -228,6 +228,10 @@
           "dependsOn": {
             "type": "string",
             "description": "Chave de um parâmetro boolean que ativa este parâmetro."
+          },
+          "metricOnly": {
+            "type": "boolean",
+            "description": "Mantém o parâmetro em mm no modo polegadas (ex.: rosca métrica)."
           }
         },
         "if": { "properties": { "type": { "const": "dimension" } } },

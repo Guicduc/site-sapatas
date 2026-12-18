@@ -3,17 +3,25 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 
 import { resolveVariant } from "@/lib/client-configurator-data";
-import { MEASUREMENT_SYSTEMS, formatMeasurement } from "@/lib/measurement-units";
+import { MEASUREMENT_SYSTEMS, formatMeasurement, getParameterMeasurementSystem } from "@/lib/measurement-units";
+import { lineRenderersA, lineSideBySideA } from "@/components/drawings/line-2026-12-a";
+import { lineRenderersB, lineSideBySideB } from "@/components/drawings/line-2026-12-b";
 
-const canvasWidth = 720;
-const canvasHeight = 500;
+export const canvasWidth = 720;
+export const canvasHeight = 500;
 const viewBox = `0 0 ${canvasWidth} ${canvasHeight}`;
-const viewLabelX = 62;
-const topViewY = 170;
-const baseBottomY = 440;
+export const viewLabelX = 62;
+export const topViewY = 170;
+export const baseBottomY = 440;
 const MeasurementSystemContext = createContext(MEASUREMENT_SYSTEMS.METRIC);
 // Copia decorativa (desenho compacto fixo no mobile): fora da ordem de foco e do leitor de tela.
 const DecorativeContext = createContext(false);
+// Parametros do formato: cotas de medidas finas continuam em mm no modo imperial.
+const ParametersContext = createContext([]);
+
+export function useDecorativeDrawing() {
+  return useContext(DecorativeContext);
+}
 // Cotas horizontais mais curtas que isto levam o texto para fora da seta, sem cobrir o traco.
 const SHORT_DIMENSION_LENGTH = 64;
 // Desenho compacto: recorte da vista (superior ou frontal) que contem a cota em edicao, na
@@ -38,10 +46,13 @@ const geometryRenderers = Object.freeze({
   "base-rect-screw": BaseRectScrew,
   "screw-square": BaseRectScrew,
   "base-u": BaseU,
-  "base-u-rect": BaseURect
+  "base-u-rect": BaseURect,
+  // Linha 2026-12: renderizadores em components/drawings/line-2026-12-{a,b}.jsx.
+  ...lineRenderersA,
+  ...lineRenderersB
 });
 // Vistas lado a lado ficam inteiras no desenho compacto; nas outras, so a vista com a cota ativa.
-const SIDE_BY_SIDE_GEOMETRIES = new Set(["base-u", "base-u-rect", "base-oblong"]);
+const SIDE_BY_SIDE_GEOMETRIES = new Set(["base-u", "base-u-rect", "base-oblong", ...lineSideBySideA, ...lineSideBySideB]);
 
 export function getGeometryRenderer(type) {
   return geometryRenderers[type] || null;
@@ -154,6 +165,7 @@ export function ParametricDrawing({
   return (
     <MeasurementSystemContext.Provider value={measurementSystem}>
       <DecorativeContext.Provider value={compact}>
+      <ParametersContext.Provider value={format.parameters || []}>
       <div className={`drawing-panel${compact ? " drawing-panel--compact" : ""}`}>
         <svg
           ref={svgRef}
@@ -191,6 +203,7 @@ export function ParametricDrawing({
         )}
         </svg>
       </div>
+      </ParametersContext.Provider>
       </DecorativeContext.Provider>
     </MeasurementSystemContext.Provider>
   );
@@ -929,7 +942,7 @@ function BaseRectScrew({ format, values, activeKey, onSelect }) {
   );
 }
 
-function roundedBaseSection(left, right, top, bottom, bottomRadius) {
+export function roundedBaseSection(left, right, top, bottom, bottomRadius) {
   return `
     M ${left} ${top}
     H ${right}
@@ -940,7 +953,7 @@ function roundedBaseSection(left, right, top, bottom, bottomRadius) {
     Z`;
 }
 
-function countersunkHoleSection(cx, top, bottom, shaftDiameter, countersinkDiameter, countersinkDepth) {
+export function countersunkHoleSection(cx, top, bottom, shaftDiameter, countersinkDiameter, countersinkDepth) {
   const shaftHalf = shaftDiameter / 2;
   const countersinkHalf = countersinkDiameter / 2;
   const countersinkTop = bottom - countersinkDepth;
@@ -955,11 +968,11 @@ function countersunkHoleSection(cx, top, bottom, shaftDiameter, countersinkDiame
     Z`;
 }
 
-function scaleFeatureProportionally(featureValue, referenceValue, referenceSize) {
+export function scaleFeatureProportionally(featureValue, referenceValue, referenceSize) {
   return (Number(featureValue) / Math.max(Number(referenceValue), 0.1)) * Number(referenceSize);
 }
 
-function capsulePath(cx, cy, width, height) {
+export function capsulePath(cx, cy, width, height) {
   const safeWidth = Math.max(0.1, Number(width || 0.1));
   const safeHeight = Math.max(0.1, Number(height || 0.1));
 
@@ -993,11 +1006,11 @@ function capsulePath(cx, cy, width, height) {
     Z`;
 }
 
-function scaleBaseHeight(value, { scale = 5.2, min = 8, max = 52 } = {}) {
+export function scaleBaseHeight(value, { scale = 5.2, min = 8, max = 52 } = {}) {
   return clamp(Number(value || 0) * scale, min, max);
 }
 
-function scaleRangeDimension(value, { maxValue, maxSize, minSize = 0, readableCurve = 0 }) {
+export function scaleRangeDimension(value, { maxValue, maxSize, minSize = 0, readableCurve = 0 }) {
   const safeValue = Math.max(0.1, Number(value || 0.1));
   const safeMaxValue = Math.max(safeValue, Number(maxValue || safeValue));
 
@@ -1015,7 +1028,7 @@ function scaleRangeDimension(value, { maxValue, maxSize, minSize = 0, readableCu
   return clamp(safeValue * scale, Math.min(minSize, maxSize), maxSize);
 }
 
-function scalePlanDimensions(
+export function scalePlanDimensions(
   widthValue,
   heightValue,
   {
@@ -1069,7 +1082,7 @@ function scalePlanDimensions(
   };
 }
 
-function scaleReadableAxis(value, { maxValue, maxSize, minSize, curve }) {
+export function scaleReadableAxis(value, { maxValue, maxSize, minSize, curve }) {
   const safeValue = Math.max(0.1, Number(value || 0.1));
   const safeMaxValue = Math.max(safeValue, Number(maxValue || safeValue));
   const denominator = 1 - Math.exp(-safeMaxValue / curve);
@@ -1080,13 +1093,13 @@ function scaleReadableAxis(value, { maxValue, maxSize, minSize, curve }) {
   return clamp(scaledValue, Math.min(minSize, maxSize), maxSize);
 }
 
-function cornerRadius(width, height, { max, ratio }) {
+export function cornerRadius(width, height, { max, ratio }) {
   const shortestSide = Math.min(Number(width || 0), Number(height || 0));
 
   return Math.min(max, shortestSide / 2, shortestSide * ratio);
 }
 
-function parameterMax(format, key, fallback) {
+export function parameterMax(format, key, fallback) {
   return format?.parameters?.find((parameter) => parameter.key === key)?.max ?? fallback;
 }
 
@@ -1345,7 +1358,7 @@ function BaseURect({ format, values, activeKey, onSelect }) {
 }
 
 // Pino com farpa: haste reta e cabeca conica mais larga, apoiado no fundo do canal.
-function barbedPinPath(cx, baseY, width, height) {
+export function barbedPinPath(cx, baseY, width, height) {
   const stem = width / 2;
   const barb = stem + Math.min(3, width * 0.22);
   const barbY = baseY - height * 0.55;
@@ -1364,7 +1377,7 @@ function barbedPinPath(cx, baseY, width, height) {
 }
 
 // Linha de ruptura em S na ponta do tubo, que continua alem da sapata.
-function tubeBreakPath(x, fromY, toY) {
+export function tubeBreakPath(x, fromY, toY) {
   const middle = (fromY + toY) / 2;
   const direction = toY > fromY ? 1 : -1;
   const quarter = Math.abs(toY - fromY) / 4;
@@ -1373,7 +1386,7 @@ function tubeBreakPath(x, fromY, toY) {
 }
 
 // Valor de um parametro que esta ativo (sem dependsOn ou com o toggle ligado); senao null.
-function activeParameterValue(format, values, key) {
+export function activeParameterValue(format, values, key) {
   const parameter = format?.parameters?.find((item) => item.key === key);
   if (!parameter || (parameter.dependsOn && !values?.[parameter.dependsOn])) {
     return null;
@@ -1383,7 +1396,7 @@ function activeParameterValue(format, values, key) {
 }
 
 // Chamada dos pinos (quantidade e diametro do furo): editavel, leva ao campo do diametro.
-function PinCallout({ x, y, leader, count, diameter, paramKeys, activeKey, onSelect }) {
+export function PinCallout({ x, y, leader, count, diameter, paramKeys, activeKey, onSelect }) {
   const measurementSystem = useContext(MeasurementSystemContext);
   const decorative = useContext(DecorativeContext);
   const displayDiameter = formatMeasurement(diameter, "mm", measurementSystem);
@@ -1410,7 +1423,7 @@ function PinCallout({ x, y, leader, count, diameter, paramKeys, activeKey, onSel
 }
 
 // Anotacao fixa do desenho (folga, tubo): nao e cota editavel.
-function DrawingNote({ x, y, text, anchor = "start", leader, muted = false }) {
+export function DrawingNote({ x, y, text, anchor = "start", leader, muted = false }) {
   return (
     <g className={`drawing-note${muted ? " is-muted" : ""}`}>
       {leader && <path className="technical-projection" d={leader} fill="none" />}
@@ -1419,7 +1432,7 @@ function DrawingNote({ x, y, text, anchor = "start", leader, muted = false }) {
   );
 }
 
-function ViewTitle({ x, y, lines, anchor = "middle" }) {
+export function ViewTitle({ x, y, lines, anchor = "middle" }) {
   return (
     <text className="drawing-view-title" x={x} y={y} style={{ textAnchor: anchor }}>
       {lines.map((line, index) => (
@@ -1431,11 +1444,14 @@ function ViewTitle({ x, y, lines, anchor = "middle" }) {
   );
 }
 
-function Dimension({ x1, y1, x2, y2, label, paramKey, activeKey, onSelect }) {
-  const active = activeKey === paramKey;
+export function Dimension({ x1, y1, x2, y2, label, paramKey, activeKey, onSelect }) {
   const measurementSystem = useContext(MeasurementSystemContext);
   const decorative = useContext(DecorativeContext);
-  const displayLabel = formatDimensionLabel(label, measurementSystem);
+  const parameters = useContext(ParametersContext);
+  const parameter = parameters.find((item) => item.key === paramKey);
+  const active = !parameter?.fixed && activeKey === paramKey;
+  const editable = !decorative && !parameter?.fixed;
+  const displayLabel = formatDimensionLabel(label, getParameterMeasurementSystem(parameter, measurementSystem));
   const startX = Number(x1);
   const startY = Number(y1);
   const endX = Number(x2);
@@ -1472,17 +1488,27 @@ function Dimension({ x1, y1, x2, y2, label, paramKey, activeKey, onSelect }) {
   return (
     <g
       className={`dimension${active ? " is-active" : ""}${short ? " is-short" : ""}`}
-      role={decorative ? undefined : "button"}
-      tabIndex={decorative ? -1 : 0}
-      aria-label={decorative ? undefined : `Editar medida de ${displayLabel}`}
-      onClick={() => onSelect(paramKey)}
-      onKeyDown={(event) => {
+      style={editable ? undefined : { cursor: "default" }}
+      role={editable ? "button" : undefined}
+      tabIndex={editable ? 0 : undefined}
+      aria-label={!editable ? undefined : `Editar medida de ${displayLabel}`}
+      onClick={editable ? () => onSelect(paramKey) : undefined}
+      onKeyDown={!editable ? undefined : (event) => {
         if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
           onSelect(paramKey);
         }
       }}
     >
-      <line x1={lineX1} y1={lineY1} x2={lineX2} y2={lineY2} markerStart="url(#arrow)" markerEnd="url(#arrow)" />
+      {/* Cota de comprimento zero fica clicavel pelo texto, sem setas empilhadas. */}
+      <line
+        x1={lineX1}
+        y1={lineY1}
+        x2={lineX2}
+        y2={lineY2}
+        markerStart={length > 0 ? "url(#arrow)" : undefined}
+        markerEnd={length > 0 ? "url(#arrow)" : undefined}
+      />
       <text x={labelX} y={labelY} style={{ textAnchor }}>{displayLabel}</text>
     </g>
   );
@@ -1539,7 +1565,7 @@ function ScrewFeatureCallout({
   );
 }
 
-function formatDimensionLabel(label, measurementSystem) {
+export function formatDimensionLabel(label, measurementSystem) {
   const match = String(label).match(/^(-?\d+(?:\.\d+)?) mm$/);
 
   return match
@@ -1547,6 +1573,6 @@ function formatDimensionLabel(label, measurementSystem) {
     : label;
 }
 
-function clamp(value, min, max) {
+export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }

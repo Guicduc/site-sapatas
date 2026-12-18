@@ -17,7 +17,12 @@
         "src": "/brand/categoria-ponteira-interna-tubo.png",
         "alt": "Ponteiras internas Baseforma para tubos redondos, quadrados e oblongos"
       },
-      "applications": ["cadeiras", "mesas", "serralheria", "mobiliário autoral"]
+      "applications": [
+        "cadeiras",
+        "mesas",
+        "serralheria",
+        "mobiliário autoral"
+      ]
     },
     {
       "slug": "sapata-base-lisa",
@@ -35,7 +40,12 @@
         "src": "/brand/categoria-sapata-base-lisa.png",
         "alt": "Sapatas lisas Baseforma redondas e quadradas para pés de móveis"
       },
-      "applications": ["poltronas", "banquinhos", "bases metálicas", "móveis autorais"]
+      "applications": [
+        "poltronas",
+        "banquinhos",
+        "bases metálicas",
+        "móveis autorais"
+      ]
     },
     {
       "slug": "sapata-com-parafuso",
@@ -53,7 +63,12 @@
         "src": "/products/final/sapata-com-parafuso-quadrada-family.png",
         "alt": "Sapatas Baseforma redondas e quadradas com furo central para parafuso"
       },
-      "applications": ["cadeiras", "mesas", "poltronas", "bases de madeira e metal"]
+      "applications": [
+        "cadeiras",
+        "mesas",
+        "poltronas",
+        "bases de madeira e metal"
+      ]
     },
     {
       "slug": "sapata-esferica",
@@ -71,7 +86,12 @@
         "src": "/products/final/sapata-esferica-family.png",
         "alt": "Sapatas esféricas (ponteiras bola) Baseforma para tubos redondos"
       },
-      "applications": ["cadeiras tubulares", "mesas", "estruturas metálicas", "reposição"]
+      "applications": [
+        "cadeiras tubulares",
+        "mesas",
+        "estruturas metálicas",
+        "reposição"
+      ]
     },
     {
       "slug": "sapata-u",
@@ -89,7 +109,125 @@
         "src": "/products/final/sapata-u-family-v2.png",
         "alt": "Sapata U Baseforma para o tubo redondo de cadeiras base trenó"
       },
-      "applications": ["estruturas metálicas", "mobiliário", "tubos redondos", "tubos quadrados e retangulares"]
+      "applications": [
+        "estruturas metálicas",
+        "mobiliário",
+        "tubos redondos",
+        "tubos quadrados e retangulares"
+      ]
+    },
+    {
+      "slug": "capa-externa",
+      "name": "Capa externa para tubo e perfil",
+      "publicName": "Capa externa para tubo e perfil",
+      "seoTitle": "Capa externa para tubo e metalon",
+      "heading": "Capa externa para tubo e perfil, sob medida",
+      "lead": "Escolha o perfil redondo, retangular, oblongo ou inclinado e informe as medidas externas do tubo e a profundidade de encaixe.",
+      "eyebrow": "Encaixe por fora do perfil",
+      "description": "Capa de TPU que veste a ponta do tubo, do metalon ou da barra chata.",
+      "baseType": "perfil externo",
+      "primaryFixation": "encaixe externo por pressão",
+      "cardVisualProductId": "capa-externa-retangular",
+      "image": {
+        "src": "/products/final/capa-externa-retangular-product.png",
+        "alt": "Capa externa para tubo e perfil Baseforma"
+      },
+      "applications": [
+        "serralheria",
+        "mobiliário",
+        "reposição",
+        "perfis fora de série"
+      ]
+    },
+    {
+      "slug": "passa-fio",
+      "name": "Passa-fio para painel",
+      "publicName": "Passa-fio para painel e tampo",
+      "seoTitle": "Passa-fio sob medida para painel e tampo",
+      "heading": "Passa-fio redondo ou oblongo, sob medida",
+      "lead": "Informe o furo do painel e a espessura da chapa. O colar atravessa o painel e trava atrás dele, sem cola.",
+      "eyebrow": "Acabamento de furo de cabos",
+      "description": "Passa-fio de TPU para furo redondo ou oblongo em painel, tampo e marcenaria. Furo e espessura do painel sob medida.",
+      "baseType": "furo em painel",
+      "primaryFixation": "colar com lábio de trava",
+      "cardVisualProductId": "passa-fio-oblongo",
+      "image": {
+        "src": "/products/final/passa-fio-oblongo-product.png",
+        "alt": "Passa-fio para painel e tampo Baseforma"
+      },
+      "applications": [
+        "marcenaria",
+        "mesas de escritório",
+        "painéis",
+        "racks"
+      ]
+    },
+    {
+      "slug": "batente-painel",
+      "name": "Batente e tampão para painel",
+      "publicName": "Batente e tampão para painel",
+      "seoTitle": "Batente de pressão e tampão para furo de painel",
+      "heading": "Batente de pressão e tampão cego, sob medida",
+      "lead": "Informe o furo, a espessura da chapa e quanto a cabeça deve aparecer. A farpa trava atrás do painel.",
+      "eyebrow": "Encaixe em furo de chapa",
+      "description": "Batente de pressão e tampão cego de TPU para furo de chapa, painel e porta de armário. Furo e chapa sob medida.",
+      "baseType": "furo em chapa",
+      "primaryFixation": "farpa de pressão",
+      "cardVisualProductId": "batente-pressao-painel",
+      "image": {
+        "src": "/products/final/batente-pressao-painel-product.png",
+        "alt": "Batente e tampão para painel Baseforma"
+      },
+      "applications": [
+        "portas de armário",
+        "chapas metálicas",
+        "painéis",
+        "acabamento"
+      ]
+    },
+    {
+      "slug": "montagem-oficina",
+      "name": "Peças para montagem e oficina",
+      "publicName": "Peças de montagem e oficina",
+      "seoTitle": "Capa para mordente de morsa sob medida",
+      "heading": "Capa para mordente de morsa",
+      "lead": "Informe as medidas do mordente para proteger a peça durante o aperto.",
+      "eyebrow": "Montagem e bancada",
+      "description": "Capa de TPU para revestir o mordente da morsa.",
+      "baseType": "montagem",
+      "primaryFixation": "encaixe",
+      "cardVisualProductId": "capa-mordente-morsa",
+      "image": {
+        "src": "/products/final/capa-mordente-morsa-product.png",
+        "alt": "Capa para mordente de morsa"
+      },
+      "applications": [
+        "oficina",
+        "equipamentos leves",
+        "bancada",
+        "montagem"
+      ]
+    },
+    {
+      "slug": "casa-organizacao",
+      "name": "Casa e organização",
+      "publicName": "Casa e organização",
+      "seoTitle": "Cunha de porta, protetor de quina e organizador de cabos",
+      "heading": "Peças para casa e escritório",
+      "lead": "Escolha a cunha de tamanho padrão ou configure o protetor de quina e o organizador de cabos.",
+      "eyebrow": "Uso diário sob medida",
+      "description": "Cunha de porta, protetor de quina e organizador de cabos em TPU.",
+      "baseType": "casa",
+      "primaryFixation": "apoio, encaixe ou fita",
+      "cardVisualProductId": "organizador-cabo-mesa",
+      "image": {
+        "src": "/products/final/organizador-cabo-mesa-product.png",
+        "alt": "Casa e organização Baseforma"
+      },
+      "applications": [
+        "casa",
+        "escritório"
+      ]
     }
   ]
 }

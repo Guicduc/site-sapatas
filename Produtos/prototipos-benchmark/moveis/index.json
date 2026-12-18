@@ -1,0 +1,444 @@
+[
+  {
+    "id": "capa-externa-redonda",
+    "title": "Capa externa redonda",
+    "parameters": [
+      {
+        "key": "diametro",
+        "label": "Diâmetro externo do tubo",
+        "min": 12,
+        "default": 25,
+        "max": 50,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "profundidade",
+        "label": "Profundidade útil de encaixe",
+        "min": 8,
+        "default": 18,
+        "max": 32,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaBase",
+        "label": "Altura da base",
+        "min": 2,
+        "default": 3,
+        "max": 10,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "folga",
+        "label": "Folga por lado",
+        "min": -0.3,
+        "default": 0,
+        "max": 0.5,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Encaixe pelo diâmetro externo. Sola ajustável de 2 a 10 mm (padrão de 3 mm), parede de 2,4 mm e chanfro de entrada de 0,6 mm. Folga negativa aperta o encaixe. Imprimir com a sola na mesa. Conferir retenção no tubo pintado.",
+    "ghFile": "Capa_Externa_Redonda.gh",
+    "technicalDefaults": {
+      "folga": 0
+    }
+  },
+  {
+    "id": "capa-externa-retangular",
+    "title": "Capa externa retangular",
+    "amostrasPesquisa": [
+      {
+        "largura": 60,
+        "profundidadePerfil": 40,
+        "profundidade": 18,
+        "folga": 0,
+        "alturaBase": 3
+      },
+      {
+        "largura": 64,
+        "profundidadePerfil": 42,
+        "profundidade": 18,
+        "folga": 0,
+        "alturaBase": 3
+      },
+      {
+        "largura": 65,
+        "profundidadePerfil": 35,
+        "profundidade": 18,
+        "folga": 0,
+        "alturaBase": 3
+      }
+    ],
+    "parameters": [
+      {
+        "key": "largura",
+        "label": "Largura externa",
+        "min": 10,
+        "default": 40,
+        "max": 70,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "profundidadePerfil",
+        "label": "Segunda medida externa",
+        "min": 3,
+        "default": 25,
+        "max": 60,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "profundidade",
+        "label": "Profundidade útil de encaixe",
+        "min": 8,
+        "default": 18,
+        "max": 32,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaBase",
+        "label": "Altura da base",
+        "min": 2,
+        "default": 3,
+        "max": 10,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "folga",
+        "label": "Folga por lado",
+        "min": -0.3,
+        "default": 0,
+        "max": 0.5,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Abrange perfis quadrados quando as duas medidas coincidem e barras chatas com seção a partir de 3 mm. Canto interno de 0,5 mm, parede de 2,4 mm, sola ajustável de 2 a 10 mm (padrão de 3 mm). Imprimir com a sola na mesa. Conferir o raio real dos cantos da barra. Na entrada reta, começar o teste com folga positiva de 0,2 mm por lado em perfil pintado ou com quinas pouco arredondadas.",
+    "ghFile": "Capa_Externa_Retangular.gh",
+    "technicalDefaults": {
+      "folga": 0.2
+    }
+  },
+  {
+    "id": "capa-externa-oblonga",
+    "title": "Capa externa oblonga",
+    "parameters": [
+      {
+        "key": "largura",
+        "label": "Largura do perfil",
+        "min": 10,
+        "default": 20,
+        "max": 40,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "trechoReto",
+        "label": "Trecho reto entre semicírculos",
+        "min": 5,
+        "default": 20,
+        "max": 60,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "profundidade",
+        "label": "Profundidade útil de encaixe",
+        "min": 8,
+        "default": 18,
+        "max": 32,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaBase",
+        "label": "Altura da base",
+        "min": 2,
+        "default": 3,
+        "max": 10,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "folga",
+        "label": "Folga por lado",
+        "min": -0.3,
+        "default": 0,
+        "max": 0.5,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Seção de estádio, com duas extremidades semicirculares. Comprimento total do perfil = largura + trecho reto. Parede de 2,4 mm e sola ajustável de 2 a 10 mm (padrão de 3 mm). Imprimir com a sola na mesa. Confirmar que a seção real termina em semicírculos. Na entrada reta, começar o teste com folga positiva de 0,2 mm por lado em perfil pintado ou com quinas pouco arredondadas.",
+    "ghFile": "Capa_Externa_Oblonga.gh",
+    "technicalDefaults": {
+      "folga": 0.2
+    }
+  },
+  {
+    "id": "capa-externa-triangular",
+    "title": "Capa externa triangular",
+    "parameters": [
+      {
+        "key": "lado",
+        "label": "Lado do triângulo equilátero",
+        "min": 15,
+        "default": 30,
+        "max": 55,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "profundidade",
+        "label": "Profundidade útil de encaixe",
+        "min": 8,
+        "default": 18,
+        "max": 32,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "folga",
+        "label": "Folga por lado",
+        "min": -0.3,
+        "default": 0,
+        "max": 0.5,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Encaixe para triângulo equilátero de faces retas. Folga medida perpendicularmente a cada face. Parede de 2,4 mm e sola de 3 mm. Imprimir com a sola na mesa e conferir os vértices do perfil. Na entrada reta, começar o teste com folga positiva de 0,2 mm por lado em perfil pintado ou com quinas pouco arredondadas.",
+    "technicalDefaults": {
+      "folga": 0.2
+    }
+  },
+  {
+    "id": "capa-cantoneira-l",
+    "title": "Capa para cantoneira L",
+    "parameters": [
+      {
+        "key": "abaX",
+        "label": "Largura da primeira aba",
+        "min": 14,
+        "default": 30,
+        "max": 50,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "abaY",
+        "label": "Largura da segunda aba",
+        "min": 14,
+        "default": 25,
+        "max": 50,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "espessuraPerfil",
+        "label": "Espessura das abas",
+        "min": 2,
+        "default": 3,
+        "max": 6,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "alivioRaiz",
+        "label": "Alívio na raiz da cantoneira",
+        "min": 2,
+        "default": 3,
+        "max": 6,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "profundidade",
+        "label": "Profundidade útil de encaixe",
+        "min": 8,
+        "default": 18,
+        "max": 32,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "folga",
+        "label": "Folga por lado",
+        "min": -0.3,
+        "default": 0,
+        "max": 0.5,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Capa para cantoneira de abas iguais ou diferentes e espessura uniforme. Sola de 3 mm e parede de 2,4 mm. Imprimir com a sola na mesa. Filetes e cordões de solda do perfil real pedem prova de encaixe. O alívio diagonal deve cobrir o raio de raiz do perfil laminado. Medir as duas abas e esse raio antes do teste. Na entrada reta, começar o teste com folga positiva de 0,2 mm por lado em perfil pintado ou com quinas pouco arredondadas.",
+    "technicalDefaults": {
+      "folga": 0.2
+    }
+  },
+  {
+    "id": "ponteira-inclinada",
+    "title": "Ponteira externa para perna inclinada",
+    "parameters": [
+      {
+        "key": "diametro",
+        "label": "Diâmetro externo do tubo",
+        "min": 12,
+        "default": 25,
+        "max": 50,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "profundidade",
+        "label": "Profundidade útil de encaixe",
+        "min": 8,
+        "default": 18,
+        "max": 32,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "angulo",
+        "label": "Inclinação a partir da vertical",
+        "min": 0,
+        "default": 15,
+        "max": 30,
+        "step": 1,
+        "unit": "°"
+      },
+      {
+        "key": "folga",
+        "label": "Folga por lado",
+        "min": -0.3,
+        "default": 0,
+        "max": 0.5,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Para tubo de extremidade cortada a 90° em relação ao próprio eixo. O assento acompanha o corte, e a superfície de contato fica horizontal. A espessura mínima sob a borda do tubo é de 3 mm. Imprimir com a sola na mesa. Girar a capa até apoiar a sola inteira e validar o arraste lateral.",
+    "ghFile": "Ponteira_Externa_Inclinada.gh",
+    "technicalDefaults": {
+      "folga": 0
+    }
+  },
+  {
+    "id": "treno-retencao-redondo",
+    "title": "Trenó com retenção para tubo redondo",
+    "parameters": [
+      {
+        "key": "diametro",
+        "label": "Diâmetro externo do tubo",
+        "min": 12,
+        "default": 20,
+        "max": 32,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "comprimento",
+        "label": "Comprimento do trenó",
+        "min": 20,
+        "default": 40,
+        "max": 65,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "espessura",
+        "label": "Espessura das garras",
+        "min": 1.6,
+        "default": 2.4,
+        "max": 3.2,
+        "step": 0.2,
+        "unit": "mm"
+      },
+      {
+        "key": "anguloRetencao",
+        "label": "Abraço acima da linha de centro",
+        "min": 18,
+        "default": 22,
+        "max": 32,
+        "step": 1,
+        "unit": "°"
+      }
+    ],
+    "notes": "A abertura mede (diâmetro + 0,3 mm + espessura) × cos(ângulo) − espessura. O contato inferior tem 3 mm de material ao centro. A peça imprime apoiada em uma face de extremidade, com o comprimento na vertical. Em uso deita no perfil, com o patim plano contra o piso. Testar abertura, retorno e arrancamento.",
+    "ghFile": "Sapata_Treno_Redonda_Retencao.gh"
+  },
+  {
+    "id": "capa-sobre-glide",
+    "title": "Capa de retenção sobre sapata",
+    "parameters": [
+      {
+        "key": "diametro",
+        "label": "Diâmetro maior da sapata",
+        "min": 16,
+        "default": 26,
+        "max": 45,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaGlide",
+        "label": "Altura até o ombro da sapata",
+        "min": 4,
+        "default": 9,
+        "max": 18,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "retencao",
+        "label": "Avanço radial do lábio",
+        "min": 0.5,
+        "default": 0.8,
+        "max": 1,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "O lábio abraça o ombro logo acima da sapata antiga. Vão interno com folga radial de 0,2 mm, sola de 3 mm e parede de 2,4 mm. Imprimir com a sola na mesa. Confirmar diâmetro do pescoço, altura do ombro e retorno do lábio. O avanço máximo de 1 mm dá interferência radial de 0,8 mm em relação à sapata nominal."
+  },
+  {
+    "id": "base-refil-feltro",
+    "title": "Base aparafusada para disco de feltro",
+    "parameters": [
+      {
+        "key": "diametroFeltro",
+        "label": "Diâmetro do disco de feltro",
+        "min": 16,
+        "default": 24,
+        "max": 40,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "rebaixo",
+        "label": "Profundidade do alojamento",
+        "min": 0.8,
+        "default": 1.2,
+        "max": 2,
+        "step": 0.2,
+        "unit": "mm"
+      },
+      {
+        "key": "diametroParafuso",
+        "label": "Diâmetro nominal do parafuso",
+        "min": 3,
+        "default": 4,
+        "max": 5,
+        "step": 0.5,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Imprimir com o alojamento voltado para cima. Montar a face plana no móvel com parafuso de cabeça escareada de 90° e aplicar o feltro adesivo. Usar feltro mais espesso que o alojamento e conferir a saliência sob carga. A cotação da impressão cobre a base de TPU; parafuso, feltro e montagem são adicionais."
+  }
+]

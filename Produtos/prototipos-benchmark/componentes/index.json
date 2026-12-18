@@ -1,0 +1,405 @@
+[
+  {
+    "id": "batente-pressao-painel",
+    "title": "Batente de pressão para painel",
+    "parameters": [
+      {
+        "key": "diametroFuro",
+        "label": "Diâmetro do furo no painel",
+        "min": 3,
+        "default": 4,
+        "max": 12,
+        "step": 0.1,
+        "unit": "mm"
+      },
+      {
+        "key": "espessuraChapa",
+        "label": "Espessura do painel",
+        "min": 0.5,
+        "default": 3,
+        "max": 10,
+        "step": 0.1,
+        "unit": "mm"
+      },
+      {
+        "key": "abaLargura",
+        "label": "Aba da cabeça além do furo, por lado",
+        "min": 1.5,
+        "default": 3,
+        "max": 9,
+        "step": 0.1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaCabeca",
+        "label": "Altura da cabeça",
+        "min": 1.5,
+        "default": 4,
+        "max": 12,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Desenho próprio de batente de encaixe para furo de chapa, sem copiar perfil de catálogo. Cabeça Ø furo + 2 × aba, haste do diâmetro do furo e farpa cônica que trava logo atrás do painel. Sobremedida da farpa: 0,12 × furo + 0,2 mm, entre 0,5 e 1,4 mm por lado; cone de entrada de 2 a 8 mm. A partir de furo de 5 mm, um furo axial com parede de 1,2 mm deixa a farpa fechar ao entrar. Imprimir com a face de contato na mesa; por isso a cabeça é plana com borda arredondada. Perfil abaulado ficaria para uma segunda versão, impressa de cabeça para cima. Conferir força de inserção e de arranque em furo de 3 mm (farpa maciça) e em chapa fina de 0,5 mm, em que a farpa fica a 0,5 mm da cabeça.",
+    "ghFile": "Batente_Pressao_Painel.gh"
+  },
+  {
+    "id": "passa-fio-redondo",
+    "title": "Passa-fio redondo para painel",
+    "parameters": [
+      {
+        "key": "diametroFuro",
+        "label": "Diâmetro do furo no painel",
+        "min": 8,
+        "default": 20,
+        "max": 60,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "espessuraChapa",
+        "label": "Espessura do painel",
+        "min": 0.5,
+        "default": 3,
+        "max": 25,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "parede",
+        "label": "Parede do colar",
+        "min": 1.2,
+        "default": 1.6,
+        "max": 3,
+        "step": 0.1,
+        "unit": "mm"
+      },
+      {
+        "key": "abaLargura",
+        "label": "Aba além do furo, por lado",
+        "min": 1.5,
+        "default": 3,
+        "max": 8,
+        "step": 0.5,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Ilhós com aba de 1,6 mm e colar que atravessa o painel e trava com lábio atrás dele. Passagem livre = furo − 2 × parede (mínimo 2 mm). Colar 0,1 mm menor que o furo por lado; lábio de 0,6 a 1,2 mm por lado, com rampa de entrada. Abaixo de 25 mm de furo, dois rasgos axiais de 1,2 mm deixam o colar fechar na montagem. Imprimir com a face visível da aba na mesa. Chapa de até 25 mm cobre MDF grosso e tampos. Sem diafragma fendido nesta versão: seria outra geometria.",
+    "ghFile": "Passa_Fio_Redondo.gh"
+  },
+  {
+    "id": "passa-fio-oblongo",
+    "title": "Passa-fio oblongo para painel",
+    "parameters": [
+      {
+        "key": "larguraFuro",
+        "label": "Largura do furo oblongo",
+        "min": 8,
+        "default": 16,
+        "max": 30,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "comprimentoFuro",
+        "label": "Comprimento total do furo",
+        "min": 30,
+        "default": 50,
+        "max": 150,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "espessuraChapa",
+        "label": "Espessura do painel",
+        "min": 0.5,
+        "default": 3,
+        "max": 25,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "parede",
+        "label": "Parede do colar",
+        "min": 1.2,
+        "default": 1.6,
+        "max": 3,
+        "step": 0.1,
+        "unit": "mm"
+      },
+      {
+        "key": "abaLargura",
+        "label": "Aba além do furo, por lado",
+        "min": 1.5,
+        "default": 3,
+        "max": 8,
+        "step": 0.5,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Mesma seção do passa-fio redondo percorrendo um furo oblongo: duas meias-voltas e dois trechos retos unidos. As faixas de largura (8 a 30 mm) e comprimento (30 a 150 mm) não se sobrepõem, então toda combinação é válida; em 30 × 30 a peça vira redonda. Abaixo de 25 mm de largura, rasgos axiais nas duas pontas arredondadas. Imprimir com a face visível da aba na mesa. Conferir se o trecho reto longo (acima de 100 mm) segura o lábio sem cola.",
+    "ghFile": "Passa_Fio_Oblongo.gh"
+  },
+  {
+    "id": "tampao-cego-painel",
+    "title": "Tampão cego para painel",
+    "parameters": [
+      {
+        "key": "diametroFuro",
+        "label": "Diâmetro do furo no painel",
+        "min": 6,
+        "default": 20,
+        "max": 50,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "espessuraChapa",
+        "label": "Espessura do painel",
+        "min": 0.5,
+        "default": 3,
+        "max": 20,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "abaLargura",
+        "label": "Aba da cabeça além do furo, por lado",
+        "min": 1,
+        "default": 2,
+        "max": 6,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaCabeca",
+        "label": "Espessura da cabeça",
+        "min": 1,
+        "default": 1.6,
+        "max": 5,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Tampa de furo sem passagem: cabeça fina e copo oco com lábio de trava atrás do painel. Parede do copo calculada (0,08 × furo + 0,6 mm, entre 1,2 e 2,4 mm). A partir de 8 mm de furo, dois rasgos no copo facilitam a montagem. Imprimir com a face visível na mesa. Usar em furo passante, com espaço atrás do painel para a farpa abrir. Medir a espessura total da chapa.",
+    "ghFile": "Tampao_Cego_Painel.gh"
+  },
+  {
+    "id": "bucha-flange",
+    "title": "Bucha com flange e espaçador",
+    "parameters": [
+      {
+        "key": "diametroInterno",
+        "label": "Diâmetro interno",
+        "min": 2,
+        "default": 8,
+        "max": 40,
+        "step": 0.1,
+        "unit": "mm"
+      },
+      {
+        "key": "parede",
+        "label": "Parede do corpo",
+        "min": 1,
+        "default": 2,
+        "max": 8,
+        "step": 0.1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaCorpo",
+        "label": "Altura do corpo",
+        "min": 1,
+        "default": 10,
+        "max": 60,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "abaLargura",
+        "label": "Aba além do corpo, por lado (0 = espaçador)",
+        "min": 0,
+        "default": 3,
+        "max": 10,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "abaEspessura",
+        "label": "Espessura da aba",
+        "min": 1,
+        "default": 1.5,
+        "max": 6,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Bucha isoladora, de passagem ou de redução. Diâmetro externo do corpo = interno + 2 × parede. Altura total = espessura da aba + altura do corpo. Com aba 0 a peça vira espaçador liso e a espessura da aba é ignorada. Chanfros de até 0,4 mm nas bordas internas para o parafuso entrar. Imprimir com a aba na mesa. TPU sob aperto de parafuso deforma com o tempo: não usar como espaçador de precisão sob carga."
+  },
+  {
+    "id": "pe-equipamento-porca",
+    "title": "Pé de equipamento com porca alojada",
+    "parameters": [
+      {
+        "key": "rosca",
+        "label": "Rosca da porca (M4, M6 ou M8)",
+        "min": 4,
+        "default": 6,
+        "max": 8,
+        "step": 2,
+        "unit": "mm"
+      },
+      {
+        "key": "diametro",
+        "label": "Diâmetro na face do piso",
+        "min": 22,
+        "default": 30,
+        "max": 60,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "altura",
+        "label": "Altura do pé",
+        "min": 14,
+        "default": 18,
+        "max": 40,
+        "step": 1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Parâmetro discreto: rosca aceita só 4, 6 e 8 (M4, M6, M8), com porca sextavada ISO 4032 (s = 7, 10 e 13 mm; m = 3,2, 5,2 e 6,8 mm) e furo de passagem médio ISO 273 (4,5, 6,6 e 9 mm). O parafuso vem de dentro do equipamento, atravessa um teto de TPU de 3 a 8 mm (0,25 × altura) e aperta a porca contra esse teto, de modo que o pé fica preso pelo aperto, não só pelo atrito. Alojamento sextavado com s + 0,1 mm, aberto na face do piso, onde a porca entra e fica embutida. Corpo com 6° de saída. Imprimir com a face do equipamento na mesa. O parafuso pode ter até espessura da chapa do equipamento + altura − 1 mm, para não encostar no piso. Pé antivibração só depois de ensaio de carga."
+  },
+  {
+    "id": "cunha-batente-porta",
+    "title": "Cunha batente de porta",
+    "parameters": [
+      {
+        "key": "comprimento",
+        "label": "Comprimento",
+        "min": 60,
+        "default": 110,
+        "max": 160,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "largura",
+        "label": "Largura",
+        "min": 20,
+        "default": 35,
+        "max": 60,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaMaxima",
+        "label": "Altura máxima",
+        "min": 12,
+        "default": 24,
+        "max": 40,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaPonta",
+        "label": "Altura da ponta",
+        "min": 1,
+        "default": 2,
+        "max": 6,
+        "step": 0.1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Cunha com rampa, platô traseiro e, a partir de 18 mm de altura, furo transversal para puxar com o dedo (Ø 10 a 16 mm). O furo tem perfil em gota para imprimir sem suporte. Platô de pelo menos 30% do comprimento. Imprimir deitada sobre a face de piso. A ponta precisa ficar abaixo do vão da porta: conferir com o cliente. Peça grande: preço depende muito do preenchimento; avaliar giroide 10–15% para dar flexão à cunha.",
+    "ghFile": "Cunha_Batente_Porta.gh"
+  },
+  {
+    "id": "protetor-quina-tampo",
+    "title": "Protetor de quina para tampo",
+    "parameters": [
+      {
+        "key": "espessuraTampo",
+        "label": "Espessura do tampo",
+        "min": 8,
+        "default": 18,
+        "max": 50,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "aba",
+        "label": "Trecho reto de cada aba",
+        "min": 20,
+        "default": 30,
+        "max": 60,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "parede",
+        "label": "Espessura das paredes",
+        "min": 2,
+        "default": 4,
+        "max": 6,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "raioTampo",
+        "label": "Raio do canto do tampo (0 = canto vivo)",
+        "min": 0,
+        "default": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "mm"
+      }
+    ],
+    "notes": "O clipe contorna duas bordas do tampo. A faixa superior cobre 6 mm de cada borda e o lábio inferior avança 1,5 mm com uma rampa de 45°. A medida da aba é o trecho reto depois da tangência do canto. Imprime com a face superior sobre a mesa. Conferir espessura e raio do tampo e testar retenção e marcas no acabamento. Protótipo para acabamento de mobiliário.",
+    "ghFile": "Protetor_Quina_Tampo.gh"
+  },
+  {
+    "id": "organizador-cabo-mesa",
+    "title": "Organizador de cabos de mesa",
+    "parameters": [
+      {
+        "key": "diametroCabo",
+        "label": "Diâmetro do cabo",
+        "min": 3,
+        "default": 6,
+        "max": 12,
+        "step": 0.5,
+        "unit": "mm"
+      },
+      {
+        "key": "quantidadeCanais",
+        "label": "Quantidade de canais",
+        "min": 1,
+        "default": 3,
+        "max": 5,
+        "step": 1,
+        "unit": "un"
+      },
+      {
+        "key": "comprimento",
+        "label": "Comprimento ao longo do cabo",
+        "min": 10,
+        "default": 16,
+        "max": 40,
+        "step": 1,
+        "unit": "mm"
+      },
+      {
+        "key": "alturaBase",
+        "label": "Espessura sob os canais",
+        "min": 1.5,
+        "default": 2.5,
+        "max": 6,
+        "step": 0.5,
+        "unit": "mm"
+      }
+    ],
+    "notes": "Bloco com canais redondos (cabo + 0,4 mm) e rasgo de entrada mais estreito que o cabo (0,65 × cabo, mínimo 1,2 mm), com funil no topo. O cabo entra pelo rasgo e fica preso pela flexão do TPU. Imprimir deitado, com os canais na vertical: não precisa de suporte. Em uso, a face y = 0 vai colada na mesa com fita dupla face; a peça sai do Rhino na orientação de impressão. Todos os canais têm o mesmo diâmetro nesta versão.",
+    "ghFile": "Organizador_Cabo_Mesa.gh"
+  }
+]

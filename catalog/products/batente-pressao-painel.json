@@ -1,0 +1,143 @@
+{
+  "productId": "batente-pressao-painel",
+  "status": "draft",
+  "name": "Batente de pressão para painel",
+  "description": "Amortece o fechamento: a farpa entra no furo e trava atrás da chapa.",
+  "category": {
+    "slug": "batente-painel",
+    "formatSlug": "batente"
+  },
+  "seo": {
+    "familySlug": "batente-pressao-painel"
+  },
+  "skuPrefix": "BF-BP-BT",
+  "sku": {
+    "versionMarker": "V2",
+    "parameterOrder": [
+      "diametroFuro",
+      "espessuraChapa",
+      "abaLargura",
+      "alturaCabeca"
+    ],
+    "parameterCodes": {
+      "diametroFuro": "DF",
+      "espessuraChapa": "EC",
+      "abaLargura": "AL",
+      "alturaCabeca": "AC"
+    },
+    "colorCodes": {
+      "Preto": "PR",
+      "Branco": "BR",
+      "Cinza": "CZ",
+      "Marrom": "MR"
+    }
+  },
+  "material": "TPU",
+  "colors": [
+    "Preto",
+    "Branco",
+    "Cinza",
+    "Marrom"
+  ],
+  "finishes": [],
+  "leadTimeBaseDays": 7,
+  "generationMode": "local_manual",
+  "drawingType": "panel-bumper",
+  "ui": {
+    "fixation": "farpa de pressão",
+    "summaryName": "Batente de pressão para furo de chapa",
+    "applications": [
+      "portas de armário",
+      "tampas",
+      "chapas metálicas"
+    ],
+    "measurementGuide": [
+      "Meça o furo e a espessura total da chapa no ponto do furo."
+    ]
+  },
+  "visuals": [
+    {
+      "role": "family",
+      "src": "/products/final/batente-pressao-painel-product.png",
+      "alt": "Batente de pressão em TPU grafite, com cabeça circular de bordas arredondadas, haste curta e farpa cônica"
+    },
+    {
+      "role": "product",
+      "src": "/products/final/batente-pressao-painel-product.png",
+      "alt": "Batente de pressão em TPU grafite, com cabeça circular de bordas arredondadas, haste curta e farpa cônica"
+    },
+    {
+      "role": "usage",
+      "src": "/products/final/batente-pressao-painel-uso.png",
+      "alt": "Batente grafite encaixado na face interna da porta entreaberta de um armário, junto ao marco de madeira"
+    }
+  ],
+  "notes": [],
+  "parameters": [
+    {
+      "key": "diametroFuro",
+      "label": "Diâmetro do furo no painel",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 3,
+      "max": 12,
+      "step": 0.1,
+      "default": 4,
+      "role": "primary-width"
+    },
+    {
+      "key": "espessuraChapa",
+      "label": "Espessura do painel",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 0.5,
+      "max": 10,
+      "step": 0.1,
+      "default": 3,
+      "role": "wall-thickness"
+    },
+    {
+      "key": "abaLargura",
+      "label": "Aba da cabeça além do furo, por lado",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 1.5,
+      "max": 9,
+      "step": 0.1,
+      "default": 3
+    },
+    {
+      "key": "alturaCabeca",
+      "label": "Altura da cabeça",
+      "type": "dimension",
+      "unit": "mm",
+      "min": 1.5,
+      "max": 12,
+      "step": 0.1,
+      "default": 4,
+      "role": "base-height"
+    }
+  ],
+  "variants": [
+    {
+      "id": "padrao",
+      "code": "PD",
+      "public": true,
+      "cad": {
+        "script": "Produtos/Scripts-GH/Batente_Pressao_Painel.gh",
+        "modelVersion": "batente-pressao-painel-gh-v1",
+        "sliderOrder": [
+          "diametroFuro",
+          "espessuraChapa",
+          "abaLargura",
+          "alturaCabeca"
+        ]
+      },
+      "pricing": {
+        "surfaceId": "batente-painel:batente:padrao",
+        "strategy": "sliced_dataset",
+        "saleMultiplier": 4
+      }
+    }
+  ]
+}
